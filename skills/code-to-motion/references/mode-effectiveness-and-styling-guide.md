@@ -4,15 +4,15 @@ Complete strategy guide explaining **when and why each mode performs best**, how
 
 ---
 
-## 1. Three Core Video Pillars Supported
+## 1. Story & Purpose Modes (`/promo`, `/explainer`, `/tutorial`)
 
-`code-to-motion` is NOT limited to social ad promos. It serves three distinct engineering and product communication workflows directly from your codebase:
+`code-to-motion` is NOT limited to social ad promos. Choose one of three first-class purpose modes directly in your prompt or via the `ask_question` pre-flight gate:
 
-| Pillar | Ideal Length | Structure | Best Combinations |
+| Switch | Mode Name | Structure & Visual Focus | Effectiveness & Best Combinations |
 | :--- | :--- | :--- | :--- |
-| **1. Promotional & Feature Launch Video** | `15s - 45s` | 2.5s scroll-stopper hook -> rapid value proof across 3-7 features -> dark logo CTA | `/context` + `/portrait` + `/highlight-inplace` (TikTok/Reels/Shorts) or `/landscape` (Hero/YouTube) |
-| **2. Interactive Feature Explainer** | `20s - 45s` | User pain question -> under-the-hood logic shown cleanly inside the live UI -> safeguarded outcome | `/context` + `/highlight-annotated` or `/highlight-popup` (helps explain why behind UI states without jargon) |
-| **3. Step-by-Step Usage Tutorial / SOP** | `30s - 90s` | Clear step progression across real pages (`Step 1` click -> validation -> `Step 2` modal -> `Step 3` result -> Done!) | `/caption` (when learners follow exact spoken commands) or `/context` + `/highlight-inplace` |
+| **`/promo`** | **Promotional & Launch** | `Hook masalah -> payoff fitur live -> outro CTA` (`15s - 45s`) | Scroll-stopping ad conversion & launch buzz. Pair with `/context` + `/portrait` + `/highlight-inplace` (TikTok/Reels/Shorts) or `/landscape` (Product Hunt/Hero). |
+| **`/explainer`** | **Interactive Feature Explainer** | Cara kerja fitur/arsitektur di balik layar dengan indikator aliran data, rule, dan KPI riil (`20s - 45s`) | Membangun kepercayaan teknis & memperjelas mekanisme otomasi tanpa jargon. Pair with `/context` + `/highlight-annotated` atau `/highlight-popup`. |
+| **`/tutorial`** | **Step-by-Step User Usage Tutorial & Onboarding SOP** | Panduan klik demi klik penggunaan aplikasi nyata (pilih paket, daftar/OTP, bayar/QRIS di iPhone 3D, onboarding bertahap, invite tim) agar user langsung paham alur tanpa bingung (`30s - 90s`) | Memangkas tiket support onboarding & mempercepat aktivasi user baru. Pair with `/highlight-inplace` + `/context` (atau `/caption` untuk modul belajar mandiri) dan `IPhone3DMockup` untuk step mobile. |
 
 ---
 

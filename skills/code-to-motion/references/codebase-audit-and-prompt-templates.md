@@ -26,12 +26,12 @@ When invoked on any React, Next.js, Tailwind CSS, or Vanilla CSS repository, ins
 
 ## 2. Reusable Prompt Templates (With Mode Switches)
 
-Include explicit switches (`/context` or `/caption`, `/portrait` or `/landscape`, `/highlight-inplace` or `/highlight-popup` or `/highlight-annotated`) to skip pre-flight questions, or omit them to pick interactively via `ask_question`:
+Include explicit switches (`/promo` or `/explainer` or `/tutorial`, `/context` or `/caption`, `/portrait` or `/landscape`, `/highlight-inplace` or `/highlight-popup` or `/highlight-annotated`) to skip pre-flight questions, or omit them to pick interactively via `ask_question`:
 
-### Template A: Promotional & Feature Launch (15s to 30s)
+### Template A: `/promo` Mode (Promotional & Feature Launch, 15s to 30s)
 
 ```text
-Create a promo motion video ([15 / 30] seconds) for our feature "[FEATURE NAME]" using `/context`, `/portrait`, and `/highlight-inplace` (or choose `/caption`, `/landscape`, `/highlight-popup`).
+Create a motion video ([15 / 30] seconds) for "[FEATURE NAME]" using `/promo`, `/context`, `/portrait`, and `/highlight-inplace` (or swap `/caption`, `/landscape`, `/highlight-popup`).
 
 Source Truth & Visual Standard:
 - Audit the React + Tailwind/CSS implementation in `src/` at route `[ROUTE_PATH]` and match its real design tokens, components, and button states 100%.
@@ -46,24 +46,24 @@ Story Arc:
 - Last 3s: Clean dark brand outro with logo + CTA `[YOUR_DOMAIN]`.
 ```
 
-### Template B: Interactive Feature Explainer (Architecture + Live Value)
+### Template B: `/explainer` Mode (Interactive Feature Explainer, 20s to 35s)
 
 ```text
-Create a feature explainer motion video ([20 / 35] seconds) explaining how "[SYSTEM / MODULE NAME]" works behind the scenes using `/context`, `/landscape` (or `/portrait`), and `/highlight-annotated`.
+Create a feature explainer motion video ([20 / 35] seconds) explaining how "[SYSTEM / MODULE NAME]" works behind the scenes using `/explainer`, `/context`, `/landscape` (or `/portrait`), and `/highlight-annotated`.
 
 Required Clarity Flow:
 1. Real problem scenario inside `[ROUTE_PATH]`
-2. Trigger action in the UI -> backend/automation reaction (visualized clearly with animated flow indicators and verified live numbers)
-3. Highlight impacted UI controls / KPI states with `FocusRegion`
+2. Trigger action in the UI -> backend/automation data flow indicators, business rules, and real live KPIs
+3. Highlight impacted UI controls / KPI states with `FocusRegion` / `FocusCard3D`
 4. Concrete business outcome + clean brand outro `[YOUR_DOMAIN]`
 
 Use `code-to-motion` so every UI panel, badge, and Tailwind/CSS card style matches our actual codebase without generic mockups.
 ```
 
-### Template C: Step-by-Step User Usage Tutorial & Onboarding SOP (30s to 60s)
+### Template C: `/tutorial` Mode (Step-by-Step User Usage Tutorial & Onboarding SOP, 30s to 60s)
 
 ```text
-Create a step-by-step usage tutorial motion video ([30 / 45] seconds) guiding users through "[WORKFLOW NAME]" (or answering "Isn't setup complicated?") using `/context`, `/portrait`, and `/highlight-inplace` from our live flow in `src/`.
+Create a step-by-step usage tutorial motion video ([30 / 45] seconds) guiding users click by click through "[WORKFLOW NAME]" (e.g. subscribe, checkout/QRIS, OTP registration, onboarding steps, staff invite) using `/tutorial`, `/context`, `/portrait`, and `/highlight-inplace` from our live flow in `src/`.
 
 Required Interactive Journey (100% Authentic UI):
 1. Hook + Starting Screen (`[START_ROUTE]`)

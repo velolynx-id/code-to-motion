@@ -10,9 +10,9 @@ description: >-
 # Code-to-Motion (Motion From Your Code)
 
 Turn your actual application codebase (`React`, `Next.js`, `Tailwind CSS`, `Vanilla CSS`) into crisp, authentic motion videos across three core use cases:
-1. **Product Promos & Feature Launches** (high-retention 15s - 45s social cuts)
-2. **Interactive Feature Explainers** (visualizing real underlying mechanics cleanly in plain language)
-3. **Step-by-Step User Tutorials & SOP Walkthroughs** (guiding new users through real buttons, modals, forms, and confirmations end to end)
+1. **`/promo`** (**Promotional & Launch**): `Hook masalah -> payoff fitur live -> outro CTA` (`15s - 45s`).
+2. **`/explainer`** (**Interactive Feature Explainer**): Cara kerja fitur/arsitektur di balik layar dengan indikator aliran data, rule, dan KPI riil.
+3. **`/tutorial`** (**Step-by-Step User Usage Tutorial & Onboarding SOP**): Panduan klik demi klik penggunaan aplikasi nyata (pilih paket, daftar/OTP, bayar/QRIS di iPhone 3D, onboarding bertahap, invite tim) agar user langsung paham alur tanpa bingung.
 
 Zero generic top scene badges, zero robotic TTS, zero static blurred screenshots, and zero hardcoded brand themes.
 
@@ -22,6 +22,9 @@ Zero generic top scene badges, zero robotic TTS, zero static blurred screenshots
 
 | Dimension | Switch | Effectiveness & Best Use Case | Engine / Reference |
 | :--- | :--- | :--- | :--- |
+| **Story / Purpose** | **`/promo`** *(Default)* | **Promotional & Launch**: `Hook masalah -> payoff fitur live -> outro CTA`. Fast conversion pacing (`15s - 45s`) for TikTok, Reels, Product Hunt, and feature announcements. | [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md) |
+| **Story / Purpose** | **`/explainer`** | **Interactive Feature Explainer**: Cara kerja fitur/arsitektur di balik layar dengan indikator aliran data, rule, dan KPI riil. Ideal untuk fitur kompleks (pricing engine, anti-oversell sync, RBAC). | [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md) |
+| **Story / Purpose** | **`/tutorial`** | **Step-by-Step User Usage Tutorial & Onboarding SOP**: Panduan klik demi klik penggunaan aplikasi nyata (pilih paket, daftar/OTP, bayar/QRIS di iPhone 3D, onboarding bertahap, invite tim) agar user langsung paham alur tanpa bingung. | [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md) |
 | **Voice & Text** | **`/context`** *(Default)* | Gemini TTS VO (`1.000x`) + **Proportional Sans Context Lockups**. Highest clarity and premium polish; shows strategic context/pillar rather than echoing spoken words. | [templates/CinematicKineticText.tsx](templates/CinematicKineticText.tsx) |
 | **Voice & Text** | **`/caption`** | Gemini TTS VO (`1.000x`) + **Active-Word Synced Captions** from `audioManifest`. Ideal for fast step-by-step tutorials where viewers follow exact spoken instructions. | [templates/SyncedCaptionOverlay.tsx](templates/SyncedCaptionOverlay.tsx) |
 | **Aspect** | **`/portrait`** (`/potrait`) | `1080x1920` macro close-up (`1.24x - 1.78x`) + centered 3D iPhone. Built for TikTok, IG Reels, Threads, Shorts so mobile viewers read every control effortlessly. | [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) + [templates/IPhone3DMockup.tsx](templates/IPhone3DMockup.tsx) |
@@ -36,8 +39,8 @@ For deep mode selection guidelines, React + Tailwind/CSS extraction rules, and r
 
 ## Mandatory `ask_question` Pre-Flight Gate
 
-Before scaffolding scenes or scripts when the user omits any choice, **call `ask_question` first** to lock:
-1. **Video Goal**: Feature Promo, Feature Explainer, or Step-by-Step User Tutorial.
+Before scaffolding scenes or scripts when the user omits any choice, **call `ask_question` first** to lock all four mode switches:
+1. **Story / Purpose Mode**: `/promo` (Promotional & Launch), `/explainer` (Interactive Feature Explainer), or `/tutorial` (Step-by-Step Usage Tutorial & Onboarding SOP).
 2. **Text & VO Mode**: `/context` (VO + Context Headline, non-verbatim) vs `/caption` (VO + Synced Captions).
 3. **Layout Format**: `/portrait` (`9:16` macro close-up) vs `/landscape` (`16:9`) vs Both.
 4. **Highlight Style**: `/highlight-inplace` vs `/highlight-popup` vs `/highlight-annotated`.
@@ -89,7 +92,7 @@ Never hardcode a single renderer path without checking machine specs first:
 
 ## 7-Stage Execution Playbook
 
-1. Resolve modes via `ask_question` (Goal, `/context` vs `/caption`, `/portrait` vs `/landscape`, `/highlight-*`).
+1. Resolve modes via `ask_question` (`/promo` | `/explainer` | `/tutorial`, `/context` vs `/caption`, `/portrait` vs `/landscape`, `/highlight-*`).
 2. Audit target codebase routes, React/Tailwind/CSS tokens, and UI flows (`src/`), checking companion skills (`remotion-best-practices`, `marketing-psychology`, `antislop-copywriting`, `antislop-ui`, `verification-before-completion`).
 3. Draft storyboard + `storyboard.json` (plain user copy, strict separation of spoken VO vs `/context` lockups, clean breath gaps between cuts).
 4. Run `uv run scripts/audio_studio.py build` + mandatory full-listen WAV audit.
