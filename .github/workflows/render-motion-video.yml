@@ -23,9 +23,9 @@ on:
         default: "src/index.ts"
         type: string
       concurrency:
-        description: "Render worker concurrency on 4-vCPU runner"
+        description: "Render worker concurrency ('auto' uses nproc)"
         required: false
-        default: "3"
+        default: "auto"
         type: string
 
 jobs:
@@ -72,12 +72,17 @@ jobs:
       - name: Render Remotion MP4 via SwANGLE & Measure Duration
         working-directory: ${{ inputs.project_dir }}
         run: |
+          CONC="${{ inputs.concurrency }}"
+          if [ -z "$CONC" ] || [ "$CONC" = "auto" ]; then
+            CONC="$(nproc)"
+          fi
+          echo "Using concurrency=$CONC on $(nproc) vCPU runner"
           START_TS=$(date +%s)
           mkdir -p out
           npx remotion render "${{ inputs.entry }}" "${{ inputs.composition }}" "out/${{ inputs.output_name }}" \
             --gl=swangle \
             --hardware-acceleration=disable \
-            --concurrency="${{ inputs.concurrency }}" \
+            --concurrency="$CONC" \
             --video-bitrate=5M \
             --audio-bitrate=192k
           END_TS=$(date +%s)
