@@ -34,6 +34,13 @@ Zero generic top scene badges, zero robotic TTS, zero static blurred screenshots
 | **Highlight** | **`--highlight-inplace`** *(Default)* | Highlighted KPI/card/input pops forward right inside its real DOM slot (`popScale 1.06 - 1.09` + luminous rim + halo + `RimSweep`) as neighbors dim and blur cleanly. | `FocusRegion` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
 | **Highlight** | **`--highlight-popup`** | Detached enlarged `FocusCard3D` pops centered over a blurred UI backdrop. Ideal for magnifying dense rows, receipts, or small controls. | `FocusCard3D` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
 | **Highlight** | **`--highlight-annotated`** | `FocusCard3D` with `annotationLabel` attached directly onto the highlighted card perimeter (never generic floating top screen pills). | `FocusCard3D` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Dropdown Selector** | **`--scroll_pop_up`** *(Combinable)* | Combine with `--highlight-popup` / `--highlight-inplace` for UI dropdowns (`<select>` / role/filter menus): click tap -> scrolled option list -> lock selection -> linked camera movement & rack lens focus onto revealed panel. | [templates/ScrollPopupSelect.tsx](templates/ScrollPopupSelect.tsx) |
+| **Velocity Curve** | **`--motion_curve=<preset>`** | Enterprise Graph Editor curves (`hermite-c1`, `ease-bicubic`, `expo-snap`, `smooth-sweep`, `constant`, `linear`, `spring-settled`, `custom(x1,y1,x2,y2)`) controlling camera & UI speed profiles. | `evaluateMotionCurve` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Camera Angle** | **`--camera_angle=<preset>`** *(alias `--camera_angel`)* | Real 3D camera projections (`eye-level`, `frog-view`, `birds-eye`, `isometric`, `dutch-low`, `three-quarter`, `custom(rx,ry,rz,persp)`). | `resolveCameraAngle` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Optical DOF** | **`--lens_focus=<f-stop>`** | Physical camera f-stop aperture physics (`f/1.4`, `f/1.8`, `f/2.8`, `f/4.0`, `f/5.6`, `f/8.0`, `f/11`, `rack(f1.8->f5.6)`) calibrating bokeh radius, vignette, and contrast. | `resolveLensFocus` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Camera Motion** | **`--camera_movement=<rig>`** | Director camera rigs (`frog-to-front`, `bird-to-eye`, `dolly-push`, `dolly-pull`, `truck-pan`, `orbit-arc`, `pedestal-rise`, `pedestal-drop`, `steadicam-float`). | `buildCameraMovementPath` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Camera Zoom** | **`--camera_zoom=<preset>`** | Calibrated highlight zoom (`macro-tight`, `medium-punch`, `subtle-breathe`, `custom(start,peak)`) using logarithmic `perceptualZoom` coupled with `--motion_curve`. | `UnifiedPageCamera` (`perceptualZoom`) |
+| **Duration Budget** | **`--duration=<sec>`** | Target duration (`15s`, `30s`, `45s`, `60s`, `90s`): computes scene frames, cut timestamps, transition overlaps, and exact WPM spoken word limits dynamically. | `budget` subcommand in [scripts/audio_studio.py](scripts/audio_studio.py) |
 
 For deep mode selection guidelines, React + Tailwind/CSS extraction rules, and retention benchmarks, see [references/mode-effectiveness-and-styling-guide.md](references/mode-effectiveness-and-styling-guide.md).
 
@@ -86,6 +93,7 @@ Never hardcode a single renderer path without checking machine specs first:
 
 ## Studio Audio & Verification CLI (`scripts/audio_studio.py`)
 
+- **`budget`**: Calculate exact per-scene frame counts, overlap compensation, `voStartSec`/`voMaxEndSec`, and max spoken words from `--duration` (`uv run scripts/audio_studio.py budget --duration 45s --scenes 6`).
 - **`audition`**: Sample 2-4 Gemini TTS voices before committing full scenes (`--text`, `--voices`, `--director-prompt`, `--output-dir`).
 - **`build`**: Synthesize all voiceover beats (with cross-process 2.2s lockfile throttle + automatic Gemini model fallback + `--reuse-cached`), fail loudly if any line overruns `maxEndSec`, mix sidechain ambient music + SFX, and write 44.1 kHz Stereo WAV + `VOICEOVER_CLIPS` `.ts` manifest (`--storyboard`, `--output-wav`, `--output-manifest`, `--cache-dir`).
 - **`probe`**: Locate `ffprobe`/`ffmpeg` (system PATH or Remotion compositor), verify MP4 codecs/resolution/duration, and extract PNG proof frames (`--input`, `--output-json`, `--extract-frames`, `--frames-dir`).
@@ -94,8 +102,8 @@ Never hardcode a single renderer path without checking machine specs first:
 
 ## 7-Stage Execution Playbook
 
-1. Resolve modes via `ask_question` (`--promo` | `--explainer` | `--tutorial`, `--context` vs `--caption`, `--portrait` vs `--landscape`, `--highlight-*`).
-2. Audit target codebase routes, React/Tailwind/CSS tokens, and UI flows (`src/`), checking companion skills (`remotion-best-practices`, `marketing-psychology`, `antislop-copywriting`, `antislop-ui`, `verification-before-completion`).
+1. Resolve core modes & pro camera/timing overrides (`--promo` | `--explainer` | `--tutorial`, `--context` vs `--caption`, `--portrait` vs `--landscape`, `--highlight-*` + optional `--scroll_pop_up`, `--motion_curve`, `--camera_angle`, `--lens_focus`, `--camera_movement`, `--camera_zoom`, `--duration`).
+2. Run `uv run scripts/audio_studio.py budget --duration <sec>` when `--duration` is set, then audit target codebase routes, React/Tailwind/CSS tokens, and UI selectors (`src/`) with companion skills (`remotion-best-practices`, `marketing-psychology`, `antislop-copywriting`, `antislop-ui`, `verification-before-completion`).
 3. Draft storyboard + `storyboard.json` (plain user copy, strict separation of spoken VO vs `--context` lockups, clean breath gaps between cuts).
 4. Run `uv run scripts/audio_studio.py build` + mandatory full-listen WAV audit.
 5. Build Remotion scenes from `templates/` (`npx tsc --noEmit`) + render verification PNG stills first and inspect every frame visually.

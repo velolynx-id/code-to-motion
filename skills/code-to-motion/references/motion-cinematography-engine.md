@@ -132,4 +132,50 @@ When **`--caption` mode** is selected instead, use `SyncedCaptionOverlay.tsx` wi
 ## 6. WebGL PBR 3D iPhone Co-Registration (`IPhone3DMockup.tsx`)
 
 - **Shared Optical Frustum**: Both Three.js `<ThreeCanvas>` and the CSS `390x844` Retina DOM overlay lock to exact `FOV = 34 deg` (`focalPx = (vpH / 2) / tan(17 deg)`, `camZ = focalPx / 100`), matching physical `FRONT_GLASS_Z` offset in exact pixel space with `ZYX` Euler order.
-- **Dramatic Angle -> Readable Flat Hold**: Enter from `rotateY = Â±50 deg..Â±52 deg`, `rotateX = 18..20 deg`, `rotateZ = Â±6 deg` across `28-38` frames using `SMOOTH_3D_SWEEP`, hold **dead-flat `(0, 0, 0)` for `>= 45` frames** while UI taps and status confirmations animate clearly, then subtly turn out across the final `16-24` frames.
+- **Dramatic Angle -> Readable Flat Hold**: Enter from `rotateY = +/- 50 deg..52 deg`, `rotateX = 18..20 deg`, `rotateZ = +/- 6 deg` across `28-38` frames using `SMOOTH_3D_SWEEP`, hold **dead-flat `(0, 0, 0)` for `>= 45` frames** while UI taps and status confirmations animate clearly, then subtly turn out across the final `16-24` frames.
+
+---
+
+## 7. Pro Cinematography Flag Reference (`UnifiedPageCamera.tsx` + `ScrollPopupSelect.tsx`)
+
+### 7.1 Velocity & Interpolation Curves (`--motion_curve`)
+`UnifiedPageCamera` accepts `motionCurve` (global) or per-keyframe `curve` overrides via `evaluateMotionCurve()`:
+
+| Curve Profile | Math / Control Points | Enterprise Motion Effect |
+| :--- | :--- | :--- |
+| **`hermite-c1`** *(Default)* | Fritsch-Carlson C1 cubic spline | Smooth continuous velocity across 3+ camera knots without overshoot or stop-start kinks. |
+| **`ease-bicubic`** | `cubic-bezier(0.22, 1, 0.36, 1)` | Fast weighted entry with silky deceleration; signature Stripe / Linear card & scroll feel. |
+| **`expo-snap`** | `cubic-bezier(0.16, 1, 0.3, 1)` | Aggressive front-loaded snap velocity into heavy settle; ideal for macro zoom punches and CTA confirmations. |
+| **`smooth-sweep`** | `cubic-bezier(0.38, 0, 0.2, 1)` | Sustained mid-arc momentum for crane sweeps (`frog-to-front`), orbital arcs, and 3D hardware turns. |
+| **`constant`** | Stepped frame-hold (`t < 1 ? 0 : 1`) | Hard stop-motion editorial jump cuts for crisp schematic state switches. |
+| **`linear`** | Uniform constant speed (`t`) | Telemetry progress fills, continuous conveyor ticks, and steady panning scans. |
+| **`spring-settled`** | `Easing.spring({ damping: 200 })` | Critically damped physical push without bounce oscillation. |
+| **`custom(x1,y1,x2,y2)`** | User cubic bezier tuple | Direct port from After Effects Speed Graph handles. |
+
+### 7.2 Real Optical Aperture F-Stop Physics (`--lens_focus`)
+Instead of arbitrary Gaussian blur numbers, pass real aperture f-numbers $N \in [1.4, 16]$ into `FocusRegion` (`fStop={1.8}`) or `UnifiedPageCamera` (`fStop={1.8}`), or pull focus mid-shot with `interpolateFStop(frame, [f0, f1], [1.8, 5.6])`:
+
+| Aperture | Max Blur (`resolveLensFocus`) | Sibling Dim / Vignette | Cinematographer Intent |
+| :--- | :--- | :--- | :--- |
+| **`f/1.4` - `f/1.8`** | `10.5px - 13.5px` | Extreme dim (`0.22 - 0.25` op) + lens vignette | Dramatic macro isolation; forces total attention onto one CTA, KPI, or dropdown option. |
+| **`f/2.8`** *(Default)* | `5.5px` | Balanced separation (`0.28` op) | Enterprise sweet spot: foreground pops razor sharp while workspace navigation stays subtly recognizable. |
+| **`f/4.0` - `f/5.6`** | `1.6px - 3.2px` | Light soften (`0.44 - 0.65` op) | Instructional `--tutorial` clarity: users still read surrounding menu breadcrumbs while seeing focus target. |
+| **`f/8.0` - `f/11`** | `0.0px - 0.9px` | Crisp global plane | Deep architectural overviews where every table column and widget must read sharp simultaneously. |
+
+### 7.3 Projection Angles & Film Rigs (`--camera_angle` & `--camera_movement`)
+Build film-accurate camera trajectories directly via `buildCameraMovementPath()`:
+- **Angles (`--camera_angle`, alias `--camera_angel`)**: `eye-level` (`0, 0, 0`), `frog-view` (`-21 deg X, +7.5 deg Y`, monumental low-angle look-up), `birds-eye` (`+24 deg X`, tabletop overhead), `isometric` (`+15 deg X, -18 deg Y`), `dutch-low` (`-3.2 deg Z` tension tilt), `three-quarter` (`+10 deg X, -20 deg Y`), or `custom(rx, ry, rz, perspective)`.
+- **Movements (`--camera_movement`)**: `frog-to-front` (low worm's-eye entrance ascending smoothly into dead-level front lock), `bird-to-eye`, `dolly-push`, `dolly-pull`, `truck-pan`, `orbit-arc`, `pedestal-rise`, `pedestal-drop`, `steadicam-float`.
+- **Perceptual Zoom (`--camera_zoom` + `perceptualZoom={true}`)**: Uses logarithmic scale progression `s0 * (s1 / s0)^easedT` paired directly with `--motion_curve` so optical zoom feels perceptually steady even across deep macro ranges (`macro-tight: 1.08 -> 1.72`, `medium-punch: 1.04 -> 1.38`).
+
+### 7.4 Interactive Dropdown Scroll & Rack Focus (`--scroll_pop_up`)
+When auditing real React/Tailwind/CSS forms that use `<select>`, role dropdowns, or workspace filter selectors, combine **`--scroll_pop_up`** with `--highlight-popup` / `--highlight-inplace`:
+1. Render **`ScrollPopupSelect`** (`trigger tap -> unfolded floating option drawer -> velocity-curved list scroll -> target lock bounce`).
+2. Simultaneously pair **`buildCameraMovementPath` + `perceptualZoom` + `interpolateFStop`** so selecting an option smoothly zooms and pulls lens rack focus straight onto the updated card/result unlocked by that selection.
+
+### 7.5 Dynamic Duration Budgeting (`--duration`)
+Always run before writing scripts when a target duration (`--duration=30s`, `45s`, `60s`) is given:
+```bash
+uv run scripts/audio_studio.py budget --duration 45s --scenes 6 --wpm 130 --output-json budget.json
+```
+This outputs exact per-scene frame counts compensating for `transitionFrames`, `voStartSec`, `voMaxEndSec`, and strict spoken word caps (`maxSpokenWords`) so natural `1.000x` Gemini Flash TTS never overruns cut points.

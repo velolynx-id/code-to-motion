@@ -1,60 +1,72 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, useCurrentFrame } from "remotion";
 import { TransitionSeries, linearTiming } from "@remotion/transitions";
-import { UnifiedPageCamera, FocusRegion, RimSweep, SMOOTH_3D_SWEEP } from "./components/UnifiedPageCamera";
+import {
+  UnifiedPageCamera,
+  FocusRegion,
+  RimSweep,
+  SMOOTH_3D_SWEEP,
+  buildCameraMovementPath,
+  interpolateFStop,
+} from "./components/UnifiedPageCamera";
+import { ScrollPopupSelect } from "./components/ScrollPopupSelect";
 import { IPhone3DMockup } from "./components/IPhone3DMockup";
 import { CinematicKineticText, type KineticBeat } from "./components/CinematicKineticText";
 import { cinemaGlide } from "./components/CinemaTransitions";
 
 const TRANSITION_FRAMES = 18;
-const SCENE_1_FRAMES = 88;
+const SCENE_1_FRAMES = 100;
 const SCENE_2_FRAMES = 80;
-export const TOTAL_SAMPLE_FRAMES = SCENE_1_FRAMES + SCENE_2_FRAMES - TRANSITION_FRAMES; // 150f = 5.00s @ 30fps
+export const TOTAL_SAMPLE_FRAMES = SCENE_1_FRAMES + SCENE_2_FRAMES - TRANSITION_FRAMES; // 162f = 5.40s @ 30fps
 
 const FONT_SANS = "Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif";
 const FONT_MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
 const BEATS: KineticBeat[] = [
   {
-    id: "beat-1-ui",
+    id: "beat-1-optics",
     startFrame: 2,
-    endFrame: 68,
-    contextLead: "Extracted React + Tailwind Tokens",
-    line1: "Direct Spotlight",
-    line2Accent: "In-Place Focus",
+    endFrame: 80,
+    contextLead: "Frog-View To Front + f/1.8 Optical DOF",
+    line1: "Scroll Popup Select",
+    line2Accent: "Optical Rack Focus",
     accent: "primary",
     portraitZone: "bottom-impact",
   },
   {
     id: "beat-2-3d",
-    startFrame: 72,
-    endFrame: 147,
-    contextLead: "Hardware-Adaptive WebGL 3D",
-    line1: "Real Mobile Flow",
-    line2Accent: "GPU Or GitHub CI",
+    startFrame: 84,
+    endFrame: 158,
+    contextLead: "Perceptual Expo-Snap + WebGL 3D",
+    line1: "Pro Cinematography",
+    line2Accent: "From Your Codebase",
     accent: "success",
     portraitZone: "bottom-impact",
   },
 ];
 
-const SceneDashboardSpotlight: React.FC = () => {
+const SceneProCameraAndScrollPopup: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
-  const focusMix = interpolate(frame, [16, 36], [0, 1], {
+  const rackFStop = interpolateFStop(frame, [16, 62], [1.8, 3.0]);
+  const dropdownFocus = interpolate(frame, [8, 22, 66, 78], [0.4, 1, 1, 0.38], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const metricFocus = interpolate(frame, [48, 68], [0.32, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.bezier(0.22, 1, 0.36, 1),
   });
 
-  const confirmClick = spring({
-    frame: Math.max(0, frame - 42),
-    fps,
-    config: { damping: 14, stiffness: 210 },
+  const keyframes = buildCameraMovementPath({
+    movement: "frog-to-front",
+    durationFrames: SCENE_1_FRAMES,
+    baseScale: 1.04,
+    peakScale: 1.24,
+    focusX: 0,
+    focusY: 65,
   });
-
-  const cardFocus = 0.25 + 0.75 * focusMix;
-  const siblingFocus = 1 - focusMix * 0.92;
 
   return (
     <UnifiedPageCamera
@@ -63,212 +75,124 @@ const SceneDashboardSpotlight: React.FC = () => {
       surfaceBase="#0b101b"
       borderColor="rgba(148, 163, 184, 0.16)"
       fontFamily={FONT_SANS}
-      accentGlow="rgba(59, 130, 246, 0.14)"
-      keyframes={[
-        { frame: 0, scale: 1.04, x: -380, y: 120, rotateX: 3.5, rotateY: -3.2 },
-        { frame: 32, scale: 1.36, x: -585, y: 110, rotateX: 1.5, rotateY: 1.8 },
-        { frame: 87, scale: 1.40, x: -598, y: 105, rotateX: 1.0, rotateY: 1.0 },
-      ]}
+      accentGlow="rgba(59, 130, 246, 0.16)"
+      motionCurve="expo-snap"
+      perceptualZoom
+      perspective={1180}
+      fStop={rackFStop}
+      keyframes={keyframes}
     >
-      <div style={{ padding: "34px 40px", display: "flex", flexDirection: "column", gap: 26 }}>
+      <div
+        style={{
+          padding: "46px 320px",
+          display: "flex",
+          flexDirection: "column",
+          gap: 24,
+        }}
+      >
         <div
           style={{
             display: "flex",
-            alignItems: "center",
             justifyContent: "space-between",
-            borderBottom: "1px solid rgba(148, 163, 184, 0.12)",
-            paddingBottom: 20,
+            alignItems: "center",
+            borderBottom: "1px solid rgba(148, 163, 184, 0.14)",
+            paddingBottom: 16,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 12,
-                background: "linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                boxShadow: "0 8px 24px rgba(37, 99, 235, 0.38)",
-              }}
-            >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.4">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
-              </svg>
+          <div>
+            <div style={{ fontSize: 19, fontWeight: 800, color: "#f8fafc" }}>
+              Plan & Role Guardrails
             </div>
-            <div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: "#f8fafc", letterSpacing: "-0.02em" }}>
-                CodeToMotion Live Console
-              </div>
-              <div style={{ fontSize: 13, color: "#94a3b8" }}>
-                Omnichannel Margin & Stock Sync Monitor
-              </div>
+            <div style={{ fontSize: 12.5, color: "#94a3b8", marginTop: 2 }}>
+              --camera_movement=frog-to-front | --motion_curve=expo-snap
             </div>
           </div>
-
-          <div
+          <span
             style={{
-              padding: "8px 16px",
+              padding: "6px 12px",
               borderRadius: 10,
-              backgroundColor: "rgba(16, 185, 129, 0.12)",
-              border: "1px solid rgba(16, 185, 129, 0.35)",
-              color: "#34d399",
-              fontSize: 13,
-              fontWeight: 600,
+              backgroundColor: "rgba(59, 130, 246, 0.16)",
+              border: "1px solid rgba(96, 165, 250, 0.34)",
               fontFamily: FONT_MONO,
+              fontSize: 12,
+              fontWeight: 700,
+              color: "#93c5fd",
             }}
           >
-            SYNC ACTIVE
-          </div>
+            f/{rackFStop.toFixed(1)}
+          </span>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.15fr", gap: 22 }}>
-          <FocusRegion focus={siblingFocus} borderRadius={18}>
+        <div style={{ display: "grid", gridTemplateColumns: "350px 1fr", gap: 22, alignItems: "start" }}>
+          <FocusRegion
+            focus={dropdownFocus}
+            fStop={rackFStop}
+            popScale={1.03}
+            accentColor={frame < 68 ? "rgba(59, 130, 246, 0.85)" : undefined}
+            glowColor="rgba(59, 130, 246, 0.34)"
+            borderRadius={18}
+          >
             <div
               style={{
-                padding: 24,
+                padding: 20,
                 borderRadius: 18,
                 backgroundColor: "#111827",
-                border: "1px solid rgba(148, 163, 184, 0.14)",
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
+                border: "1px solid rgba(148, 163, 184, 0.18)",
               }}
             >
-              <div style={{ fontSize: 13, fontWeight: 600, color: "#94a3b8" }}>Active Warehouses</div>
-              <div style={{ fontSize: 34, fontWeight: 800, color: "#f1f5f9", letterSpacing: "-0.03em" }}>
-                4 Zones
-              </div>
-              <div style={{ fontSize: 13, color: "#64748b" }}>Zero manual CSV edits</div>
-            </div>
-          </FocusRegion>
-
-          <FocusRegion focus={siblingFocus} borderRadius={18}>
-            <div
-              style={{
-                padding: 24,
-                borderRadius: 18,
-                backgroundColor: "#111827",
-                border: "1px solid rgba(148, 163, 184, 0.14)",
-                display: "flex",
-                flexDirection: "column",
-                gap: 10,
-              }}
-            >
-              <div style={{ fontSize: 13, fontWeight: 600, color: "#94a3b8" }}>Daily Shipments</div>
-              <div style={{ fontSize: 34, fontWeight: 800, color: "#f1f5f9", letterSpacing: "-0.03em" }}>
-                1,284 Orders
-              </div>
-              <div style={{ fontSize: 13, color: "#64748b" }}>Auto-reserved via API</div>
+              <ScrollPopupSelect
+                label="Subscription Tier (--scroll_pop_up)"
+                width="100%"
+                openFrame={12}
+                lockFrame={50}
+                closeFrame={66}
+                selectedIndex={2}
+                motionCurve="ease-bicubic"
+                options={[
+                  { value: "basic", label: "Starter Store", hint: "Rp 149k" },
+                  { value: "pro", label: "Pro Omnichannel", hint: "Rp 349k" },
+                  { value: "business", label: "Business ERP", hint: "Rp 699k" },
+                  { value: "enterprise", label: "Enterprise Shield", hint: "Custom" },
+                ]}
+              />
             </div>
           </FocusRegion>
 
           <FocusRegion
-            focus={cardFocus}
-            popScale={1.08}
-            accentColor="rgba(59, 130, 246, 0.92)"
-            glowColor="rgba(59, 130, 246, 0.42)"
-            sweepFrame={28}
+            focus={metricFocus}
+            fStop={rackFStop}
+            popScale={1.07}
+            accentColor={frame >= 54 ? "rgba(16, 185, 129, 0.90)" : undefined}
+            glowColor="rgba(16, 185, 129, 0.36)"
+            sweepFrame={58}
             borderRadius={18}
           >
             <div
               style={{
                 padding: 24,
                 borderRadius: 18,
-                background: "linear-gradient(155deg, #13213c 0%, #0f172a 100%)",
-                border: "1px solid rgba(96, 165, 250, 0.42)",
+                background: "linear-gradient(155deg, #102826 0%, #0f172a 100%)",
+                border: "1px solid rgba(52, 211, 153, 0.42)",
                 display: "flex",
                 flexDirection: "column",
-                gap: 12,
+                gap: 10,
                 position: "relative",
                 overflow: "hidden",
               }}
             >
-              <RimSweep startFrame={28} durationFrames={32} />
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: "#93c5fd" }}>
-                  Anti-Oversell Protection
-                </span>
-                <span
-                  style={{
-                    fontSize: 12,
-                    fontWeight: 700,
-                    fontFamily: FONT_MONO,
-                    padding: "4px 10px",
-                    borderRadius: 8,
-                    backgroundColor: "rgba(16, 185, 129, 0.16)",
-                    color: "#34d399",
-                  }}
-                >
-                  99.98%
-                </span>
+              <RimSweep startFrame={58} durationFrames={30} accent="rgba(52, 211, 153, 0.24)" />
+              <div style={{ fontSize: 12.5, fontWeight: 700, color: "#34d399" }}>
+                UNLOCKED WORKFLOW CAPABILITY
               </div>
-              <div style={{ fontSize: 36, fontWeight: 800, color: "#ffffff", letterSpacing: "-0.03em" }}>
-                Rp 184.500.000
+              <div style={{ fontSize: 28, fontWeight: 800, color: "#ffffff" }}>
+                {frame >= 50 ? "Business ERP" : "Pending Tier..."}
               </div>
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 4 }}>
-                <span style={{ fontSize: 13, color: "#cbd5e1" }}>Protected net revenue</span>
-                <div
-                  style={{
-                    padding: "7px 14px",
-                    borderRadius: 10,
-                    backgroundColor: confirmClick > 0.5 ? "#10b981" : "#2563eb",
-                    color: "#ffffff",
-                    fontSize: 12,
-                    fontWeight: 700,
-                    transform: `scale(${(0.95 + 0.05 * confirmClick).toFixed(3)})`,
-                  }}
-                >
-                  {confirmClick > 0.5 ? "Synced Live" : "Verify Quota"}
-                </div>
+              <div style={{ fontSize: 13.5, color: "#cbd5e1", lineHeight: 1.45 }}>
+                Multi-warehouse anti-oversell lock + automated COGS broadcast active.
               </div>
             </div>
           </FocusRegion>
         </div>
-
-        <FocusRegion focus={siblingFocus} borderRadius={18}>
-          <div
-            style={{
-              padding: 24,
-              borderRadius: 18,
-              backgroundColor: "#0e1525",
-              border: "1px solid rgba(148, 163, 184, 0.12)",
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-            }}
-          >
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "#e2e8f0" }}>
-                Master SKU Allocation Queue
-              </div>
-              <div style={{ fontSize: 13, color: "#64748b", marginTop: 4 }}>
-                Physical warehouse barcodes mapped dynamically across channels
-              </div>
-            </div>
-            <div style={{ display: "flex", gap: 12 }}>
-              {["SKU-A102", "SKU-B440", "SKU-K812"].map((code) => (
-                <div
-                  key={code}
-                  style={{
-                    padding: "8px 14px",
-                    borderRadius: 10,
-                    backgroundColor: "#162033",
-                    border: "1px solid rgba(148, 163, 184, 0.16)",
-                    fontFamily: FONT_MONO,
-                    fontSize: 13,
-                    color: "#cbd5e1",
-                  }}
-                >
-                  {code}
-                </div>
-              ))}
-            </div>
-          </div>
-        </FocusRegion>
       </div>
     </UnifiedPageCamera>
   );
@@ -282,12 +206,11 @@ const SceneMobileWebGL: React.FC = () => {
     easing: SMOOTH_3D_SWEEP,
   });
 
-  const rotateY = interpolate(sweepT, [0, 1], [-42, 4]) + Math.sin(frame * 0.06) * 1.4;
-  const rotateX = interpolate(sweepT, [0, 1], [16, 4]);
-  const scale = interpolate(sweepT, [0, 1], [0.84, 0.92]);
+  const rotateY = interpolate(sweepT, [0, 1], [-44, 4]) + Math.sin(frame * 0.06) * 1.4;
+  const rotateX = interpolate(sweepT, [0, 1], [16, 3]);
+  const scale = interpolate(sweepT, [0, 1], [0.85, 0.92]);
   const translateY = -125 + Math.cos(frame * 0.05) * 4;
-
-  const scanVerified = frame >= 36;
+  const scanVerified = frame >= 34;
 
   return (
     <IPhone3DMockup
@@ -318,9 +241,7 @@ const SceneMobileWebGL: React.FC = () => {
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.02em" }}>
-              Warehouse Scanner
-            </span>
+            <span style={{ fontSize: 18, fontWeight: 700 }}>Warehouse Scanner</span>
             <span
               style={{
                 padding: "5px 12px",
@@ -350,17 +271,12 @@ const SceneMobileWebGL: React.FC = () => {
               alignItems: "center",
               justifyContent: "center",
               gap: 14,
-              boxShadow: scanVerified
-                ? "0 0 36px rgba(16, 185, 129, 0.24)"
-                : "0 0 28px rgba(59, 130, 246, 0.18)",
             }}
           >
             <div style={{ fontFamily: FONT_MONO, fontSize: 22, fontWeight: 700, color: "#f8fafc" }}>
               82EBS-M-BLK
             </div>
-            <div style={{ fontSize: 14, color: "#94a3b8" }}>
-              Stock Deducted: -1 Unit (Rak B-04)
-            </div>
+            <div style={{ fontSize: 14, color: "#94a3b8" }}>Stock Deducted: -1 Unit (Rak B-04)</div>
           </div>
 
           <div
@@ -392,7 +308,6 @@ const SceneMobileWebGL: React.FC = () => {
             fontSize: 15,
             fontWeight: 700,
             color: "#ffffff",
-            boxShadow: "0 12px 28px rgba(16, 185, 129, 0.28)",
           }}
         >
           {scanVerified ? "Confirm Next Package" : "Locking Barcode..."}
@@ -412,7 +327,7 @@ export const SampleScene: React.FC = () => {
     >
       <TransitionSeries>
         <TransitionSeries.Sequence durationInFrames={SCENE_1_FRAMES}>
-          <SceneDashboardSpotlight />
+          <SceneProCameraAndScrollPopup />
         </TransitionSeries.Sequence>
 
         <TransitionSeries.Transition

@@ -35,6 +35,19 @@ Use **`--flags`** directly in Antigravity (`agy`) or any AI coding CLI (`Use cod
 | **`--highlight-inplace`** *(Default)* | `FocusRegion` keeps the highlighted KPI/card/input docked inside its authentic DOM grid slot while popping forward (`popScale 1.06-1.09`, glowing 2px key rim, `RimSweep` sheen) and softening siblings (`scale 0.955`, `opacity 0.28`, `blur 5.2px`). | Best for tutorials and live UI explainers so viewers stay oriented on *where* the button/card lives inside the real screen. |
 | **`--highlight-popup`** | `FocusCard3D` lifts a detached enlarged card (`0.88x -> 1.04x`) over a dimmed frosted stage (`blur 6.5px`, `brightness 0.45`). | Best for dense finance tables, modal alerts, tax breakdowns, or small badges that need aggressive magnification. |
 | **`--highlight-annotated`** | `FocusCard3D` with `annotationLabel` docked cleanly on the card top-left perimeter (`1.5px` accent rim, spring callout). | Best for explaining unfamiliar rules, compliance badges, or hidden automation steps visually. |
+| **`--scroll_pop_up`** *(Combinable)* | `ScrollPopupSelect` animates tactile dropdown open -> list scroll sweep -> lock selection -> coordinated rack focus & zoom onto newly loaded content. | Essential whenever real UI workflows use role selectors, plan pickers, or category filters (`combine with --highlight-popup`). |
+
+### E. Pro Cinematography & Timing Controls (Velocity, Optics, Rigs & Duration)
+Customize every shot with genuine film-production controls mapped natively in `UnifiedPageCamera` and `audio_studio.py`:
+
+| Flag | Supported Values / Presets | Engineering Behavior |
+| :--- | :--- | :--- |
+| **`--motion_curve`** | `hermite-c1`, `ease-bicubic`, `expo-snap`, `smooth-sweep`, `constant`, `linear`, `spring-settled`, `custom(x1,y1,x2,y2)` | Controls Graph-Editor velocity curves per scene or per keyframe segment (`step` holds for technical edits, bicubic/expo glides for Stripe/Apple motion). |
+| **`--camera_angle`** *(or `--camera_angel`)* | `eye-level`, `frog-view`, `birds-eye`, `isometric`, `dutch-low`, `three-quarter`, `custom(rx,ry,rz,persp)` | Sets 3D camera projection pitch/yaw/roll and perspective focal depth (`-21 deg` monumental frog-view, `+24 deg` overhead, etc.). |
+| **`--lens_focus`** | `f/1.4`, `f/1.8`, `f/2.8`, `f/4.0`, `f/5.6`, `f/8.0`, `f/11`, `rack(f1.8->f5.6)` | Optical Circle-of-Confusion f-stop simulation scaling sibling defocus blur (`13.5px` @ `f/1.4` bokeh -> `0px` @ `f/11` deep sharp), brightness, and vignette. |
+| **`--camera_movement`** | `frog-to-front`, `bird-to-eye`, `dolly-push`, `dolly-pull`, `truck-pan`, `orbit-arc`, `pedestal-rise`, `pedestal-drop`, `steadicam-float` | Generates multi-knot camera paths automatically (`buildCameraMovementPath`), e.g. dramatic worm's-eye entrance sweeping up into clean front lock. |
+| **`--camera_zoom`** | `macro-tight`, `medium-punch`, `subtle-breathe`, `custom(start,peak)` | Sets spotlight magnification coupled with logarithmic `perceptualZoom` + active `--motion_curve` velocity for natural human-eye acceleration. |
+| **`--duration`** | `15s`, `30s`, `45s`, `60s`, `90s`, or custom `<N>s` | Runs `audio_studio.py budget --duration <N>s` to dynamically size scene frame counts, cut overlaps, and spoken WPM word caps without `atempo` distortion. |
 
 ---
 

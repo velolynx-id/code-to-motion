@@ -24,40 +24,32 @@ When invoked on any React, Next.js, Tailwind CSS, or Vanilla CSS repository, ins
 
 ---
 
-## 2. Reusable Prompt Templates (With Mode Switches)
+## 2. Reusable Prompt Templates (With Antigravity-Safe `--` Flag Switches)
 
-Include explicit switches (`--promo` or `--explainer` or `--tutorial`, `--context` or `--caption`, `--portrait` or `--landscape`, `--highlight-inplace` or `--highlight-popup` or `--highlight-annotated`) to skip pre-flight questions, or omit them to pick interactively via `ask_question`:
+Pass explicit flags (`--promo` | `--explainer` | `--tutorial`, `--context` | `--caption`, `--portrait` | `--landscape`, `--highlight-inplace` | `--highlight-popup` | `--highlight-annotated`, optional `--scroll_pop_up`, `--motion_curve=<preset>`, `--camera_angle=<preset>`, `--lens_focus=<f-stop>`, `--camera_movement=<rig>`, `--camera_zoom=<preset>`, `--duration=<sec>`) to skip interactive pre-flight questions, or omit them to choose via `ask_question`.
 
-### Template A: `--promo` Mode (Promotional & Feature Launch, 15s to 30s)
+### Template A: `--promo` Mode (Promotional & Feature Launch with Pro Camera Rig)
 
 ```text
-Create a motion video ([15 / 30] seconds) for "[FEATURE NAME]" using `--promo`, `--context`, `--portrait`, and `--highlight-inplace` (or swap `--caption`, `--landscape`, `--highlight-popup`).
+Create a motion video using code-to-motion:
+--promo --context --landscape --highlight-inplace --duration=30s --motion_curve=expo-snap --camera_movement=frog-to-front --camera_zoom=medium-punch --lens_focus=f/2.0
 
 Source Truth & Visual Standard:
+- Run `uv run scripts/audio_studio.py budget --duration 30s` first so script word counts fit 1.000x natural English/Indonesian voiceover cleanly.
 - Audit the React + Tailwind/CSS implementation in `src/` at route `[ROUTE_PATH]` and match its real design tokens, components, and button states 100%.
-- Follow `code-to-motion`: Unified Live-Page macro close-up (`1.24x - 1.78x` on `--portrait`, `1.04x - 1.30x` on `--landscape`), WebGL 3D iPhone if any mobile step exists, ZERO generic top pill badges, and 18-frame `cinemaGlide` transitions with C1 spline cameras.
-- If `--context`: kinetic headlines highlight strategic context ONLY (proportional 26-30px Title-Case sans context lead + large metallic headline, zero verbatim repetition of spoken VO).
-- If `--caption`: render active-word `SyncedCaptionOverlay` driven directly from `audioManifest.ts`.
-- Run `render_director.py detect`: use GPU NVENC locally if available, or connect GitHub Actions first on CPU-only low-spec devices.
-
-Story Arc:
-- 0:00 - 0:03 (Hook): "[PAIN QUESTION OR BOLD CLAIM]"
-- 0:03 - 0:24 (Live Feature Payoff): Highlight [STEP 1], [STEP 2], and [METRIC RESULT].
-- Last 3s: Clean dark brand outro with logo + CTA `[YOUR_DOMAIN]`.
+- Use `buildCameraMovementPath` (`frog-to-front`), `perceptualZoom` coupled with `expo-snap`, real optical `fStop={2.0}` shallow bokeh, ZERO generic top pill badges, and 18-frame `cinemaGlide` transitions.
 ```
 
-### Template B: `--explainer` Mode (Interactive Feature Explainer, 20s to 35s)
+### Template B: `--explainer` + `--scroll_pop_up` Mode (Interactive Dropdowns & Architecture)
 
 ```text
-Create a feature explainer motion video ([20 / 35] seconds) explaining how "[SYSTEM / MODULE NAME]" works behind the scenes using `--explainer`, `--context`, `--landscape` (or `--portrait`), and `--highlight-annotated`.
+Create a feature explainer motion video using code-to-motion:
+--explainer --context --landscape --highlight-popup --scroll_pop_up --motion_curve=ease-bicubic --lens_focus=f/1.8 --camera_zoom=macro-tight --duration=45s
 
-Required Clarity Flow:
+Required Workflow Clarity:
 1. Real problem scenario inside `[ROUTE_PATH]`
-2. Trigger action in the UI -> backend/automation data flow indicators, business rules, and real live KPIs
-3. Highlight impacted UI controls / KPI states with `FocusRegion` / `FocusCard3D`
-4. Concrete business outcome + clean brand outro `[YOUR_DOMAIN]`
-
-Use `code-to-motion` so every UI panel, badge, and Tailwind/CSS card style matches our actual codebase without generic mockups.
+2. Interactive `<select>` / dropdown trigger via `ScrollPopupSelect` -> smooth list scroll -> lock selection -> linked rack focus + macro push (`perceptualZoom`) onto live rule result
+3. Highlight verified KPI impact via `FocusCard3D` + clean brand outro `[YOUR_DOMAIN]`
 ```
 
 ### Template C: `--tutorial` Mode (Step-by-Step User Usage Tutorial & Onboarding SOP, 30s to 60s)

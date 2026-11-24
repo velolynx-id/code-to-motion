@@ -66,3 +66,13 @@ Most SaaS apps combine React/Next.js TSX with Tailwind utility classes (`rounded
 | **Windows / Linux NVIDIA GPU** | Discrete NVIDIA (`nvidia-smi` present, e.g. GTX 1650 Ti / RTX) | `--hardware-acceleration=if-possible --gl=angle --concurrency=2..4` (`h264_nvenc` hardware encode + Direct3D11 WebGL decode) | **~1m 35s - 2m 00s** (~2.5 GB RAM at `concurrency=3`) |
 | **macOS Apple Silicon** | ARM64 M1/M2/M3/M4 (`VideoToolbox` + Metal ANGLE) | `--hardware-acceleration=if-possible --gl=angle --concurrency=2..4` | **~1m - 1m 45s** |
 | **Low-Spec CPU-Only Laptop** (`<= 8 GB RAM` / no GPU) | No discrete GPU detected | **GitHub Actions Preflight Gate**: checks `gh auth status` & `git remote`. If connected, dispatches `.github/workflows/render-motion-video.yml` cleanly on GitHub Ubuntu runners (`--gl=swangle --hardware-acceleration=disable --concurrency=$(nproc)` auto-handling `2 vCPU` private / `4 vCPU` public runners) and downloads final MP4 via `gh run download`. If unconnected, asks user to connect GitHub first! | Cloud offload (`~205s` step / `241s` end-to-end on private 2-vCPU runner for 5s 3D+UI benchmark; zero laptop CPU/RAM load) |
+
+
+### 4.1 Pro Cinematography Pairing Matrix (`--motion_curve`, `--lens_focus`, `--camera_*`, `--scroll_pop_up`, `--duration`)
+
+| Goal Scenario | Recommended Cinematography Combination | Why Enterprise Motion Teams Pair These |
+| :--- | :--- | :--- |
+| **Dramatic SaaS Hero Reveal** | `--promo --motion_curve=expo-snap --camera_movement=frog-to-front --camera_zoom=medium-punch --lens_focus=f/1.8` | Low worm's-eye elevation communicates architectural scale before snapping onto eye-level hero UI with shallow cinematic bokeh. |
+| **Complex Selector / Role Setup Tutorial** | `--tutorial --highlight-inplace --scroll_pop_up --camera_movement=dolly-push --lens_focus=rack(f4.0->f1.8)` | Clicks dropdown, scrolls cleanly through real roles/tiers, locks selection, and rack-focuses straight to the unlocked panel. |
+| **High-Trust Architecture Explainer** | `--explainer --motion_curve=hermite-c1 --camera_angle=isometric --lens_focus=f/5.6` | Deep editorial aperture (`f/5.6`) keeps data conduits & sibling nodes crisp while gliding seamlessly across C1 tangents. |
+| **Schematics & Hard Spec Cutdown (`15s`)** | `--duration=15s --motion_curve=constant --camera_angle=eye-level --lens_focus=f/2.8` | Crisp frame-stepped velocity (`constant`) matches tight 15-second pacing with dynamic `audio_studio.py budget` word bounds (~30 words max). |

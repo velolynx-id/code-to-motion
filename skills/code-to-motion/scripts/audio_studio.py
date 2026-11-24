@@ -628,11 +628,122 @@ def cmd_probe(args: argparse.Namespace) -> None:
         print(f"Success! Extracted {len(extracted)} decoded PNG proof frames.")
 
 
+def cmd_budget(args: argparse.Namespace) -> None:
+    dur_str = str(args.duration).strip().lower().rstrip("s")
+    total_sec = float(dur_str)
+    if total_sec < 5.0:
+        raise ValueError("Duration must be at least 5 seconds.")
+
+    fps = int(args.fps)
+    trans_frames = int(args.transition_frames)
+    wpm = float(args.wpm)
+    scene_count = int(args.scenes)
+    if scene_count <= 0:
+        if total_sec <= 18:
+            scene_count = 3
+        elif total_sec <= 30:
+            scene_count = 4
+        elif total_sec <= 44:
+            scene_count = 5
+        elif total_sec <= 62:
+            scene_count = 6
+        elif total_sec <= 80:
+            scene_count = 7
+        else:
+            scene_count = 8
+
+    net_frames = int(round(total_sec * fps))
+    gross_frames = net_frames + (scene_count - 1) * trans_frames
+
+    weights = []
+    for i in range(scene_count):
+        if i == scene_count - 1:
+            weights.append(0.72)  # concise outro CTA
+        elif i == 0:
+            weights.append(0.92)  # crisp hook
+        else:
+            weights.append(1.12)  # richer UI / walkthrough middle scenes
+    w_sum = sum(weights)
+
+    scene_frames: list[int] = []
+    allocated = 0
+    for i, w in enumerate(weights):
+        if i == scene_count - 1:
+            f_len = gross_frames - allocated
+        else:
+            f_len = max(60, int(round((gross_frames * w) / w_sum)))
+            allocated += f_len
+        scene_frames.append(f_len)
+
+    trans_sec = trans_frames / fps
+    words_per_sec = wpm / 60.0
+    plan_scenes: list[dict[str, Any]] = []
+    cursor_frame = 0
+    for i, f_len in enumerate(scene_frames):
+        scene_start_sec = cursor_frame / fps
+        cut_end_sec = (cursor_frame + f_len) / fps
+        usable_end_sec = (
+            cut_end_sec - 0.55 if i == scene_count - 1 else cut_end_sec - trans_sec - 0.35
+        )
+        vo_start = round(scene_start_sec + 0.40, 2)
+        vo_max_end = round(max(vo_start + 1.5, usable_end_sec), 2)
+        speak_window = max(1.2, vo_max_end - vo_start)
+        max_words = max(4, int(speak_window * words_per_sec))
+        plan_scenes.append(
+            {
+                "id": f"{i + 1:02d}",
+                "role": "Hook" if i == 0 else ("Outro" if i == scene_count - 1 else f"Step {i}"),
+                "sceneStartFrame": cursor_frame,
+                "durationInFrames": f_len,
+                "sceneStartSec": round(scene_start_sec, 2),
+                "sceneCutOutSec": round(cut_end_sec - (0 if i == scene_count - 1 else trans_sec), 2),
+                "voStartSec": vo_start,
+                "voMaxEndSec": vo_max_end,
+                "maxSpokenWords": max_words,
+            }
+        )
+        cursor_frame += f_len - trans_frames
+
+    result = {
+        "totalSec": total_sec,
+        "fps": fps,
+        "netFrames": net_frames,
+        "transitionFrames": trans_frames,
+        "sceneCount": scene_count,
+        "targetWpm": wpm,
+        "totalWordBudget": sum(s["maxSpokenWords"] for s in plan_scenes),
+        "scenes": plan_scenes,
+    }
+    if args.output_json:
+        out_p = Path(args.output_json).resolve()
+        out_p.parent.mkdir(parents=True, exist_ok=True)
+        out_p.write_text(json.dumps(result, indent=2), encoding="utf-8")
+        print(f"Success! Duration budget written to: {out_p}")
+    print(
+        f"Duration={total_sec:.1f}s ({net_frames}f @ {fps}fps) | Scenes={scene_count} | MaxWords={result['totalWordBudget']} (~{int(wpm)} WPM):"
+    )
+    for sc in plan_scenes:
+        print(
+            f"  S{sc['id']} [{sc['role']}]: {sc['durationInFrames']}f | VO {sc['voStartSec']:.2f}s -> {sc['voMaxEndSec']:.2f}s | maxWords={sc['maxSpokenWords']}"
+        )
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         description="Studio Audio & Media Probe CLI for Cinematic Product Motion Videos."
     )
     sub = p.add_subparsers(dest="subcommand", required=True)
+
+    p_bgt = sub.add_parser(
+        "budget",
+        help="Compute dynamic per-scene frames and spoken word limits from --duration.",
+    )
+    p_bgt.add_argument("--duration", required=True, help="Target video duration (e.g. 30, 45s, 60s).")
+    p_bgt.add_argument("--scenes", type=int, default=0, help="Scene count (0 auto-scales with duration).")
+    p_bgt.add_argument("--fps", type=int, default=30, help="Frames per second (default 30).")
+    p_bgt.add_argument("--transition-frames", type=int, default=18, help="Transition overlap frames (default 18).")
+    p_bgt.add_argument("--wpm", type=float, default=130.0, help="Target natural speaking WPM (default 130).")
+    p_bgt.add_argument("--output-json", default="", help="Optional path to save computed budget JSON.")
 
     p_aud = sub.add_parser("audition", help="Audition Gemini TTS voices on a sample line.")
     p_aud.add_argument("--text", required=True, help="Sample sentence to speak.")
@@ -676,6 +787,8 @@ def main() -> None:
             cmd_audition(args)
         elif args.subcommand == "build":
             cmd_build(args)
+        elif args.subcommand == "budget":
+            cmd_budget(args)
         elif args.subcommand == "probe":
             cmd_probe(args)
     except Exception as exc:
