@@ -1,0 +1,26 @@
+{
+  "name": "code-to-motion-benchmark-sample",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-contained 5-second WebGL 3D + React/Tailwind interactive sample to benchmark GPU vs GitHub Actions cloud rendering.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "build": "remotion render src/index.ts CodeToMotionSample out/sample.mp4",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "4.0.545",
+    "@remotion/three": "4.0.545",
+    "@remotion/transitions": "4.0.545",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.545",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/three": "^0.187.0",
+    "typescript": "5.9.3"
+  }
+}
