@@ -22,8 +22,11 @@ from __future__ import annotations
 
 import argparse
 import base64
+import io
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -46,6 +49,55 @@ DEFAULT_MODELS = [
     "gemini-2.5-flash-preview-tts",
 ]
 LOCK_PATH = Path(tempfile.gettempdir()) / "cinematic_motion_gemini_tts.lock"
+
+
+def decode_tts_payload(payload: bytes, mime_type: str = "") -> tuple[np.ndarray, int]:
+    """Returns mono float PCM and its sample rate from a Gemini TTS inline audio payload.
+
+    Gemini TTS answers either with raw little-endian 16-bit PCM
+    (mimeType "audio/L16;codec=pcm;rate=24000") or, depending on the model that serves
+    the request, with a complete RIFF/WAVE file carrying a trailing C2PA provenance chunk.
+    Only the WAVE "data" chunk is audio: decoding the whole file as raw PCM turns the
+    44-byte header into a click and the ~7.7 KB C2PA manifest into ~160 ms of full-scale
+    digital noise at the end of every voiceover line.
+    """
+    if payload[:4] == b"RIFF" and payload[8:12] == b"WAVE":
+        with wave.open(io.BytesIO(payload), "rb") as wf:
+            if wf.getsampwidth() != 2:
+                raise RuntimeError(f"Unsupported TTS WAV sample width: {wf.getsampwidth() * 8}-bit")
+            sr = wf.getframerate()
+            channels = wf.getnchannels()
+            frames = wf.readframes(wf.getnframes())
+        pcm = np.frombuffer(frames, dtype="<i2").astype(np.float64) / 32767.0
+        if channels > 1:
+            pcm = pcm.reshape(-1, channels).mean(axis=1)
+        return pcm, sr
+
+    mime = mime_type.lower()
+    if mime and "l16" not in mime and "pcm" not in mime:
+        raise RuntimeError(f"Unsupported TTS audio mimeType: {mime_type}")
+    rate = re.search(r"rate=(\d+)", mime)
+    sr = int(rate.group(1)) if rate else GEMINI_SR
+    usable = len(payload) - (len(payload) % 2)
+    pcm = np.frombuffer(payload[:usable], dtype="<i2").astype(np.float64) / 32767.0
+    return pcm, sr
+
+
+def resample_to_master(pcm: np.ndarray, sr: int) -> np.ndarray:
+    """Polyphase-resamples a clip from its native rate to the 44.1 kHz master (1.000x speed)."""
+    if sr == SR:
+        return pcm
+    g = math.gcd(SR, sr)
+    return signal.resample_poly(pcm, SR // g, sr // g)
+
+
+def write_mono_wav(path: Path, pcm: np.ndarray, sr: int) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(sr)
+        wf.writeframes((np.clip(pcm, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
 
 
 class RateLimitError(RuntimeError):
@@ -129,12 +181,11 @@ def synthesize_gemini_clip(
     text: str,
     voice: str,
     director_prompt: str,
-    out_wav_24k: Path,
+    out_wav_raw: Path,
     models: list[str] | None = None,
 ) -> np.ndarray:
-    """Synthesizes a 24kHz Gemini TTS clip and resamples 24k -> 44.1k at exact 1.000x speed."""
+    """Synthesizes a Gemini TTS clip, caches its clean native-rate PCM, and returns it at 44.1k (1.000x)."""
     active_models = models or DEFAULT_MODELS
-    out_wav_24k.parent.mkdir(parents=True, exist_ok=True)
     full_prompt = director_prompt.rstrip() + "\n\n" + text.strip()
     payload = {
         "contents": [{"parts": [{"text": full_prompt}]}],
@@ -183,14 +234,11 @@ def synthesize_gemini_clip(
                     raise RuntimeError(
                         f"No inline audio data from {url}: {json.dumps(data)[:400]}"
                     )
-                pcm_bytes = base64.b64decode(inline["data"])
-                with wave.open(str(out_wav_24k), "wb") as wf:
-                    wf.setnchannels(1)
-                    wf.setsampwidth(2)
-                    wf.setframerate(GEMINI_SR)
-                    wf.writeframes(pcm_bytes)
-                pcm = np.frombuffer(pcm_bytes, dtype=np.int16).astype(np.float64) / 32767.0
-                return signal.resample_poly(pcm, 147, 80)
+                pcm, src_sr = decode_tts_payload(
+                    base64.b64decode(inline["data"]), str(inline.get("mimeType", ""))
+                )
+                write_mono_wav(out_wav_raw, pcm, src_sr)
+                return resample_to_master(pcm, src_sr)
 
             body_snippet = resp.text[:400]
             if resp.status_code == 429:
@@ -231,11 +279,18 @@ def synthesize_gemini_clip(
     )
 
 
-def load_cached_44k(wav_24k: Path) -> np.ndarray:
-    with wave.open(str(wav_24k), "rb") as wf:
+def load_cached_44k(cache_wav: Path) -> np.ndarray:
+    """Loads a cached TTS clip at 44.1k, healing caches that still wrap a whole WAV+C2PA payload."""
+    with wave.open(str(cache_wav), "rb") as wf:
+        sr = wf.getframerate()
         raw = wf.readframes(wf.getnframes())
-    pcm = np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32767.0
-    return signal.resample_poly(pcm, 147, 80)
+    if raw[:4] == b"RIFF":
+        pcm, sr = decode_tts_payload(raw)
+        write_mono_wav(cache_wav, pcm, sr)
+        print(f"  healed cache {cache_wav.name}: stripped WAV header + C2PA chunk", file=sys.stderr)
+    else:
+        pcm = np.frombuffer(raw, dtype="<i2").astype(np.float64) / 32767.0
+    return resample_to_master(pcm, sr)
 
 
 def trim_and_polish_vocal(sig: np.ndarray, thresh: float = 0.010) -> np.ndarray:
@@ -299,7 +354,9 @@ def generate_music_and_sfx(storyboard: dict[str, Any]) -> tuple[np.ndarray, np.n
             seg_l += 0.14 * np.sin(2 * np.pi * f * lt) + 0.04 * np.sin(2 * np.pi * f * 2 * lt)
             seg_r += 0.14 * np.sin(2 * np.pi * f * det * lt) + 0.04 * np.sin(2 * np.pi * f * 2 * det * lt)
         root = float(chord[0]) / 2.0
-        bass_pulse = 0.55 + 0.45 * np.exp(-((lt % beat_sec) * 6.0))
+        beat_phase = lt % beat_sec
+        # 10 ms attack ramp: an instant jump on a sub-150 Hz sine thumps audibly on every beat.
+        bass_pulse = 0.55 + 0.45 * np.exp(-beat_phase * 6.0) * np.minimum(beat_phase / 0.010, 1.0)
         bass = 0.20 * np.sin(2 * np.pi * root * lt) * bass_pulse
         pad_l[s_i:e_i] += (seg_l + bass) * env
         pad_r[s_i:e_i] += (seg_r + bass) * env
@@ -425,7 +482,7 @@ def cmd_audition(args: argparse.Namespace) -> None:
             text=args.text,
             voice=v,
             director_prompt=args.director_prompt,
-            out_wav_24k=out_path,
+            out_wav_raw=out_path,
         )
         dur = resampled.size / SR
         results.append({"voice": v, "path": str(out_path), "durationSec": round(dur, 3)})
@@ -468,10 +525,10 @@ def cmd_build(args: argparse.Namespace) -> None:
         start_s = float(sc["startSec"])
         max_end_s = float(sc["maxEndSec"])
         text = str(sc["text"])
-        clip_24k = cache_dir / f"{voice}_{sid}.wav"
+        clip_raw = cache_dir / f"{voice}_{sid}.wav"
 
-        if args.reuse_cached and clip_24k.exists():
-            raw_44k = load_cached_44k(clip_24k)
+        if args.reuse_cached and clip_raw.exists():
+            raw_44k = load_cached_44k(clip_raw)
         else:
             if api_key is None:
                 api_key = load_api_key()
@@ -480,7 +537,7 @@ def cmd_build(args: argparse.Namespace) -> None:
                 text=text,
                 voice=voice,
                 director_prompt=director_prompt,
-                out_wav_24k=clip_24k,
+                out_wav_raw=clip_raw,
                 models=models,
             )
 
