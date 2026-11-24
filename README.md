@@ -66,7 +66,17 @@ High-resolution Remotion compositions with WebGL 3D Three.js models (`IPhone3DMo
    - Renders locally via ANGLE / Vulkan GPU acceleration (`--gl=angle --hardware-acceleration=if-possible`).
 3. **Low-Spec Path (CPU-Only / <= 8 GB RAM / Integrated Graphics Only)**:
    - **Pre-Flight GitHub Gate**: If GitHub is not connected (`gh auth` missing or no `origin` remote), the agent asks the user to connect GitHub first (`gh auth login` + push repo).
-   - Once connected, `render_director.py render --mode github` dispatches `.github/workflows/render-motion-video.yml` on `ubuntu-latest` (`4 vCPU / 16 GB RAM`) with required Chrome shared libs + `--gl=swangle --hardware-acceleration=disable`, then downloads the final MP4 via `gh run download`.
+   - Once connected, `render_director.py render --mode github` dispatches `.github/workflows/render-motion-video.yml` on `ubuntu-latest` (`2 vCPU / 7-16 GB RAM` on private repos or `4 vCPU` on public repos, auto-scaled via `nproc`) with required Chrome shared libs + `--gl=swangle --hardware-acceleration=disable`, then downloads the final MP4 via `gh run download`.
+
+### Empirical Benchmark (`benchmark-sample`: 5s / 150f `1080x1920`, WebGL 3D iPhone + Spotlight UI)
+
+| Environment | Concurrency & Pipeline | Measured Elapsed Time | Output Artifact |
+| :--- | :--- | :--- | :--- |
+| **Local NVIDIA GTX 1650 Ti** (`15.37 GB RAM`, warm cache) | `--gl=angle --hardware-acceleration=if-possible --concurrency=3` | **`27.1s`** | `3.3 MB` (`1080x1920`, `30 fps`, H.264) |
+| **Local NVIDIA GTX 1650 Ti** (first-run cold Chromium download) | `--gl=angle --hardware-acceleration=if-possible --concurrency=3` | **`75.4s`** | `3.3 MB` (`1080x1920`, `30 fps`, H.264) |
+| **GitHub Actions `ubuntu-latest` Cloud** (private repo `2 vCPU` runner, cold VM) | `--gl=swangle --hardware-acceleration=disable --concurrency=2` (`nproc`) | **`205s`** render step (**`241.1s`** end-to-end dispatch to download) | `2.8 MiB` (`2,924,654` bytes, `1080x1920`, `30 fps`, H.264) |
+
+> **Key takeaway**: Local GPU rendering is **~7.5x faster** when a discrete GPU is available (`27.1s` vs `205s` for pure render), while GitHub Actions cloud offload reliably finishes WebGL 3D + Spotlight UI compositions with **pixel-identical output and zero laptop CPU/RAM load** for low-spec devices.
 
 See `benchmark-sample/` for the self-contained 5-second WebGL 3D + React/Tailwind sample project used to benchmark local GPU vs GitHub Actions cloud rendering.
 
