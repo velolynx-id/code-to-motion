@@ -1,0 +1,157 @@
+{
+  "totalSec": 45.0,
+  "voice": "Puck",
+  "audioPublicPath": "audio/promo_master.wav",
+  "bpm": 112,
+  "musicGain": 0.22,
+  "duckGain": 0.17,
+  "directorPrompt": "Speak in natural, fluent Bahasa Indonesia like a warm, confident Jakarta tech product presenter: upbeat but relaxed, crisp steady human pace, never robotic, never rushed. Pronounce English tech terms (promo, explainer, tutorial, popup, zoom, landscape, portrait, caption, render, GPU, GitHub Actions, code-to-motion) naturally in English. Speak ONLY the following line with zero extra words:",
+  "transitions": [
+    5.37,
+    12.03,
+    18.7,
+    25.37,
+    32.03,
+    38.7
+  ],
+  "sfxCues": [
+    {
+      "type": "click",
+      "sec": 3.33,
+      "gain": 0.18
+    },
+    {
+      "type": "click",
+      "sec": 4.55,
+      "gain": 0.22
+    },
+    {
+      "type": "click",
+      "sec": 6.2,
+      "gain": 0.22
+    },
+    {
+      "type": "chime",
+      "sec": 9.2,
+      "freqs": [
+        880.0,
+        1318.5
+      ],
+      "gain": 0.2
+    },
+    {
+      "type": "chime",
+      "sec": 12.47,
+      "freqs": [
+        784.0,
+        1174.7
+      ],
+      "gain": 0.16
+    },
+    {
+      "type": "whoosh",
+      "sec": 14.33,
+      "dur": 0.34,
+      "gain": 0.16
+    },
+    {
+      "type": "chime",
+      "sec": 16.6,
+      "freqs": [
+        880.0,
+        1318.5
+      ],
+      "gain": 0.18
+    },
+    {
+      "type": "whoosh",
+      "sec": 21.6,
+      "dur": 0.5,
+      "gain": 0.14
+    },
+    {
+      "type": "click",
+      "sec": 27.67,
+      "gain": 0.18
+    },
+    {
+      "type": "click",
+      "sec": 29.0,
+      "gain": 0.22
+    },
+    {
+      "type": "click",
+      "sec": 32.07,
+      "gain": 0.22
+    },
+    {
+      "type": "click",
+      "sec": 39.13,
+      "gain": 0.22
+    },
+    {
+      "type": "chime",
+      "sec": 41.4,
+      "freqs": [
+        880.0,
+        1174.7,
+        1568.0
+      ],
+      "gain": 0.22
+    },
+    {
+      "type": "chime",
+      "sec": 41.95,
+      "freqs": [
+        523.25,
+        659.25,
+        1046.5
+      ],
+      "gain": 0.24
+    }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "startSec": 0.4,
+      "maxEndSec": 4.72,
+      "text": "Capek rekam layar berulang kali?"
+    },
+    {
+      "id": "02",
+      "startSec": 5.47,
+      "maxEndSec": 11.38,
+      "text": "Pilih tujuannya: promo, explainer, atau tutorial."
+    },
+    {
+      "id": "03",
+      "startSec": 12.13,
+      "maxEndSec": 18.05,
+      "text": "Sorot angka penting di tempatnya, lewat popup, atau anotasi."
+    },
+    {
+      "id": "04",
+      "startSec": 18.8,
+      "maxEndSec": 24.72,
+      "text": "Atur kamera ala sutradara, sampai fokus lensa."
+    },
+    {
+      "id": "05",
+      "startSec": 25.47,
+      "maxEndSec": 31.38,
+      "text": "Layar mobile tampil di iPhone 3D, siap landscape atau portrait."
+    },
+    {
+      "id": "06",
+      "startSec": 32.13,
+      "maxEndSec": 38.05,
+      "text": "Narasi suara natural, plus musik, efek, dan caption."
+    },
+    {
+      "id": "07",
+      "startSec": 38.8,
+      "maxEndSec": 44.45,
+      "text": "Render di GPU atau cloud. Coba Code to Motion sekarang."
+    }
+  ]
+}
