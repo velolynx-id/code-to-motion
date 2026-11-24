@@ -7,6 +7,15 @@ __pycache__/
 .env.*
 ci-artifacts/
 benchmark-sample/out/
+promo-video/out/
+promo-video/node_modules/
+promo-video/audio-cache/
+promo-video/audition/
+promo-video/public/audio/*.wav
+**/audio-cache/
+**/audition/
+**/proof_frames/
+HANDOFF-*.md
 *.log
 .DS_Store
 Thumbs.db
