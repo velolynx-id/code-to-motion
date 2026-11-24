@@ -8,33 +8,33 @@ Instead of recording fragile screen captures or drawing generic Dribbble placeho
 
 ## 1. Interactive Mode Switches & Effectiveness Guide
 
-Pass slash switches directly in your prompt (e.g. `Use /tutorial /context /portrait /highlight-inplace` or `Use /promo /caption /landscape`) or omit them to choose interactively via `ask_question` before rendering begins.
+Use **`--flags`** directly in Antigravity (`agy`) or any AI coding CLI (`Use code-to-motion --promo --context --landscape --highlight-inplace`), or omit flags to pick interactively via `ask_question`. Leading `/` prefixes are avoided because `/` triggers Antigravity's built-in slash-command menu.
 
-### A. Story & Purpose Mode (`/promo` vs `/explainer` vs `/tutorial`)
+### A. Story & Purpose Mode (`--promo` vs `--explainer` vs `--tutorial`)
 | Switch | Mode & Story Flow | Effectiveness & Recommended Pairing |
 | :--- | :--- | :--- |
-| **`/promo`** *(Default)* | **Promotional & Launch**: Hook masalah -> payoff fitur live -> outro CTA. | Optimal untuk campaign akuisisi, landing page launch, dan TikTok/Reels ads cepat (`15s - 45s`). Pair with `/context` + `/portrait` + `/highlight-inplace`. |
-| **`/explainer`** | **Interactive Feature Explainer**: Cara kerja fitur/arsitektur di balik layar dengan indikator aliran data, rule, dan KPI riil. | Optimal untuk menjelaskan fitur bernilai teknis tinggi (sinkronisasi stok anti-oversell, kalkulasi margin/HPP, keamanan RBAC) agar user yakin tanpa membaca dokumen panjang. Pair with `/context` + `/highlight-annotated` or `/highlight-popup`. |
-| **`/tutorial`** | **Step-by-Step User Usage Tutorial & Onboarding SOP**: Panduan klik demi klik penggunaan aplikasi nyata (pilih paket, daftar/OTP, bayar/QRIS di iPhone 3D, onboarding bertahap, invite tim) agar user langsung paham alur tanpa bingung. | Paling efektif menjawab keraguan implementasi rumit, menekan tiket CS onboarding, dan mempercepat aktivasi tenant baru. Pair with `/highlight-inplace` + `/context` (atau `/caption`) + `IPhone3DMockup` pada langkah mobile. |
+| **`--promo`** *(Default)* | **Promotional & Launch**: `Pain hook -> live feature payoff -> CTA outro`. | Optimal for acquisition campaigns, product launches, and punchy social cuts (`15s - 45s`). Pair with `--context` + `--portrait` + `--highlight-inplace`. |
+| **`--explainer`** | **Interactive Feature Explainer**: Reveals under-the-hood mechanics with animated data flows, business rules, and real KPIs. | Optimal for explaining technical moat features (anti-oversell sync, costing formulas, RBAC locks) in plain language. Pair with `--context` + `--highlight-annotated` or `--highlight-popup`. |
+| **`--tutorial`** | **Step-by-Step User Usage Tutorial & Onboarding SOP**: Click-by-click guidance across live screens (plan selection, OTP signup, 3D iPhone QRIS pay, guided onboarding, staff invite). | Eliminates onboarding confusion, lowers support tickets, and speeds up user activation. Pair with `--highlight-inplace` + `--context` (or `--caption`) + `IPhone3DMockup`. |
 
-### B. Text & Voiceover Mode (`/context` vs `/caption`)
+### B. Text & Voiceover Mode (`--context` vs `--caption`)
 | Switch | Visual Behavior | Effectiveness & When to Use |
 | :--- | :--- | :--- |
-| **`/context`** *(Default)* | Renders proportional **26-30px Title-Case Sans context lead** + large metallic headline summarizing strategic value/step context, while VO speaks fuller detail. Zero top-of-screen pill badges. | **Highest clarity & retention** when sound is ON (promos, explainers, step-by-step tutorials). Eliminates cognitive fatigue from reading word-for-word transcripts over active UI demos. |
-| **`/caption`** | Renders active word-by-word `SyncedCaptionOverlay` synced to exact word offsets in `audioManifest.ts` (plus clean context kicker). | **Highest mute-feed completion** for LinkedIn, Instagram Stories, and silent autoplay feeds where accessibility and mute viewers dominate. |
+| **`--context`** *(Default)* | Renders proportional **26-30px Title-Case Sans context lead** + large metallic headline summarizing strategic value/step context, while VO speaks fuller detail. Zero top-of-screen pill badges. | **Highest clarity & retention** when sound is ON (promos, explainers, step-by-step tutorials). Eliminates cognitive fatigue from reading word-for-word transcripts over active UI demos. |
+| **`--caption`** | Renders active word-by-word `SyncedCaptionOverlay` synced to exact word offsets in `audioManifest.ts` (plus clean context kicker). | **Highest mute-feed completion** for LinkedIn, Instagram Stories, and silent autoplay feeds where accessibility and mute viewers dominate. |
 
-### C. Aspect Ratio & Framing Geometry Mode (`/portrait` vs `/landscape`)
+### C. Aspect Ratio & Framing Geometry Mode (`--portrait` vs `--landscape`)
 | Switch | Viewport & Camera Geometry | Effectiveness & When to Use |
 | :--- | :--- | :--- |
-| **`/portrait`** *(9:16)* | `1080x1920` vertical canvas; macro `UnifiedPageCamera` closes into `1.24x - 1.78x` on desktop components so 13px UI typography reads crisp on phones; `IPhone3DMockup` scales `0.78x - 0.90x`. | Optimal for TikTok, Instagram Reels, YouTube Shorts, WhatsApp onboarding links, and mobile-first tutorials. |
-| **`/landscape`** *(16:9)* | `1920x1080` widescreen canvas; `1.04x - 1.30x` framing with side-by-side space for full tables, dashboards, and `IPhone3DMockup` paired beside web views. | Optimal for Help Center docs, website hero embeds, YouTube explainers, sales decks, and multi-column workflow demos. |
+| **`--portrait`** *(9:16)* | `1080x1920` vertical canvas; macro `UnifiedPageCamera` closes into `1.24x - 1.78x` on desktop components so 13px UI typography reads crisp on phones; `IPhone3DMockup` scales `0.78x - 0.90x`. | Optimal for TikTok, Instagram Reels, YouTube Shorts, WhatsApp onboarding links, and mobile-first tutorials. |
+| **`--landscape`** *(16:9)* | `1920x1080` widescreen canvas; `1.04x - 1.30x` framing with side-by-side space for full tables, dashboards, and `IPhone3DMockup` paired beside web views. | Optimal for Help Center docs, website hero embeds, YouTube explainers, sales decks, and multi-column workflow demos. |
 
-### D. UI Highlight & Focus Mode (`/highlight-inplace` vs `/highlight-popup` vs `/highlight-annotated`)
+### D. UI Highlight & Focus Mode (`--highlight-inplace` vs `--highlight-popup` vs `--highlight-annotated`)
 | Switch | Component & Optical Physics | Effectiveness & When to Use |
 | :--- | :--- | :--- |
-| **`/highlight-inplace`** *(Default)* | `FocusRegion` keeps the highlighted KPI/card/input docked inside its authentic DOM grid slot while popping forward (`popScale 1.06-1.09`, glowing 2px key rim, `RimSweep` sheen) and softening siblings (`scale 0.955`, `opacity 0.28`, `blur 5.2px`). | Best for tutorials and live UI explainers so viewers stay oriented on *where* the button/card lives inside the real screen. |
-| **`/highlight-popup`** | `FocusCard3D` lifts a detached enlarged card (`0.88x -> 1.04x`) over a dimmed frosted stage (`blur 6.5px`, `brightness 0.45`). | Best for dense finance tables, modal alerts, tax breakdowns, or small badges that need aggressive magnification. |
-| **`/highlight-annotated`** | `FocusCard3D` with `annotationLabel` docked cleanly on the card top-left perimeter (`1.5px` accent rim, spring callout). | Best for explaining unfamiliar rules, compliance badges, or hidden automation steps visually. |
+| **`--highlight-inplace`** *(Default)* | `FocusRegion` keeps the highlighted KPI/card/input docked inside its authentic DOM grid slot while popping forward (`popScale 1.06-1.09`, glowing 2px key rim, `RimSweep` sheen) and softening siblings (`scale 0.955`, `opacity 0.28`, `blur 5.2px`). | Best for tutorials and live UI explainers so viewers stay oriented on *where* the button/card lives inside the real screen. |
+| **`--highlight-popup`** | `FocusCard3D` lifts a detached enlarged card (`0.88x -> 1.04x`) over a dimmed frosted stage (`blur 6.5px`, `brightness 0.45`). | Best for dense finance tables, modal alerts, tax breakdowns, or small badges that need aggressive magnification. |
+| **`--highlight-annotated`** | `FocusCard3D` with `annotationLabel` docked cleanly on the card top-left perimeter (`1.5px` accent rim, spring callout). | Best for explaining unfamiliar rules, compliance badges, or hidden automation steps visually. |
 
 ---
 

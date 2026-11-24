@@ -4,41 +4,41 @@ Complete strategy guide explaining **when and why each mode performs best**, how
 
 ---
 
-## 1. Story & Purpose Modes (`/promo`, `/explainer`, `/tutorial`)
+## 1. Story & Purpose Modes (`--promo`, `--explainer`, `--tutorial`)
 
 `code-to-motion` is NOT limited to social ad promos. Choose one of three first-class purpose modes directly in your prompt or via the `ask_question` pre-flight gate:
 
 | Switch | Mode Name | Structure & Visual Focus | Effectiveness & Best Combinations |
 | :--- | :--- | :--- | :--- |
-| **`/promo`** | **Promotional & Launch** | `Hook masalah -> payoff fitur live -> outro CTA` (`15s - 45s`) | Scroll-stopping ad conversion & launch buzz. Pair with `/context` + `/portrait` + `/highlight-inplace` (TikTok/Reels/Shorts) or `/landscape` (Product Hunt/Hero). |
-| **`/explainer`** | **Interactive Feature Explainer** | Cara kerja fitur/arsitektur di balik layar dengan indikator aliran data, rule, dan KPI riil (`20s - 45s`) | Membangun kepercayaan teknis & memperjelas mekanisme otomasi tanpa jargon. Pair with `/context` + `/highlight-annotated` atau `/highlight-popup`. |
-| **`/tutorial`** | **Step-by-Step User Usage Tutorial & Onboarding SOP** | Panduan klik demi klik penggunaan aplikasi nyata (pilih paket, daftar/OTP, bayar/QRIS di iPhone 3D, onboarding bertahap, invite tim) agar user langsung paham alur tanpa bingung (`30s - 90s`) | Memangkas tiket support onboarding & mempercepat aktivasi user baru. Pair with `/highlight-inplace` + `/context` (atau `/caption` untuk modul belajar mandiri) dan `IPhone3DMockup` untuk step mobile. |
+| **`--promo`** | **Promotional & Launch** | `Hook masalah -> payoff fitur live -> outro CTA` (`15s - 45s`) | Scroll-stopping ad conversion & launch buzz. Pair with `--context` + `--portrait` + `--highlight-inplace` (TikTok/Reels/Shorts) or `--landscape` (Product Hunt/Hero). |
+| **`--explainer`** | **Interactive Feature Explainer** | Cara kerja fitur/arsitektur di balik layar dengan indikator aliran data, rule, dan KPI riil (`20s - 45s`) | Membangun kepercayaan teknis & memperjelas mekanisme otomasi tanpa jargon. Pair with `--context` + `--highlight-annotated` atau `--highlight-popup`. |
+| **`--tutorial`** | **Step-by-Step User Usage Tutorial & Onboarding SOP** | Panduan klik demi klik penggunaan aplikasi nyata (pilih paket, daftar/OTP, bayar/QRIS di iPhone 3D, onboarding bertahap, invite tim) agar user langsung paham alur tanpa bingung (`30s - 90s`) | Memangkas tiket support onboarding & mempercepat aktivasi user baru. Pair with `--highlight-inplace` + `--context` (atau `--caption` untuk modul belajar mandiri) dan `IPhone3DMockup` untuk step mobile. |
 
 ---
 
 ## 2. Mode Switches & Effectiveness Guide
 
-### 2.1 Text & Voiceover Modes (`/context` vs `/caption`)
+### 2.1 Text & Voiceover Modes (`--context` vs `--caption`)
 
 | Mode | How It Works | Effectiveness & Best Fit | Avoid When |
 | :--- | :--- | :--- | :--- |
-| **`/context`** *(Default)* | Gemini TTS voiceover speaks conversational narration at `1.000x`, while screen displays a **Proportional Title-Case Sans Context Lead + Large Metallic Display Headline** summarizing the strategic topic or value pillar. | **Highest clarity & perceived premium quality (Apple/Linear style)**. Eliminates cognitive friction caused by reading the exact words being spoken simultaneously while giving silent scrollers the value payoff in 0.4s. | Strict step-by-step accessibility transcripts where users expect exact spoken words on screen. |
-| **`/caption`** | Gemini TTS voiceover pairs with **Synced Active-Word Captions** (`SyncedCaptionOverlay.tsx`) rendered directly from `VOICEOVER_CLIPS` timing metadata. | **Highest silent-scroll retention on fast TikTok/Reels tutorials** where exact button names or multi-step spoken commands benefit from word-by-word emphasis. | Dense UI tutorials where captions plus complex lower modals compete for the bottom third unless camera zoom clears `bottom: 284px`. |
+| **`--context`** *(Default)* | Gemini TTS voiceover speaks conversational narration at `1.000x`, while screen displays a **Proportional Title-Case Sans Context Lead + Large Metallic Display Headline** summarizing the strategic topic or value pillar. | **Highest clarity & perceived premium quality (Apple/Linear style)**. Eliminates cognitive friction caused by reading the exact words being spoken simultaneously while giving silent scrollers the value payoff in 0.4s. | Strict step-by-step accessibility transcripts where users expect exact spoken words on screen. |
+| **`--caption`** | Gemini TTS voiceover pairs with **Synced Active-Word Captions** (`SyncedCaptionOverlay.tsx`) rendered directly from `VOICEOVER_CLIPS` timing metadata. | **Highest silent-scroll retention on fast TikTok/Reels tutorials** where exact button names or multi-step spoken commands benefit from word-by-word emphasis. | Dense UI tutorials where captions plus complex lower modals compete for the bottom third unless camera zoom clears `bottom: 284px`. |
 
-### 2.2 Aspect & Framing Modes (`/portrait` vs `/landscape`)
+### 2.2 Aspect & Framing Modes (`--portrait` vs `--landscape`)
 
 | Mode | Canvas & Framing | Effectiveness & Best Fit | Mobile 3D Stage |
 | :--- | :--- | :--- | :--- |
-| **`/portrait`** (`1080x1920`) | Macro Close-Up (`1.24x - 1.78x`) dynamically tracking active components via C1 Hermite splines inside the upper-center clear zone (`0..1290px`). | **Essential for TikTok, Instagram Reels, Threads, YouTube Shorts**. Desktop screens zoomed out at `0.75x` fail completely on phones; macro tracking makes buttons, inputs, and charts feel tactile and readable on a 6-inch screen. | Centered `IPhone3DMockup` (`width: 470`, `translateY: -182`, sweeping `±50 deg -> 0 deg`). |
-| **`/landscape`** (`1920x1080`) | Wide Cinema Stage (`1.04x - 1.30x`) showcasing multi-column tables, side-by-side dashboards, and lower-left typography (`left: 68px, bottom: 48px`). | **Best for Website Hero Embeds, SaaS Docs, YouTube Tutorials, Investor Pitch Decks** where spatial navigation context across sidebars and tables matters. | Asymmetric right-offset `IPhone3DMockup` (`translateX: +340px`, `width: 380`) so left-aligned headlines never collide. |
+| **`--portrait`** (`1080x1920`) | Macro Close-Up (`1.24x - 1.78x`) dynamically tracking active components via C1 Hermite splines inside the upper-center clear zone (`0..1290px`). | **Essential for TikTok, Instagram Reels, Threads, YouTube Shorts**. Desktop screens zoomed out at `0.75x` fail completely on phones; macro tracking makes buttons, inputs, and charts feel tactile and readable on a 6-inch screen. | Centered `IPhone3DMockup` (`width: 470`, `translateY: -182`, sweeping `Â±50 deg -> 0 deg`). |
+| **`--landscape`** (`1920x1080`) | Wide Cinema Stage (`1.04x - 1.30x`) showcasing multi-column tables, side-by-side dashboards, and lower-left typography (`left: 68px, bottom: 48px`). | **Best for Website Hero Embeds, SaaS Docs, YouTube Tutorials, Investor Pitch Decks** where spatial navigation context across sidebars and tables matters. | Asymmetric right-offset `IPhone3DMockup` (`translateX: +340px`, `width: 380`) so left-aligned headlines never collide. |
 
-### 2.3 Highlight Modes (`/highlight-inplace` vs `/highlight-popup` vs `/highlight-annotated`)
+### 2.3 Highlight Modes (`--highlight-inplace` vs `--highlight-popup` vs `--highlight-annotated`)
 
 | Mode | Mechanism (`UnifiedPageCamera.tsx`) | Effectiveness & Visual Impact | Ideal Scenario |
 | :--- | :--- | :--- | :--- |
-| **`/highlight-inplace`** *(Default)* | `FocusRegion` pops the active element forward right inside its real grid (`popScale 1.06 - 1.09`, luminous `2px` key rim, ambient glow halo, specular top sheen, `RimSweep`) while dimming/blurring siblings (`opacity 0.28`, `brightness 0.54`, `blur 5.2px`). | Preserves **100% authentic spatial context** (viewers see where the KPI or button lives inside your real product) while pulling eyes straight to the active target. | Pricing plan comparisons, live executive KPI dashboards, form sections, multi-step onboarding fields. |
-| **`/highlight-popup`** | `FocusCard3D` lifts a detached, enlarged Z-space card into the center (`scaleIn 0.88 -> 1.04`, soft `blur(6.5px)` backdrop). | Maximizes **legibility of small dense components** (tax reconciliation rows, mobile alerts, mini charts) on vertical screens. | Showing fine-print rows, compact audit drawers, or quick before/after states. |
-| **`/highlight-annotated`** | `FocusCard3D` with `annotationLabel` anchored cleanly onto the card border (`top: -16px, left: 24px`). | Adds **self-contained micro-explanation directly on the object** without cluttering screen edges with generic numbered scene pills. | Technical explainers (explaining automated rules, compliance formulas, or security locks in one glance). |
+| **`--highlight-inplace`** *(Default)* | `FocusRegion` pops the active element forward right inside its real grid (`popScale 1.06 - 1.09`, luminous `2px` key rim, ambient glow halo, specular top sheen, `RimSweep`) while dimming/blurring siblings (`opacity 0.28`, `brightness 0.54`, `blur 5.2px`). | Preserves **100% authentic spatial context** (viewers see where the KPI or button lives inside your real product) while pulling eyes straight to the active target. | Pricing plan comparisons, live executive KPI dashboards, form sections, multi-step onboarding fields. |
+| **`--highlight-popup`** | `FocusCard3D` lifts a detached, enlarged Z-space card into the center (`scaleIn 0.88 -> 1.04`, soft `blur(6.5px)` backdrop). | Maximizes **legibility of small dense components** (tax reconciliation rows, mobile alerts, mini charts) on vertical screens. | Showing fine-print rows, compact audit drawers, or quick before/after states. |
+| **`--highlight-annotated`** | `FocusCard3D` with `annotationLabel` anchored cleanly onto the card border (`top: -16px, left: 24px`). | Adds **self-contained micro-explanation directly on the object** without cluttering screen edges with generic numbered scene pills. | Technical explainers (explaining automated rules, compliance formulas, or security locks in one glance). |
 
 ---
 
