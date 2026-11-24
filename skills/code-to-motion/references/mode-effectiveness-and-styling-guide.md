@@ -1,78 +1,78 @@
-# Mode Effectiveness, Use-Case Matrix, React/Tailwind/CSS Token Extraction & Hybrid Rendering
+# Mode Effectiveness, Compliance Gates, Styling Extraction & Motion Catalog
 
-Complete strategy guide explaining **when and why each mode performs best**, how **code-to-motion** handles **Promos**, **Feature Explainers**, and **Step-by-Step User Tutorials**, how to map **React / Next.js + Tailwind CSS + Vanilla CSS** designs faithfully into Remotion, and when to choose **Local GPU vs GitHub Actions Cloud Rendering**.
-
----
-
-## 1. Story & Purpose Modes (`--promo`, `--explainer`, `--tutorial`)
-
-`code-to-motion` is NOT limited to social ad promos. Choose one of three first-class purpose modes directly in your prompt or via the `ask_question` pre-flight gate:
-
-| Switch | Mode Name | Structure & Visual Focus | Effectiveness & Best Combinations |
-| :--- | :--- | :--- | :--- |
-| **`--promo`** | **Promotional & Launch** | `Hook masalah -> payoff fitur live -> outro CTA` (`15s - 45s`) | Scroll-stopping ad conversion & launch buzz. Pair with `--context` + `--portrait` + `--highlight-inplace` (TikTok/Reels/Shorts) or `--landscape` (Product Hunt/Hero). |
-| **`--explainer`** | **Interactive Feature Explainer** | Cara kerja fitur/arsitektur di balik layar dengan indikator aliran data, rule, dan KPI riil (`20s - 45s`) | Membangun kepercayaan teknis & memperjelas mekanisme otomasi tanpa jargon. Pair with `--context` + `--highlight-annotated` atau `--highlight-popup`. |
-| **`--tutorial`** | **Step-by-Step User Usage Tutorial & Onboarding SOP** | Panduan klik demi klik penggunaan aplikasi nyata (pilih paket, daftar/OTP, bayar/QRIS di iPhone 3D, onboarding bertahap, invite tim) agar user langsung paham alur tanpa bingung (`30s - 90s`) | Memangkas tiket support onboarding & mempercepat aktivasi user baru. Pair with `--highlight-inplace` + `--context` (atau `--caption` untuk modul belajar mandiri) dan `IPhone3DMockup` untuk step mobile. |
+Complete strategy guide explaining **all modes**, **when each tempo and transition performs best**, **exact-source JSX/CSS extraction**, **multi-provider TTS & voice selection**, and **safe local vs opt-in cloud rendering policies**.
 
 ---
 
-## 2. Mode Switches & Effectiveness Guide
+## 1. Story, Tempo & Presentation Modes
 
-### 2.1 Text & Voiceover Modes (`--context` vs `--caption`)
-
-| Mode | How It Works | Effectiveness & Best Fit | Avoid When |
-| :--- | :--- | :--- | :--- |
-| **`--context`** *(Default)* | Gemini TTS voiceover speaks conversational narration at `1.000x`, while screen displays a **Proportional Title-Case Sans Context Lead + Large Metallic Display Headline** summarizing the strategic topic or value pillar. | **Highest clarity & perceived premium quality (Apple/Linear style)**. Eliminates cognitive friction caused by reading the exact words being spoken simultaneously while giving silent scrollers the value payoff in 0.4s. | Strict step-by-step accessibility transcripts where users expect exact spoken words on screen. |
-| **`--caption`** | Gemini TTS voiceover pairs with **Synced Active-Word Captions** (`SyncedCaptionOverlay.tsx`) rendered directly from `VOICEOVER_CLIPS` timing metadata. | **Highest silent-scroll retention on fast TikTok/Reels tutorials** where exact button names or multi-step spoken commands benefit from word-by-word emphasis. | Dense UI tutorials where captions plus complex lower modals compete for the bottom third unless camera zoom clears `bottom: 284px`. |
-
-### 2.2 Aspect & Framing Modes (`--portrait` vs `--landscape`)
-
-| Mode | Canvas & Framing | Effectiveness & Best Fit | Mobile 3D Stage |
-| :--- | :--- | :--- | :--- |
-| **`--portrait`** (`1080x1920`) | Macro Close-Up (`1.24x - 1.78x`) dynamically tracking active components via C1 Hermite splines inside the upper-center clear zone (`0..1290px`). | **Essential for TikTok, Instagram Reels, Threads, YouTube Shorts**. Desktop screens zoomed out at `0.75x` fail completely on phones; macro tracking makes buttons, inputs, and charts feel tactile and readable on a 6-inch screen. | Centered `IPhone3DMockup` (`width: 470`, `translateY: -182`, sweeping `Â±50 deg -> 0 deg`). |
-| **`--landscape`** (`1920x1080`) | Wide Cinema Stage (`1.04x - 1.30x`) showcasing multi-column tables, side-by-side dashboards, and lower-left typography (`left: 68px, bottom: 48px`). | **Best for Website Hero Embeds, SaaS Docs, YouTube Tutorials, Investor Pitch Decks** where spatial navigation context across sidebars and tables matters. | Asymmetric right-offset `IPhone3DMockup` (`translateX: +340px`, `width: 380`) so left-aligned headlines never collide. |
-
-### 2.3 Highlight Modes (`--highlight-inplace` vs `--highlight-popup` vs `--highlight-annotated`)
-
-| Mode | Mechanism (`UnifiedPageCamera.tsx`) | Effectiveness & Visual Impact | Ideal Scenario |
-| :--- | :--- | :--- | :--- |
-| **`--highlight-inplace`** *(Default)* | `FocusRegion` pops the active element forward right inside its real grid (`popScale 1.06 - 1.09`, luminous `2px` key rim, ambient glow halo, specular top sheen, `RimSweep`) while dimming/blurring siblings (`opacity 0.28`, `brightness 0.54`, `blur 5.2px`). | Preserves **100% authentic spatial context** (viewers see where the KPI or button lives inside your real product) while pulling eyes straight to the active target. | Pricing plan comparisons, live executive KPI dashboards, form sections, multi-step onboarding fields. |
-| **`--highlight-popup`** | `FocusCard3D` lifts a detached, enlarged Z-space card into the center (`scaleIn 0.88 -> 1.04`, soft `blur(6.5px)` backdrop). | Maximizes **legibility of small dense components** (tax reconciliation rows, mobile alerts, mini charts) on vertical screens. | Showing fine-print rows, compact audit drawers, or quick before/after states. |
-| **`--highlight-annotated`** | `FocusCard3D` with `annotationLabel` anchored cleanly onto the card border (`top: -16px, left: 24px`). | Adds **self-contained micro-explanation directly on the object** without cluttering screen edges with generic numbered scene pills. | Technical explainers (explaining automated rules, compliance formulas, or security locks in one glance). |
-
----
-
-## 3. Extracting Real React + Tailwind CSS + Vanilla CSS Designs
-
-Most SaaS apps combine React/Next.js TSX with Tailwind utility classes (`rounded-3xl`, `bg-card`, `shadow-xl`), `globals.css` custom properties (`--background`, `--card`, `--primary`), or custom CSS classes (Neumorphic shadows, glassmorphism, border tokens). **Follow this exact extraction workflow before coding scenes:**
-
-1. **Inspect Style Sources in the Target Codebase**:
-   - Check `tailwind.config.*`, `app/globals.css` / `src/index.css`, theme providers, and shared UI primitives (`components/ui/*`).
-   - Extract exact tokens into `video-marketing/src/styles/tokens.ts`:
-     - Surface hierarchy (`surfaceBase`, `surfaceRaised`, `surfaceInset`)
-     - Exact border styles (`1px solid ...`), radii, and `box-shadow` stacks (preserve flat SaaS cards, crisp Light Mode paper cards, glassmorphic dark panels, or tactile Neumorphic shadows verbatim!)
-     - Primary, success, warning, and danger accent hex values
-     - Exact `font-sans` and `font-mono` names loaded via `@remotion/google-fonts`
-2. **Translate Tailwind/CSS Components Faithfully to Deterministic Inline/CSS Styles**:
-   - Avoid relying on unpredictable external runtime theme toggles inside Remotion frames; bind exact deterministic frame values (using `interpolate` / `spring`, NEVER CSS `transition` or `animate-pulse`, which cause frame flickering!).
-   - Pass extracted palette & fonts directly into `UnifiedPageCamera`, `IPhone3DMockup`, `CinematicKineticText`, and `SyncedCaptionOverlay`.
-
----
-
-## 4. Hybrid Hardware Rendering: Local GPU vs Low-Spec Cloud (GitHub Actions)
-
-| Environment | Hardware Detected (`render_director.py`) | Pipeline & Flags | Expected Speed (45s 1080x1920 + WebGL 3D) |
-| :--- | :--- | :--- | :--- |
-| **Windows / Linux NVIDIA GPU** | Discrete NVIDIA (`nvidia-smi` present, e.g. GTX 1650 Ti / RTX) | `--hardware-acceleration=if-possible --gl=angle --concurrency=2..4` (`h264_nvenc` hardware encode + Direct3D11 WebGL decode) | **~1m 35s - 2m 00s** (~2.5 GB RAM at `concurrency=3`) |
-| **macOS Apple Silicon** | ARM64 M1/M2/M3/M4 (`VideoToolbox` + Metal ANGLE) | `--hardware-acceleration=if-possible --gl=angle --concurrency=2..4` | **~1m - 1m 45s** |
-| **Low-Spec CPU-Only Laptop** (`<= 8 GB RAM` / no GPU) | No discrete GPU detected | **GitHub Actions Preflight Gate**: checks `gh auth status` & `git remote`. If connected, dispatches `.github/workflows/render-motion-video.yml` cleanly on GitHub Ubuntu runners (`--gl=swangle --hardware-acceleration=disable --concurrency=$(nproc)` auto-handling `2 vCPU` private / `4 vCPU` public runners) and downloads final MP4 via `gh run download`. If unconnected, asks user to connect GitHub first! | Cloud offload (`~205s` step / `241s` end-to-end on private 2-vCPU runner for 5s 3D+UI benchmark; zero laptop CPU/RAM load) |
-
-
-### 4.1 Pro Cinematography Pairing Matrix (`--motion_curve`, `--lens_focus`, `--camera_*`, `--scroll_pop_up`, `--duration`)
-
-| Goal Scenario | Recommended Cinematography Combination | Why Enterprise Motion Teams Pair These |
+### 1.1 Story & Purpose (`--promo`, `--explainer`, `--tutorial`)
+| Switch | Structure & Visual Focus | Effectiveness & Recommended Pairing |
 | :--- | :--- | :--- |
-| **Dramatic SaaS Hero Reveal** | `--promo --motion_curve=expo-snap --camera_movement=frog-to-front --camera_zoom=medium-punch --lens_focus=f/1.8` | Low worm's-eye elevation communicates architectural scale before snapping onto eye-level hero UI with shallow cinematic bokeh. |
-| **Complex Selector / Role Setup Tutorial** | `--tutorial --highlight-inplace --scroll_pop_up --camera_movement=dolly-push --lens_focus=rack(f4.0->f1.8)` | Clicks dropdown, scrolls cleanly through real roles/tiers, locks selection, and rack-focuses straight to the unlocked panel. |
-| **High-Trust Architecture Explainer** | `--explainer --motion_curve=hermite-c1 --camera_angle=isometric --lens_focus=f/5.6` | Deep editorial aperture (`f/5.6`) keeps data conduits & sibling nodes crisp while gliding seamlessly across C1 tangents. |
-| **Schematics & Hard Spec Cutdown (`15s`)** | `--duration=15s --motion_curve=constant --camera_angle=eye-level --lens_focus=f/2.8` | Crisp frame-stepped velocity (`constant`) matches tight 15-second pacing with dynamic `audio_studio.py budget` word bounds (~30 words max). |
+| **`--promo`** *(Default)* | `Pain hook -> live feature payoff -> CTA outro` (`15s - 45s`) | Optimal for acquisition ads, Product Hunt launches, and social reels. |
+| **`--explainer`** | Under-the-hood mechanics with `SynergyNodeGraph`, `CinematicChart`, `Gallery3DMotion`, and live rules (`30s - 60s`) | Builds technical trust by turning complex system integrations and logic into visible, intuitive motion. |
+| **`--tutorial`** | Click-by-click walkthrough using real app screens, `CursorSpotOverlay`, `ScrollPopupSelect`, and `Mobile3DMockup` (`30s - 90s`) | Reduces onboarding friction and support tickets by showing users exact real buttons and states. |
+
+### 1.2 Pacing & BPM Presets (`--extream_mode`, `--regular_mode`, `--slow_mode`)
+| Switch | Tempo Config (`audio_studio.py` + `resolveTempoPreset`) | Best Use Case & Creative Intent |
+| :--- | :--- | :--- |
+| **`--extream_mode`** *(alias `--extreme_mode`)* | **142 BPM / ~155 WPM / 10f tight transitions** / `expo-snap` / `1.18x` punch zoom | High-pressure short social ads (`10s - 25s`) where retention hook and CTA must land relentlessly fast. Pairs well with `--cut_scene=whip_pan`, `zoom_through`, `stinger`, or `glitch_flash`. |
+| **`--regular_mode`** *(Default)* | **120 BPM / ~130 WPM / 16f smooth transitions** / `ease-bicubic` / `1.0x` zoom | Compact marketing videos (`30s - 45s`) balancing clear hook, live feature proof, and memorable CTA. Pairs naturally with `--cut_scene=mix`. |
+| **`--slow_mode`** | **96 BPM / ~108 WPM / 22f gentle dissolves** / `hermite-c1` / `0.78x` longer holds | Step-by-step product tutorials and deep explainers where viewers need time to read menus, numbers, and navigation labels without rush. Pairs best with `--cut_scene=fade`, `ease_out`, or `light_leak`. |
+
+### 1.3 Text & Voiceover (`--context` vs `--caption`) & Aspect (`--portrait` vs `--landscape`)
+- **`--context`** *(Default)*: Studio `1.000x` VO + proportional Title-Case Sans lead & display headline showing strategic pillars/context (never repeating spoken words verbatim).
+- **`--caption`**: Active word-by-word `SyncedCaptionOverlay` locked to `VOICEOVER_CLIPS` timing for mute feeds and instructional learners.
+- **`--portrait`** (`1080x1920`): `1.24x - 1.78x` macro framing + centered `Mobile3DMockup` (`width: 440..470`).
+- **`--landscape`** (`1920x1080`): `1.04x - 1.30x` wide stage + lower-left copy + right-offset `Mobile3DMockup` split.
+
+---
+
+## 2. Highlight, Interaction, 3D Gallery & Data Motion Modes
+
+### 2.1 Focus, Dropdown, Cursor & Touch Surface (`--highlight-*`, `--scroll_pop_up`, `--touch_mode_effect`, `--cursor_spot`)
+- **`--highlight-inplace` / `--highlight-popup` / `--highlight-annotated`**: Focuses DOM slots in place (`FocusRegion`) or detaches a magnified Z-space card (`FocusCard3D` with configurable `annotationFontSize`).
+- **`--scroll_pop_up`**: Tactile `<select>` dropdown open -> velocity-curved scroll -> lock bounce -> coordinated camera & f-stop rack focus onto unlocked UI.
+- **`--touch_mode_effect`**: Mixable surface choreography inside `TouchEffectSurface.tsx`:
+  - `codebase` / `--tacticle_touch` / `--tactile_touch`: Reproduces exact codebase Neumorphic/elevation hover lift + inset active press + spring rebound.
+  - `--pudding_touch`: Damped volume-preserving squash-and-stretch jelly wobble on press.
+  - `--water_ripple`: Dual concentric liquid shockwaves expanding from tap origin (`rippleOriginX/Y`).
+  - `--highlighted_animated_prismatic_line`: Deterministic rotating conic iridescent perimeter beam driven strictly by `useCurrentFrame()`.
+  - `--back_glow`: Breathing rear volumetric aura that intensifies on active selection/tap.
+- **`--cursor_spot`**: Renders precision pointer movement + soft radial spotlight + click tap compression synchronized with any chosen `--touch_mode_effect`.
+
+### 2.2 Choreography, Mobile Switchers & 3D Gallery
+- **`--slide_animation`** (`SlideFocusDeck`): Combines horizontal/vertical slide trajectory with optical `--lens_focus` DOF blur, 3D tilt, and popup settle.
+- **`--stacking_content`** (`StackingProductDeck`): Stacks multiple products, SKUs, pricing tiers, or feature modules cleanly along Z-depth with progressive aperture blur behind the front card.
+- **`--swipe_action` / `--swipe_use_button`** (`MobileContextSwitcher`): Inside `Mobile3DMockup` or mobile cards, `--swipe_action` animates a fingertip swipe trail gliding horizontally across panels, while `--swipe_use_button` triggers tactile `TouchEffectSurface` buttons that visibly depress to switch panels.
+- **`--3D_galery_motion`** *(alias `--3D_gallery_motion`, `Gallery3DMotion`)*: General-purpose context-adaptive 3D summary where feature cards/icons explode radially from any brand core hub and orbit in elliptical 3D depth with Z-sorted occlusion and f-stop aperture bokeh. Never assumes a fixed domain like ERP.
+
+### 2.3 Static-Codebase Synthesis (`--chart_animation`, `--node_animation`, `--number_animation`) & Cut Transitions (`--cut_scene`)
+- **`--chart_animation`** (`CinematicChart`): Generates crisp frame-driven Bar, Line, Area, or Donut charts matching target repo theme tokens whenever existing app charts lack motion.
+- **`--node_animation`** (`SynergyNodeGraph`): Maps interconnected feature synergy across a connected graph with cubic Bezier pulse lines + 3D `--camera_angle` + `--lens_focus` rack focus isolating active hubs.
+- **`--number_animation`** (`AnimatedNumber`): Animates static KPI metrics, percentages, and Rupiah/currency amounts with `tabular-nums` alignment and spring settle pop.
+- **`--cut_scene=<mode>`** (`resolveCutScene`): Choose `--cut_scene=mix` (tempo-aware rotation across `stinger`, `whip_pan`, `zoom_through`, `match_cut`, `light_leak`, `fade`) or lock a specific cut (`fade`, `ease_in`, `ease_out`, `stinger`/`stringer`, `whip_pan`, `zoom_through`, `iris`, `light_leak`, `match_cut`, `glitch_flash`, `glide`).
+
+---
+
+## 3. Multi-Provider Voiceover & Commercial Compliance Matrix
+
+| Provider | CLI / Storyboard Value | Key / Setup | Commercial & ToS Notes |
+| :--- | :--- | :--- | :--- |
+| **ElevenLabs** | `--provider elevenlabs` | `ELEVENLABS_API_KEY` + voice ID | Commercial API usage subject to user's ElevenLabs subscription plan; natural expressive studio voices. |
+| **OpenAI TTS** | `--provider openai` | `OPENAI_API_KEY` (`gpt-4o-mini-tts`) | Supports `instructions` for exact gender (`female`/`male`/`neutral`) & tone (`cheerful`/`energetic`/`calm`/`serious`). |
+| **Local Offline TTS** | `--provider local` | `--local-tts-cmd` (Piper, Kokoro, Coqui, OS CLI) | Zero external cloud transmission, zero third-party API ToS limits, ideal for private enterprise repos & offline runs. |
+| **Custom Pre-Recorded** | `--provider custom-wav` | Scene `"audioFile"` or `<cache-dir>/<id>.wav` | Highest authenticity using real human recordings, mixed with `audio_studio.py` music + SFX + sidechain ducking. |
+| **Gemini TTS (Opt-In Only)** | `--provider gemini --accept-gemini-tos` | `GEMINI_API_KEY` + explicit user consent | **Unpaid free tier warning**: Google AI Studio unpaid tier inputs/responses may be reviewed by humans & used for model training, and unpaid tier is restricted for EEA, UK, and Switzerland users. Commercial or confidential projects should use Paid Cloud Billing or an alternate provider. |
+
+Always confirm **Voice Gender** (`female`, `male`, `neutral`) and **Delivery Tone** (`cheerful`, `energetic`, `calm`, `serious`, `warm`, `dramatic`) via `ask_question` before synthesizing!
+
+---
+
+## 4. Local Hardware vs Opt-In Cloud Rendering Compliance
+
+| Mode | Behavior (`render_director.py`) | Safety & AUP Policy |
+| :--- | :--- | :--- |
+| **Local GPU / Apple Silicon** (`--mode auto`) | `--hardware-acceleration=if-possible --gl=angle --concurrency=2..4` | Fastest and zero external compute risk (~27s on GTX 1650 Ti benchmark; 7.5x faster than shared 2-vCPU CI). |
+| **Local CPU SwANGLE** (`--mode auto` on low-spec) | `--gl=swangle --hardware-acceleration=disable --concurrency=1..2` | Safe fallback on CPU-only laptops without abusing third-party CI quotas. |
+| **GitHub Actions Cloud (`--mode github`)** | Strictly blocked unless `--confirm-github-tos` AND workflow input `confirm_aup_compliance=true` are supplied explicitly. | **GitHub AUP Warning**: Exploiting free/shared GitHub Actions runners as dedicated heavy video rendering farms violates GitHub's disproportionate-burden rules and risks workflow cancellation, revoked minutes, or account suspension. Always prefer local machines or `self-hosted` runners for recurring heavy renders. |

@@ -7,15 +7,18 @@
 # ]
 # ///
 """
-Cinematic Studio Audio & Media Verification CLI for Product Motion Videos.
+Cinematic Studio Audio, Tempo Budgeter & Media Verification CLI.
 
 Subcommands:
-  audition  Sample multiple Gemini Flash TTS voices on one line (1.000x natural speed).
-  build     Synthesize all storyboard beats via Gemini TTS, enforce 1.000x headroom,
-            level vocal RMS, generate procedural ambient score + sidechain + UI SFX,
-            and write a 44.1 kHz Stereo WAV master + Remotion manifest (.ts or .json).
-  probe     Locate ffprobe/ffmpeg (PATH or Remotion compositor bundle), verify encoded
-            MP4 streams/durations, and extract decoded proof PNG frames.
+  budget    Compute dynamic per-scene frame budgets, transition overlaps, and WPM
+            spoken-word limits for --duration + --tempo (extreme|regular|slow).
+  audition  Sample 1.000x voiceover candidates across selectable TTS providers
+            (elevenlabs, openai, local, gemini opt-in) with gender & tone control.
+  build     Synthesize or import all storyboard beats, strip WAV/C2PA noise chunks,
+            level vocal RMS, mix procedural ambient score + sidechain + SFX, and
+            write a 44.1 kHz Stereo WAV master + Remotion manifest (.ts or .json).
+  probe     Locate ffprobe/ffmpeg (PATH or Remotion compositor), inspect encoded MP4
+            streams/durations, and extract decoded proof PNG frames.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ import json
 import math
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -43,23 +47,34 @@ from scipy import signal
 SR = 44100
 GEMINI_SR = 24000
 MIN_REQUEST_INTERVAL_SEC = 2.2
-DEFAULT_MODELS = [
+DEFAULT_GEMINI_MODELS = [
     "gemini-3.1-flash-tts-preview",
     "gemini-3.8-flash-tts",
     "gemini-2.5-flash-preview-tts",
 ]
 LOCK_PATH = Path(tempfile.gettempdir()) / "cinematic_motion_gemini_tts.lock"
 
+TEMPO_PRESETS: dict[str, dict[str, Any]] = {
+    "extreme": {"name": "extream_mode", "bpm": 142, "wpm": 155.0, "transition_frames": 10},
+    "extream": {"name": "extream_mode", "bpm": 142, "wpm": 155.0, "transition_frames": 10},
+    "regular": {"name": "regular_mode", "bpm": 120, "wpm": 130.0, "transition_frames": 16},
+    "slow": {"name": "slow_mode", "bpm": 96, "wpm": 108.0, "transition_frames": 22},
+}
+
+DEFAULT_OPENAI_VOICE_BY_GENDER = {
+    "female": "nova",
+    "male": "onyx",
+    "neutral": "alloy",
+}
+
 
 def decode_tts_payload(payload: bytes, mime_type: str = "") -> tuple[np.ndarray, int]:
-    """Returns mono float PCM and its sample rate from a Gemini TTS inline audio payload.
+    """Returns mono float PCM and its sample rate from an inline TTS or WAV payload.
 
-    Gemini TTS answers either with raw little-endian 16-bit PCM
-    (mimeType "audio/L16;codec=pcm;rate=24000") or, depending on the model that serves
-    the request, with a complete RIFF/WAVE file carrying a trailing C2PA provenance chunk.
-    Only the WAVE "data" chunk is audio: decoding the whole file as raw PCM turns the
-    44-byte header into a click and the ~7.7 KB C2PA manifest into ~160 ms of full-scale
-    digital noise at the end of every voiceover line.
+    Handles both raw little-endian 16-bit PCM (e.g. "audio/L16;codec=pcm;rate=24000")
+    and complete RIFF/WAVE files that carry trailing metadata chunks (such as C2PA
+    provenance manifests). Parsing only the WAVE "data" chunk prevents header clicks
+    and end-of-sentence noise bursts.
     """
     if payload[:4] == b"RIFF" and payload[8:12] == b"WAVE":
         with wave.open(io.BytesIO(payload), "rb") as wf:
@@ -101,11 +116,11 @@ def write_mono_wav(path: Path, pcm: np.ndarray, sr: int) -> None:
 
 
 class RateLimitError(RuntimeError):
-    """Raised when Gemini TTS API returns HTTP 429 rate/quota exhaustion."""
+    """Raised when an upstream TTS API exhausts rate/quota limits."""
 
 
-def load_api_key() -> str:
-    for env_name in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+def load_secret(env_names: tuple[str, ...]) -> str:
+    for env_name in env_names:
         val = os.environ.get(env_name, "").strip()
         if val:
             return val
@@ -127,10 +142,10 @@ def load_api_key() -> str:
             k, v = s.split("=", 1)
             k = k.strip()
             v = v.strip().strip('"').strip("'")
-            if k in ("GEMINI_API_KEY", "GOOGLE_API_KEY") and v:
+            if k in env_names and v:
                 return v
     raise RuntimeError(
-        "GEMINI_API_KEY / GOOGLE_API_KEY not found in environment variables or ~/.env"
+        f"Missing API credential ({' / '.join(env_names)}) in environment variables or ~/.env"
     )
 
 
@@ -176,6 +191,43 @@ def release_rate_limit_slot() -> None:
     LOCK_PATH.unlink(missing_ok=True)
 
 
+def build_tone_instruction(tone: str, gender: str, custom_prompt: str = "") -> str:
+    tone_clean = (tone or "cheerful").strip()
+    gender_hint = f" {gender}" if gender and gender != "neutral" else ""
+    if custom_prompt.strip():
+        return f"[Delivery: {tone_clean},{gender_hint or ' natural'} presenter] {custom_prompt.strip()}"
+    return f"Speak in a natural, {tone_clean},{gender_hint} presenter voice at a steady conversational pace:"
+
+
+def normalize_gemini_director_prompt(
+    director_prompt: str,
+    model: str,
+    gender: str = "neutral",
+    tone: str = "cheerful",
+) -> str:
+    """Prevents Gemini 2.5 preview TTS from reading long multi-sentence director instructions aloud."""
+    tone_clean = (tone or "cheerful").strip()
+    if model.startswith("gemini-2.5"):
+        return f"Say in a {tone_clean}, smiling voice:"
+    base = (director_prompt or "").strip()
+    if not base:
+        return build_tone_instruction(tone_clean, gender)
+    if tone_clean and tone_clean.lower() not in base.lower():
+        return f"{build_tone_instruction(tone_clean, gender)} {base}"
+    return base
+
+
+def require_gemini_tos_consent(accepted: bool) -> None:
+    if accepted:
+        return
+    raise RuntimeError(
+        "Gemini TTS blocked: explicit user consent is required (--accept-gemini-tos or storyboard 'acceptGeminiTos': true). "
+        "NOTICE: On Google AI Studio unpaid/free tier, inputs may be reviewed by humans and used to train Google models, "
+        "and unpaid tier is restricted in the EEA, UK, and Switzerland. For private/commercial work without Cloud Billing, "
+        "choose --provider elevenlabs, --provider openai, --provider local, or --provider custom-wav instead."
+    )
+
+
 def synthesize_gemini_clip(
     api_key: str,
     text: str,
@@ -183,34 +235,31 @@ def synthesize_gemini_clip(
     director_prompt: str,
     out_wav_raw: Path,
     models: list[str] | None = None,
+    gender: str = "neutral",
+    tone: str = "cheerful",
 ) -> np.ndarray:
-    """Synthesizes a Gemini TTS clip, caches its clean native-rate PCM, and returns it at 44.1k (1.000x)."""
-    active_models = models or DEFAULT_MODELS
-    full_prompt = director_prompt.rstrip() + "\n\n" + text.strip()
-    payload = {
-        "contents": [{"parts": [{"text": full_prompt}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {
-                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}
-            },
-        },
-    }
-
+    """Synthesizes a Gemini TTS clip, caches clean native-rate PCM, and returns 44.1 kHz audio (1.000x)."""
+    active_models = models or DEFAULT_GEMINI_MODELS
     last_error = ""
+
     for model in active_models:
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-        )
+        active_prompt = normalize_gemini_director_prompt(director_prompt, model, gender, tone)
+        full_prompt = active_prompt.rstrip() + "\n\n" + text.strip()
+        payload = {
+            "contents": [{"parts": [{"text": full_prompt}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {
+                    "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}
+                },
+            },
+        }
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
         for attempt in range(1, 5):
             acquire_rate_limit_slot()
             try:
-                resp = requests.post(
-                    url,
-                    params={"key": api_key},
-                    json=payload,
-                    timeout=90,
-                )
+                resp = requests.post(url, params={"key": api_key}, json=payload, timeout=90)
             finally:
                 release_rate_limit_slot()
 
@@ -218,25 +267,21 @@ def synthesize_gemini_clip(
                 data = resp.json()
                 candidates = data.get("candidates", [])
                 if not candidates:
-                    raise RuntimeError(
-                        f"Empty candidates from {url}: {json.dumps(data)[:400]}"
-                    )
+                    raise RuntimeError(f"Empty candidates from {url}: {json.dumps(data)[:400]}")
                 parts = candidates[0].get("content", {}).get("parts", [])
                 inline = next(
-                    (
-                        p["inlineData"]
-                        for p in parts
-                        if "inlineData" in p and p["inlineData"].get("data")
-                    ),
+                    (p["inlineData"] for p in parts if "inlineData" in p and p["inlineData"].get("data")),
                     None,
                 )
                 if not inline:
-                    raise RuntimeError(
-                        f"No inline audio data from {url}: {json.dumps(data)[:400]}"
-                    )
-                pcm, src_sr = decode_tts_payload(
-                    base64.b64decode(inline["data"]), str(inline.get("mimeType", ""))
-                )
+                    raise RuntimeError(f"No inline audio data from {url}: {json.dumps(data)[:400]}")
+
+                raw_bytes = base64.b64decode(inline["data"])
+                mime = str(inline.get("mimeType", ""))
+                fmt_tag = "RIFF/WAVE" if raw_bytes[:4] == b"RIFF" else "raw-PCM"
+                print(f"  [tts] model={model} format={fmt_tag} mime={mime or 'unspecified'}", file=sys.stderr)
+
+                pcm, src_sr = decode_tts_payload(raw_bytes, mime)
                 write_mono_wav(out_wav_raw, pcm, src_sr)
                 return resample_to_master(pcm, src_sr)
 
@@ -248,39 +293,140 @@ def synthesize_gemini_clip(
                         f"[rate-limit] {model} daily quota reached, switching fallback model...",
                         file=sys.stderr,
                     )
-                    last_error = f"HTTP 429 from {url} (limit={MIN_REQUEST_INTERVAL_SEC}s): {body_snippet}"
+                    last_error = f"HTTP 429 from {url}: {body_snippet}"
                     break
                 wait = min(20, 4 * attempt)
-                print(
-                    f"[retry {attempt}/4] {model} HTTP 429, waiting {wait}s...",
-                    file=sys.stderr,
-                )
+                print(f"[retry {attempt}/4] {model} HTTP 429, waiting {wait}s...", file=sys.stderr)
                 time.sleep(wait)
                 last_error = body_snippet
                 continue
 
             if resp.status_code >= 500:
                 wait = min(20, 4 * attempt)
-                print(
-                    f"[retry {attempt}/4] {model} HTTP {resp.status_code}, waiting {wait}s...",
-                    file=sys.stderr,
-                )
+                print(f"[retry {attempt}/4] {model} HTTP {resp.status_code}, waiting {wait}s...", file=sys.stderr)
                 time.sleep(wait)
                 last_error = f"HTTP {resp.status_code}: {body_snippet}"
                 continue
 
-            raise RuntimeError(
-                f"Gemini TTS failed ({url}, interval={MIN_REQUEST_INTERVAL_SEC}s): "
-                f"HTTP {resp.status_code} | {body_snippet}"
-            )
+            raise RuntimeError(f"Gemini TTS failed ({url}): HTTP {resp.status_code} | {body_snippet}")
 
-    raise RateLimitError(
-        f"All Gemini TTS models exhausted (interval={MIN_REQUEST_INTERVAL_SEC}s): {last_error}"
+    raise RateLimitError(f"All Gemini TTS models exhausted: {last_error}")
+
+
+def synthesize_elevenlabs_clip(
+    api_key: str,
+    text: str,
+    voice_id: str,
+    out_wav_raw: Path,
+    model_id: str = "eleven_multilingual_v2",
+) -> np.ndarray:
+    """Synthesizes speech via ElevenLabs REST API using 24 kHz PCM output."""
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=pcm_24000"
+    resp = requests.post(
+        url,
+        headers={
+            "xi-api-key": api_key,
+            "Content-Type": "application/json",
+        },
+        json={
+            "text": text.strip(),
+            "model_id": model_id,
+        },
+        timeout=90,
     )
+    if resp.status_code != 200:
+        raise RuntimeError(f"ElevenLabs TTS failed: HTTP {resp.status_code} | {resp.text[:400]}")
+    pcm, src_sr = decode_tts_payload(resp.content, "audio/L16;codec=pcm;rate=24000")
+    write_mono_wav(out_wav_raw, pcm, src_sr)
+    return resample_to_master(pcm, src_sr)
+
+
+def synthesize_openai_clip(
+    api_key: str,
+    text: str,
+    voice: str,
+    gender: str,
+    tone: str,
+    director_prompt: str,
+    out_wav_raw: Path,
+    model: str = "gpt-4o-mini-tts",
+) -> np.ndarray:
+    """Synthesizes speech via OpenAI Audio Speech API (WAV output)."""
+    resolved_voice = voice.strip() or DEFAULT_OPENAI_VOICE_BY_GENDER.get(gender, "alloy")
+    resp = requests.post(
+        "https://api.openai.com/v1/audio/speech",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+        },
+        json={
+            "model": model,
+            "input": text.strip(),
+            "voice": resolved_voice,
+            "response_format": "wav",
+            "instructions": build_tone_instruction(tone, gender, director_prompt),
+        },
+        timeout=90,
+    )
+    if resp.status_code != 200:
+        raise RuntimeError(f"OpenAI TTS failed: HTTP {resp.status_code} | {resp.text[:400]}")
+    pcm, src_sr = decode_tts_payload(resp.content, "audio/wav")
+    write_mono_wav(out_wav_raw, pcm, src_sr)
+    return resample_to_master(pcm, src_sr)
+
+
+def synthesize_local_clip(
+    cmd_template: str,
+    text: str,
+    voice: str,
+    gender: str,
+    tone: str,
+    out_wav_raw: Path,
+) -> np.ndarray:
+    """Invokes a user-configured local offline TTS binary (e.g. Piper, Kokoro, Coqui)."""
+    if not cmd_template.strip():
+        raise RuntimeError(
+            "Local TTS provider requires --local-tts-cmd (or storyboard 'localTtsCommand'). "
+            "Example: --local-tts-cmd \"piper --model en_US-amy-medium.onnx --input_file {text_file} --output_file {output}\""
+        )
+
+    out_wav_raw.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as tf:
+        tf.write(text.strip())
+        text_file = Path(tf.name)
+
+    try:
+        safe_text = text.strip().replace('"', "'")
+        tokens = {
+            "text": safe_text,
+            "text_file": str(text_file),
+            "output": str(out_wav_raw),
+            "voice": voice,
+            "gender": gender,
+            "tone": tone,
+        }
+        if os.name == "nt":
+            rendered_cmd = cmd_template.format(**tokens)
+            res = subprocess.run(rendered_cmd, shell=True, capture_output=True, text=True, check=False)
+        else:
+            quoted = {k: shlex.quote(v) for k, v in tokens.items()}
+            rendered_cmd = cmd_template.format(**quoted)
+            res = subprocess.run(rendered_cmd, shell=True, capture_output=True, text=True, check=False)
+
+        if res.returncode != 0 or not out_wav_raw.exists():
+            raise RuntimeError(
+                f"Local TTS command failed (exit {res.returncode}): {res.stderr or res.stdout}"
+            )
+    finally:
+        text_file.unlink(missing_ok=True)
+
+    pcm, src_sr = decode_tts_payload(out_wav_raw.read_bytes(), "audio/wav")
+    write_mono_wav(out_wav_raw, pcm, src_sr)
+    return resample_to_master(pcm, src_sr)
 
 
 def load_cached_44k(cache_wav: Path) -> np.ndarray:
-    """Loads a cached TTS clip at 44.1k, healing caches that still wrap a whole WAV+C2PA payload."""
+    """Loads a cached TTS clip at 44.1 kHz, healing caches that wrap RIFF/WAVE + C2PA metadata."""
     with wave.open(str(cache_wav), "rb") as wf:
         sr = wf.getframerate()
         raw = wf.readframes(wf.getnframes())
@@ -322,7 +468,7 @@ def trim_and_polish_vocal(sig: np.ndarray, thresh: float = 0.010) -> np.ndarray:
 def generate_music_and_sfx(storyboard: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     total_sec = float(storyboard["totalSec"])
     total_samples = int(SR * total_sec)
-    bpm = float(storyboard.get("bpm", 118.0))
+    bpm = float(storyboard.get("bpm", 120.0))
     chords = storyboard.get(
         "chords",
         [
@@ -355,7 +501,7 @@ def generate_music_and_sfx(storyboard: dict[str, Any]) -> tuple[np.ndarray, np.n
             seg_r += 0.14 * np.sin(2 * np.pi * f * det * lt) + 0.04 * np.sin(2 * np.pi * f * 2 * det * lt)
         root = float(chord[0]) / 2.0
         beat_phase = lt % beat_sec
-        # 10 ms attack ramp: an instant jump on a sub-150 Hz sine thumps audibly on every beat.
+        # 10 ms attack ramp prevents sub-150 Hz click/thump on each beat reset.
         bass_pulse = 0.55 + 0.45 * np.exp(-beat_phase * 6.0) * np.minimum(beat_phase / 0.010, 1.0)
         bass = 0.20 * np.sin(2 * np.pi * root * lt) * bass_pulse
         pad_l[s_i:e_i] += (seg_l + bass) * env
@@ -469,24 +615,65 @@ def find_ffmpeg_tools() -> tuple[str, str]:
     )
 
 
+def resolve_provider_choice(raw: str | None) -> str:
+    val = (raw or "").strip().lower()
+    if val in ("elevenlabs", "openai", "local", "custom-wav", "gemini"):
+        return val
+    if not val:
+        raise RuntimeError(
+            "Voice provider not specified. Choose --provider elevenlabs | openai | local | custom-wav | gemini "
+            "(note: gemini requires explicit --accept-gemini-tos)."
+        )
+    raise RuntimeError(f"Unsupported TTS provider: {val}")
+
+
 def cmd_audition(args: argparse.Namespace) -> None:
-    api_key = load_api_key()
+    provider = resolve_provider_choice(args.provider)
     out_dir = Path(args.output_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     voices = [v.strip() for v in args.voices.split(",") if v.strip()]
     results = []
-    for v in voices:
-        out_path = out_dir / f"audition_{v}.wav"
-        resampled = synthesize_gemini_clip(
-            api_key=api_key,
-            text=args.text,
-            voice=v,
-            director_prompt=args.director_prompt,
-            out_wav_raw=out_path,
-        )
-        dur = resampled.size / SR
-        results.append({"voice": v, "path": str(out_path), "durationSec": round(dur, 3)})
-    print(f"Success! Generated {len(results)} voice auditions in: {out_dir}")
+
+    if provider == "gemini":
+        require_gemini_tos_consent(args.accept_gemini_tos)
+        key = load_secret(("GEMINI_API_KEY", "GOOGLE_API_KEY"))
+        for v in voices:
+            out_path = out_dir / f"audition_{v}.wav"
+            resampled = synthesize_gemini_clip(
+                api_key=key,
+                text=args.text,
+                voice=v,
+                director_prompt=args.director_prompt,
+                out_wav_raw=out_path,
+                gender=args.gender,
+                tone=args.tone,
+            )
+            results.append({"voice": v, "path": str(out_path), "durationSec": round(resampled.size / SR, 3)})
+    elif provider == "elevenlabs":
+        key = load_secret(("ELEVENLABS_API_KEY",))
+        for v in voices:
+            out_path = out_dir / f"audition_{v}.wav"
+            resampled = synthesize_elevenlabs_clip(key, args.text, v, out_path)
+            results.append({"voice": v, "path": str(out_path), "durationSec": round(resampled.size / SR, 3)})
+    elif provider == "openai":
+        key = load_secret(("OPENAI_API_KEY",))
+        for v in voices:
+            out_path = out_dir / f"audition_{v}.wav"
+            resampled = synthesize_openai_clip(
+                key, args.text, v, args.gender, args.tone, args.director_prompt, out_path
+            )
+            results.append({"voice": v, "path": str(out_path), "durationSec": round(resampled.size / SR, 3)})
+    elif provider == "local":
+        for v in voices:
+            out_path = out_dir / f"audition_{v}.wav"
+            resampled = synthesize_local_clip(
+                args.local_tts_cmd, args.text, v, args.gender, args.tone, out_path
+            )
+            results.append({"voice": v, "path": str(out_path), "durationSec": round(resampled.size / SR, 3)})
+    else:
+        raise RuntimeError("'custom-wav' is for importing pre-recorded audio in 'build', not live audition.")
+
+    print(f"Success! Generated {len(results)} voice auditions ({provider}) in: {out_dir}")
     for item in results:
         print(f"  - {item['voice']}: {item['durationSec']:.2f}s -> {item['path']}")
 
@@ -500,8 +687,10 @@ def cmd_build(args: argparse.Namespace) -> None:
     total_sec = float(storyboard["totalSec"])
     total_samples = int(SR * total_sec)
     voice = str(storyboard.get("voice", "Zephyr"))
-    director_prompt = str(storyboard["directorPrompt"])
-    models = storyboard.get("models") or DEFAULT_MODELS
+    gender = str(args.gender or storyboard.get("voiceGender", "neutral")).lower()
+    tone = str(args.tone or storyboard.get("voiceTone", "cheerful"))
+    director_prompt = str(storyboard.get("directorPrompt", ""))
+    models = storyboard.get("models") or DEFAULT_GEMINI_MODELS
     scenes = storyboard["scenes"]
 
     cache_dir = Path(args.cache_dir).resolve()
@@ -511,7 +700,7 @@ def cmd_build(args: argparse.Namespace) -> None:
     out_manifest = Path(args.output_manifest).resolve()
     out_manifest.parent.mkdir(parents=True, exist_ok=True)
 
-    api_key = None if args.reuse_cached else load_api_key()
+    raw_provider = args.provider or str(storyboard.get("provider", ""))
     music_l, music_r, sfx_l, sfx_r = generate_music_and_sfx(storyboard)
 
     vo_track = np.zeros(total_samples, dtype=np.float64)
@@ -519,6 +708,7 @@ def cmd_build(args: argparse.Namespace) -> None:
     clips_meta: list[dict[str, Any]] = []
     overruns: list[str] = []
     prev_end = 0.0
+    api_key: str | None = None
 
     for sc in scenes:
         sid = str(sc["id"])
@@ -529,17 +719,58 @@ def cmd_build(args: argparse.Namespace) -> None:
 
         if args.reuse_cached and clip_raw.exists():
             raw_44k = load_cached_44k(clip_raw)
+        elif raw_provider == "custom-wav":
+            custom_src = sc.get("audioFile")
+            src_path = (sb_path.parent / custom_src).resolve() if custom_src else (cache_dir / f"{sid}.wav")
+            if not src_path.exists() and clip_raw.exists():
+                src_path = clip_raw
+            if not src_path.exists():
+                raise FileNotFoundError(f"Missing custom WAV for scene {sid}: {src_path}")
+            raw_44k = load_cached_44k(src_path)
         else:
-            if api_key is None:
-                api_key = load_api_key()
-            raw_44k = synthesize_gemini_clip(
-                api_key=api_key,
-                text=text,
-                voice=voice,
-                director_prompt=director_prompt,
-                out_wav_raw=clip_raw,
-                models=models,
-            )
+            provider = resolve_provider_choice(raw_provider)
+            if provider == "gemini":
+                require_gemini_tos_consent(args.accept_gemini_tos or bool(storyboard.get("acceptGeminiTos", False)))
+                if api_key is None:
+                    api_key = load_secret(("GEMINI_API_KEY", "GOOGLE_API_KEY"))
+                raw_44k = synthesize_gemini_clip(
+                    api_key=api_key,
+                    text=text,
+                    voice=voice,
+                    director_prompt=director_prompt,
+                    out_wav_raw=clip_raw,
+                    models=models,
+                    gender=gender,
+                    tone=tone,
+                )
+            elif provider == "elevenlabs":
+                if api_key is None:
+                    api_key = load_secret(("ELEVENLABS_API_KEY",))
+                raw_44k = synthesize_elevenlabs_clip(
+                    api_key=api_key,
+                    text=text,
+                    voice_id=voice,
+                    out_wav_raw=clip_raw,
+                    model_id=str(storyboard.get("elevenlabsModel", "eleven_multilingual_v2")),
+                )
+            elif provider == "openai":
+                if api_key is None:
+                    api_key = load_secret(("OPENAI_API_KEY",))
+                raw_44k = synthesize_openai_clip(
+                    api_key=api_key,
+                    text=text,
+                    voice=voice,
+                    gender=gender,
+                    tone=tone,
+                    director_prompt=director_prompt,
+                    out_wav_raw=clip_raw,
+                    model=str(storyboard.get("openaiModel", "gpt-4o-mini-tts")),
+                )
+            elif provider == "local":
+                cmd_tpl = str(args.local_tts_cmd or storyboard.get("localTtsCommand", ""))
+                raw_44k = synthesize_local_clip(cmd_tpl, text, voice, gender, tone, clip_raw)
+            else:
+                raise RuntimeError(f"Unsupported TTS provider: {provider}")
 
         clip = trim_and_polish_vocal(raw_44k)
         dur = clip.size / SR
@@ -606,7 +837,7 @@ def cmd_build(args: argparse.Namespace) -> None:
     else:
         rel_audio = storyboard.get("audioPublicPath", f"audio/{out_wav.name}")
         ts_lines = [
-            "// Auto-generated 1.000x Gemini Flash TTS Studio Audio Manifest",
+            "// Auto-generated 1.000x Studio Audio Manifest",
             "export interface VoiceoverSceneClip {",
             "  id: string;",
             "  file: string;",
@@ -671,9 +902,7 @@ def cmd_probe(args: argparse.Namespace) -> None:
             ]
             fres = subprocess.run(fcmd, capture_output=True, text=True, check=False)
             if fres.returncode != 0 or not out_png.exists():
-                raise RuntimeError(
-                    f"ffmpeg frame extract failed at {ts}s: {fres.stderr}"
-                )
+                raise RuntimeError(f"ffmpeg frame extract failed at {ts}s: {fres.stderr}")
             extracted.append({"timestampSec": ts, "file": str(out_png)})
         probe_data["extractedFrames"] = extracted
 
@@ -691,9 +920,14 @@ def cmd_budget(args: argparse.Namespace) -> None:
     if total_sec < 5.0:
         raise ValueError("Duration must be at least 5 seconds.")
 
+    tempo_key = str(args.tempo or "regular").strip().lower()
+    preset = TEMPO_PRESETS.get(tempo_key, TEMPO_PRESETS["regular"])
+
     fps = int(args.fps)
-    trans_frames = int(args.transition_frames)
-    wpm = float(args.wpm)
+    trans_frames = int(args.transition_frames) if args.transition_frames is not None else int(preset["transition_frames"])
+    wpm = float(args.wpm) if args.wpm is not None else float(preset["wpm"])
+    bpm = int(preset["bpm"])
+
     scene_count = int(args.scenes)
     if scene_count <= 0:
         if total_sec <= 18:
@@ -715,11 +949,11 @@ def cmd_budget(args: argparse.Namespace) -> None:
     weights = []
     for i in range(scene_count):
         if i == scene_count - 1:
-            weights.append(0.72)  # concise outro CTA
+            weights.append(0.72)
         elif i == 0:
-            weights.append(0.92)  # crisp hook
+            weights.append(0.92)
         else:
-            weights.append(1.12)  # richer UI / walkthrough middle scenes
+            weights.append(1.12)
     w_sum = sum(weights)
 
     scene_frames: list[int] = []
@@ -728,7 +962,7 @@ def cmd_budget(args: argparse.Namespace) -> None:
         if i == scene_count - 1:
             f_len = gross_frames - allocated
         else:
-            f_len = max(60, int(round((gross_frames * w) / w_sum)))
+            f_len = max(45 if tempo_key.startswith("extr") else 60, int(round((gross_frames * w) / w_sum)))
             allocated += f_len
         scene_frames.append(f_len)
 
@@ -740,16 +974,16 @@ def cmd_budget(args: argparse.Namespace) -> None:
         scene_start_sec = cursor_frame / fps
         cut_end_sec = (cursor_frame + f_len) / fps
         usable_end_sec = (
-            cut_end_sec - 0.55 if i == scene_count - 1 else cut_end_sec - trans_sec - 0.35
+            cut_end_sec - 0.50 if i == scene_count - 1 else cut_end_sec - trans_sec - 0.30
         )
-        vo_start = round(scene_start_sec + 0.40, 2)
-        vo_max_end = round(max(vo_start + 1.5, usable_end_sec), 2)
-        speak_window = max(1.2, vo_max_end - vo_start)
+        vo_start = round(scene_start_sec + 0.35, 2)
+        vo_max_end = round(max(vo_start + 1.2, usable_end_sec), 2)
+        speak_window = max(1.0, vo_max_end - vo_start)
         max_words = max(4, int(speak_window * words_per_sec))
         plan_scenes.append(
             {
                 "id": f"{i + 1:02d}",
-                "role": "Hook" if i == 0 else ("Outro" if i == scene_count - 1 else f"Step {i}"),
+                "role": "Hook" if i == 0 else ("Outro CTA" if i == scene_count - 1 else f"Step {i}"),
                 "sceneStartFrame": cursor_frame,
                 "durationInFrames": f_len,
                 "sceneStartSec": round(scene_start_sec, 2),
@@ -763,6 +997,8 @@ def cmd_budget(args: argparse.Namespace) -> None:
 
     result = {
         "totalSec": total_sec,
+        "tempo": preset["name"],
+        "recommendedBpm": bpm,
         "fps": fps,
         "netFrames": net_frames,
         "transitionFrames": trans_frames,
@@ -777,7 +1013,8 @@ def cmd_budget(args: argparse.Namespace) -> None:
         out_p.write_text(json.dumps(result, indent=2), encoding="utf-8")
         print(f"Success! Duration budget written to: {out_p}")
     print(
-        f"Duration={total_sec:.1f}s ({net_frames}f @ {fps}fps) | Scenes={scene_count} | MaxWords={result['totalWordBudget']} (~{int(wpm)} WPM):"
+        f"Tempo={preset['name']} (BPM={bpm}) | Duration={total_sec:.1f}s ({net_frames}f @ {fps}fps) | "
+        f"Scenes={scene_count} | MaxWords={result['totalWordBudget']} (~{int(wpm)} WPM):"
     )
     for sc in plan_scenes:
         print(
@@ -787,27 +1024,45 @@ def cmd_budget(args: argparse.Namespace) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
-        description="Studio Audio & Media Probe CLI for Cinematic Product Motion Videos."
+        description="Studio Audio, Tempo Budgeter & Media Probe CLI for Product Motion Videos."
     )
     sub = p.add_subparsers(dest="subcommand", required=True)
 
     p_bgt = sub.add_parser(
         "budget",
-        help="Compute dynamic per-scene frames and spoken word limits from --duration.",
+        help="Compute dynamic per-scene frames and spoken word limits from --duration and --tempo.",
     )
     p_bgt.add_argument("--duration", required=True, help="Target video duration (e.g. 30, 45s, 60s).")
+    p_bgt.add_argument(
+        "--tempo",
+        choices=["extreme", "extream", "regular", "slow"],
+        default="regular",
+        help="Pacing preset: extreme (142 BPM CTA ads), regular (120 BPM marketing), slow (96 BPM tutorials).",
+    )
     p_bgt.add_argument("--scenes", type=int, default=0, help="Scene count (0 auto-scales with duration).")
     p_bgt.add_argument("--fps", type=int, default=30, help="Frames per second (default 30).")
-    p_bgt.add_argument("--transition-frames", type=int, default=18, help="Transition overlap frames (default 18).")
-    p_bgt.add_argument("--wpm", type=float, default=130.0, help="Target natural speaking WPM (default 130).")
+    p_bgt.add_argument("--transition-frames", type=int, default=None, help="Override transition overlap frames.")
+    p_bgt.add_argument("--wpm", type=float, default=None, help="Override target speaking WPM.")
     p_bgt.add_argument("--output-json", default="", help="Optional path to save computed budget JSON.")
 
-    p_aud = sub.add_parser("audition", help="Audition Gemini TTS voices on a sample line.")
-    p_aud.add_argument("--text", required=True, help="Sample sentence to speak.")
+    p_aud = sub.add_parser("audition", help="Audition TTS voices on a sample line across supported providers.")
     p_aud.add_argument(
-        "--voices", required=True, help="Comma-separated Gemini voice names (e.g. Zephyr,Leda)."
+        "--provider",
+        required=True,
+        choices=["elevenlabs", "openai", "local", "gemini"],
+        help="TTS backend to synthesize sample voices with.",
     )
-    p_aud.add_argument("--director-prompt", required=True, help="Voice acting direction prompt.")
+    p_aud.add_argument("--text", required=True, help="Sample sentence to speak.")
+    p_aud.add_argument("--voices", required=True, help="Comma-separated voice names/IDs.")
+    p_aud.add_argument("--gender", choices=["female", "male", "neutral"], default="neutral", help="Voice gender.")
+    p_aud.add_argument("--tone", default="cheerful", help="Vocal tone (cheerful, energetic, calm, serious, warm).")
+    p_aud.add_argument("--director-prompt", default="", help="Optional additional vocal acting direction.")
+    p_aud.add_argument("--local-tts-cmd", default="", help="Command template when --provider local.")
+    p_aud.add_argument(
+        "--accept-gemini-tos",
+        action="store_true",
+        help="Confirm user acknowledges Gemini API free-tier privacy/training & regional terms.",
+    )
     p_aud.add_argument("--output-dir", required=True, help="Directory for audition WAV files.")
 
     p_bld = sub.add_parser(
@@ -815,13 +1070,27 @@ def build_parser() -> argparse.ArgumentParser:
         help="Build 44.1 kHz Stereo WAV master + Remotion manifest from a storyboard JSON.",
     )
     p_bld.add_argument("--storyboard", required=True, help="Path to storyboard JSON.")
+    p_bld.add_argument(
+        "--provider",
+        choices=["elevenlabs", "openai", "local", "custom-wav", "gemini"],
+        default="",
+        help="Override TTS backend defined in storyboard.json.",
+    )
+    p_bld.add_argument("--gender", choices=["female", "male", "neutral"], default="", help="Override voice gender.")
+    p_bld.add_argument("--tone", default="", help="Override vocal tone (cheerful, energetic, calm, serious).")
+    p_bld.add_argument("--local-tts-cmd", default="", help="Command template for --provider local.")
+    p_bld.add_argument(
+        "--accept-gemini-tos",
+        action="store_true",
+        help="Confirm user acknowledges Gemini API ToS when live-synthesizing Gemini clips.",
+    )
     p_bld.add_argument("--output-wav", required=True, help="Output path for mixed Stereo WAV.")
     p_bld.add_argument("--output-manifest", required=True, help="Output path for .ts or .json manifest.")
-    p_bld.add_argument("--cache-dir", required=True, help="Directory to cache per-scene 24 kHz WAVs.")
+    p_bld.add_argument("--cache-dir", required=True, help="Directory to cache per-scene raw WAVs.")
     p_bld.add_argument(
         "--reuse-cached",
         action="store_true",
-        help="Reuse existing cached per-scene WAV files instead of re-calling API.",
+        help="Reuse existing cached per-scene WAV files instead of calling upstream APIs.",
     )
 
     p_prb = sub.add_parser("probe", help="Inspect final MP4 via ffprobe and extract proof frames.")

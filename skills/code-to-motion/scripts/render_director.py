@@ -136,7 +136,7 @@ def detect_profile(repo_dir: Path | None = None) -> dict[str, Any]:
         concurrency = max(1, min(2, cpu_threads // 2))
         hw_accel = "disable"
         gl_backend = "swangle"
-        rec = "github-actions-recommended"
+        rec = "local-cpu-low-spec"
     else:
         concurrency = max(2, min(4, cpu_threads // 2))
         hw_accel = "if-possible"
@@ -151,6 +151,7 @@ def detect_profile(repo_dir: Path | None = None) -> dict[str, Any]:
         "gpu": nvidia or ({"vendor": "apple", "name": "Apple Silicon GPU", "vramMb": 0} if apple_silicon else None),
         "isLowSpec": is_low_spec,
         "recommendedTarget": rec,
+        "cloudRenderPolicy": "opt-in-only-requires-explicit-user-tos-consent",
         "remotionFlags": {
             "hardwareAcceleration": hw_accel,
             "gl": gl_backend,
@@ -227,6 +228,14 @@ def run_local_render(args: argparse.Namespace, profile: dict[str, Any]) -> None:
 
 
 def run_github_render(args: argparse.Namespace) -> None:
+    if not getattr(args, "confirm_github_tos", False):
+        raise RuntimeError(
+            "GitHub Actions cloud render is strictly OPT-IN and disabled by default to prevent ToS abuse. "
+            "WARNING: GitHub Acceptable Use Policies prohibit placing disproportionate compute burdens or running "
+            "dedicated video rendering farms on shared runners, which can trigger job cancellation, revoked Actions minutes, "
+            "or account suspension. Prefer local rendering or a self-hosted runner. Pass --confirm-github-tos ONLY after "
+            "the user has reviewed and accepted these terms."
+        )
     repo_root = Path(args.repo_root or args.project_dir).resolve()
     gh_bin = require_github_ready(repo_root)
 
@@ -242,6 +251,8 @@ def run_github_render(args: argparse.Namespace) -> None:
         f"output_name={Path(args.output).name}",
         "-f",
         f"project_dir={args.workflow_project_dir or 'video-marketing'}",
+        "-f",
+        "confirm_aup_compliance=true",
     ]
     if args.branch:
         cmd.extend(["--ref", args.branch])
@@ -324,8 +335,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_ren.add_argument("--workflow-project-dir", default="video-marketing", help="Project subdir input for CI workflow.")
     p_ren.add_argument("--branch", default="", help="Optional git ref for workflow dispatch.")
     p_ren.add_argument("--download-dir", default="", help="Download directory for CI render artifacts.")
+    p_ren.add_argument(
+        "--confirm-github-tos",
+        action="store_true",
+        help="Required explicit opt-in consent acknowledging GitHub Actions AUP before dispatching --mode github.",
+    )
 
-    p_gh = sub.add_parser("dispatch-github", help="Verify GitHub auth/remote, dispatch cloud render, and download MP4.")
+    p_gh = sub.add_parser("dispatch-github", help="Opt-in GitHub Actions cloud render (requires --confirm-github-tos).")
     p_gh.add_argument("--repo-root", required=True, help="Git repository root connected to GitHub.")
     p_gh.add_argument("--project-dir", default="video-marketing", help="Remotion subfolder passed to workflow input.")
     p_gh.add_argument("--workflow-project-dir", default="", help="Alias for workflow project_dir input.")
@@ -334,6 +350,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_gh.add_argument("--workflow", default="render-motion-video.yml", help="Workflow filename under .github/workflows/.")
     p_gh.add_argument("--branch", default="", help="Optional git ref for workflow dispatch.")
     p_gh.add_argument("--download-dir", required=True, help="Local directory where artifact MP4 is saved.")
+    p_gh.add_argument(
+        "--confirm-github-tos",
+        action="store_true",
+        help="Required explicit opt-in consent acknowledging GitHub Actions AUP.",
+    )
 
     return p
 
@@ -358,15 +379,11 @@ def main() -> None:
             if args.mode == "github":
                 run_github_render(args)
                 return
-            if args.mode == "auto" and profile["recommendedTarget"] == "github-actions-recommended":
-                if profile["github"]["readyForCloudRender"]:
-                    print("Low-spec CPU-only machine detected and GitHub Actions is connected -> dispatching cloud render!")
-                    run_github_render(args)
-                    return
+            if args.mode == "auto" and profile["isLowSpec"]:
                 print(
-                    "NOTE: Low-spec device without discrete GPU detected and GitHub Actions is NOT connected. "
-                    "To offload heavy renders to GitHub Cloud, ask the user to run 'gh auth login' and connect a GitHub remote. "
-                    "Proceeding with safe low-RAM local CPU SwANGLE settings...",
+                    "NOTE: Low-spec CPU-only device detected. Running safely via local SwANGLE low-concurrency mode. "
+                    "Cloud rendering (preferring self-hosted runners; manual GitHub Actions workflow is strictly opt-in due to AUP compute rules) "
+                    "is never auto-triggered without explicit user consent.",
                     file=sys.stderr,
                 )
             run_local_render(args, profile)

@@ -39,4 +39,4 @@ foreach ($Key in $Selected) {
     Write-Host "Installed [$Key]: $($SkillDirs.Count) skill(s) into $BaseDest"
 }
 
-Write-Host "Done! Prerequisites: 'uv', Node.js 20+, 'GEMINI_API_KEY' (env or ~/.env), and optional 'gh' CLI for GitHub Actions cloud rendering."
+Write-Host "Done! Prerequisites: 'uv', Node.js 20+, and your chosen voiceover backend (ELEVENLABS_API_KEY, OPENAI_API_KEY, local TTS CLI, custom WAVs, or opt-in GEMINI_API_KEY)."

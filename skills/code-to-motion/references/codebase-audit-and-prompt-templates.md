@@ -1,78 +1,66 @@
 # Codebase Audit Protocol & Reusable Prompt Templates
 
-## 1. Mandatory Target Codebase Audit (Execute Before Writing Scenes)
+## 1. Exact-Source Fidelity & Token-Efficient Codebase Audit
 
-When invoked on any React, Next.js, Tailwind CSS, or Vanilla CSS repository, inspect the live application source FIRST so every pixel in Remotion matches real software:
+When invoked on any React, Next.js, Tailwind CSS, or Vanilla CSS repository, NEVER merely skim CSS variables and draw invented generic cards. Always follow this 4-step surgical audit so every frame matches actual application components while keeping token consumption minimal:
 
-1. **Locate App Routes & Real Feature Components**:
-   - Inspect router pages (e.g. `src/app/**/page.tsx`, `src/pages/**`, `app/routes/**`, or React Native / mobile screens).
-   - Inspect actual modals, multi-step drawers, forms, tables, buttons, progress bars, toast notifications, and conditional error/success states triggered during user workflows.
-2. **Extract Real React + Tailwind CSS + Vanilla CSS Design Tokens**:
-   - Inspect `tailwind.config.*`, `globals.css` / `index.css` / CSS Modules (`@theme`, `:root` custom properties, `.glass-panel`, Neumorphic or bordered card classes):
-     - Surface background, card elevation, dark/light theme hex colors
-     - Border widths/radii, box-shadows, backdrop-filter blur rules
-     - Brand primary, emerald/success, amber/warning, and rose/danger accent hex colors
-     - Exact sans-serif & monospace font stacks (`Inter`, `Plus Jakarta Sans`, etc.)
-   - Map extracted tokens directly into `UnifiedPageCamera`, `FocusRegion`, `FocusCard3D`, `IPhone3DMockup` (`screenBg`, `fontFamily`), `CinematicKineticText` (`palette`, `fontSans`), and `SyncedCaptionOverlay` (`fontSans`, `accentColor`).
-   - Either reuse pure CSS/Tailwind markup faithfully in Remotion TSX or compute deterministic layout styles inline so zero Tailwind JIT mismatch can break headless Chromium frames.
-3. **Verify Domain Rules & Active Integrations**:
-   - Check which payment gateways, OAuth providers, validation checks, OTP flows, RBAC guards, or API endpoints are ACTUALLY enabled in production code. Never invent unimplemented buttons or features.
-4. **Sanitize & Simplify Copy**:
-   - Replace all real tenant names, emails, phone numbers, internal DB IDs, and staff/product photos with safe synthetic aliases (`Brand Partner`, `owner@example.id`, synthetic SKU codes, clean vector artwork).
-   - Translate developer jargon (`HTTP 409`, SQL errors, enum keys) into natural user-friendly phrasing.
-   - Respect project hygiene rules (zero emojis and zero em dashes where specified).
+1. **Step 1: Shallow Architecture Index (Low Token Cost)**:
+   - List directory trees under `src/app/` (or `src/pages/` / `src/screens/`) and read `package.json` ONLY.
+   - Skip `node_modules/`, `package-lock.json`, `.next/`, `dist/`, and large mock/seed JSON blobs.
+   - If the workspace maintains a knowledge graph (`graphify query`), query it first to jump straight to relevant files.
+2. **Step 2: Targeted Symbol & Token Grep**:
+   - Run targeted `rg -n` / `grep` queries to find the exact route component(s), child widgets, form handlers, modal triggers, tactile button CSS classes, and root CSS variables (`@theme`, `:root`, `tailwind.config.*`).
+3. **Step 3: Bounded Line-Range Inspection**:
+   - Read only matched component files with tight `StartLine` / `EndLine` windows (<= 150 lines per read) covering:
+     - **Real JSX Structure**: Exact card hierarchy, button copy, badge placement, table columns, icon sets (`lucide-react` paths), empty/loading/verified states.
+     - **Exact Styling Tokens**: Surface colors, borders, radii, Neumorphic/glass `box-shadow` stacks, active hover/press states (`globals.css`), primary/success/warning/danger accents, and font families.
+     - **Verified Domain Rules**: Real endpoints, OTP/validation steps, role permissions, and active integrations (never invent unbuilt features).
+   - If the user asks for alternate demo copy or synthetic branding, swap ONLY text/data aliases while preserving the codebase's exact component hierarchy and visual styling 100%.
+4. **Step 4: Distill Into Remotion Theme & Faithful Views**:
+   - Save extracted palette/shadow/font constants in `src/styles/tokens.ts`.
+   - Replicate real interactive states deterministically with `UnifiedPageCamera`, `TouchEffectSurface`, `CursorSpotOverlay`, `ScrollPopupSelect`, `CinematicChart`, `SynergyNodeGraph`, `AnimatedNumber`, `Gallery3DMotion`, and `Mobile3DMockup`.
 
 ---
 
-## 2. Reusable Prompt Templates (With Antigravity-Safe `--` Flag Switches)
+## 2. Reusable Prompt Templates (Antigravity-Safe `--` Flags)
 
-Pass explicit flags (`--promo` | `--explainer` | `--tutorial`, `--context` | `--caption`, `--portrait` | `--landscape`, `--highlight-inplace` | `--highlight-popup` | `--highlight-annotated`, optional `--scroll_pop_up`, `--motion_curve=<preset>`, `--camera_angle=<preset>`, `--lens_focus=<f-stop>`, `--camera_movement=<rig>`, `--camera_zoom=<preset>`, `--duration=<sec>`) to skip interactive pre-flight questions, or omit them to choose via `ask_question`.
+Pass explicit flags to configure any video, or omit them to pick interactively via the 5-gate `ask_question` pre-flight check (Purpose/Tempo, Layout/Effects, TTS Provider + ToS consent, Voice Gender/Tone, Local vs Opt-In Cloud Render):
 
-### Template A: `--promo` Mode (Promotional & Feature Launch with Pro Camera Rig)
+### Template A: `--extream_mode` High-BPM CTA Ad (`15s - 30s`)
 
 ```text
-Create a motion video using code-to-motion:
---promo --context --landscape --highlight-inplace --duration=30s --motion_curve=expo-snap --camera_movement=frog-to-front --camera_zoom=medium-punch --lens_focus=f/2.0
+Create a high-energy CTA promo motion video using code-to-motion:
+--promo --extream_mode --context --portrait --highlight-popup --touch_mode_effect=tactile_touch,water_ripple,highlighted_animated_prismatic_line --cursor_spot --cut_scene=mix --number_animation --duration=15s
 
-Source Truth & Visual Standard:
-- Run `uv run scripts/audio_studio.py budget --duration 30s` first so script word counts fit 1.000x natural English/Indonesian voiceover cleanly.
-- Audit the React + Tailwind/CSS implementation in `src/` at route `[ROUTE_PATH]` and match its real design tokens, components, and button states 100%.
-- Use `buildCameraMovementPath` (`frog-to-front`), `perceptualZoom` coupled with `expo-snap`, real optical `fStop={2.0}` shallow bokeh, ZERO generic top pill badges, and 18-frame `cinemaGlide` transitions.
+Voice & Render Preferences:
+- Voice Provider: elevenlabs (or openai / local / opt-in gemini with --accept-gemini-tos)
+- Voice Persona: female, energetic cheerful delivery
+- Render Target: local GPU/CPU (--mode auto)
+- Audit Route: `[ROUTE_PATH]` (extract exact JSX components + Tailwind/CSS styling, never CSS-only mockup)
 ```
 
-### Template B: `--explainer` + `--scroll_pop_up` Mode (Interactive Dropdowns & Architecture)
+### Template B: `--explainer` + `--node_animation` + `--chart_animation` (`45s` Landscape)
 
 ```text
-Create a feature explainer motion video using code-to-motion:
---explainer --context --landscape --highlight-popup --scroll_pop_up --motion_curve=ease-bicubic --lens_focus=f/1.8 --camera_zoom=macro-tight --duration=45s
+Create an interactive feature & synergy explainer using code-to-motion:
+--explainer --regular_mode --context --landscape --highlight-annotated --node_animation --chart_animation --scroll_pop_up --3D_galery_motion --motion_curve=ease-bicubic --camera_angle=isometric --lens_focus=f/2.2 --cut_scene=mix --duration=45s
 
-Required Workflow Clarity:
-1. Real problem scenario inside `[ROUTE_PATH]`
-2. Interactive `<select>` / dropdown trigger via `ScrollPopupSelect` -> smooth list scroll -> lock selection -> linked rack focus + macro push (`perceptualZoom`) onto live rule result
-3. Highlight verified KPI impact via `FocusCard3D` + clean brand outro `[YOUR_DOMAIN]`
+Voice & Source Fidelity:
+- Audit `[ROUTE_PATH]` TSX structure + styling tokens verbatim without bloating context reads.
+- Show connected feature synergy (`SynergyNodeGraph` with Bezier pulses + optical f/2.2 focus), animated metrics (`CinematicChart`), dropdown filter rack focus (`ScrollPopupSelect`), and adaptive 3D feature summary (`Gallery3DMotion`).
+- Voice Provider: [elevenlabs | openai | local | custom-wav | gemini], Gender: [male|female], Tone: [calm|warm|cheerful].
 ```
 
-### Template C: `--tutorial` Mode (Step-by-Step User Usage Tutorial & Onboarding SOP, 30s to 60s)
+### Template C: `--tutorial` + Mobile Swipe/Button Flow (`60s`)
 
 ```text
-Create a step-by-step usage tutorial motion video ([30 / 45] seconds) guiding users click by click through "[WORKFLOW NAME]" (e.g. subscribe, checkout/QRIS, OTP registration, onboarding steps, staff invite) using `--tutorial`, `--context`, `--portrait`, and `--highlight-inplace` from our live flow in `src/`.
+Create a step-by-step usage tutorial using code-to-motion:
+--tutorial --slow_mode --caption --portrait --highlight-inplace --cursor_spot --swipe_action --swipe_use_button --slide_animation --touch_mode_effect=codebase,back_glow --lens_focus=f/4.5 --duration=60s
 
-Required Interactive Journey (100% Authentic UI):
-1. Hook + Starting Screen (`[START_ROUTE]`)
-2. Step 1 Click / Selection (`[STEP1_COMPONENT]`, e.g. Plan Selection / Menu Filter)
-3. Step 2 Form Input / Validation (`[STEP2_COMPONENT]`, e.g. Signup / OTP / Form Drawer)
-4. Step 3 Confirmation / Mobile Action (`[STEP3_COMPONENT]` + WebGL 3D iPhone if mobile scan/verify)
-5. Step 4 Guided Setup / Invite / Execution (`[STEP4_COMPONENT]`)
-6. Done: Final Success State & Live Dashboard + Brand Outro (`[YOUR_DOMAIN]`)
-
-Apply `code-to-motion` end to end (in-place spotlight focus so user stays oriented inside the full page, proportional context lockups, `1.000x` Gemini Flash TTS narration, keyframe PNG checks, and `render_director.py` GPU or GitHub Actions render).
-```
-
-### Template D: Mode Switch or Hardware/Cloud Re-Render
-
-```text
-Update the existing motion video in `video-marketing/` using `code-to-motion`:
-- Switch text presentation to [`--context` / `--caption`], highlight style to [`--highlight-inplace` / `--highlight-popup` / `--highlight-annotated`], or aspect ratio to [`--portrait` / `--landscape`].
-- Reuse cached `1.000x` Gemini TTS stems via `--reuse-cached` for unchanged beats.
-- Render via `render_director.py render --mode auto` (uses GPU NVENC when available, or dispatches GitHub Actions SwANGLE cloud render if no GPU is connected), then `probe` and inspect key proof frames.
+Required Click-by-Click Flow from `[START_ROUTE]`:
+1. Hook + real workspace entry screen (reproduce actual JSX buttons & navigation)
+2. Desktop form / filter walkthrough with `--cursor_spot` + codebase tactile press
+3. Mobile action inside WebGL `Mobile3DMockup` (`--swipe_action` + `--swipe_use_button`)
+4. Success confirmation & clear outro
+- Voice Provider: [provider], Gender: [female|male], Tone: [calm, clear instructional].
 ```

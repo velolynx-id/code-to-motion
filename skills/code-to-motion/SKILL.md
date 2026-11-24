@@ -3,115 +3,155 @@ name: code-to-motion
 description: >-
   Motion From Your Code: transforms any React, Next.js, Tailwind CSS, CSS, or mobile codebase into
   studio-grade product marketing videos, interactive feature explainers, and step-by-step usage
-  tutorial motion videos using Remotion, real WebGL 3D iPhone mockups, selectable highlight and
-  typography modes, Gemini Flash Native Audio TTS, and adaptive Local GPU or GitHub Actions rendering.
+  tutorial motion videos using Remotion, real WebGL 3D mobile mockups, tactile/interaction/chart/node/3D
+  gallery motion templates, multi-provider TTS voiceover (ElevenLabs, OpenAI, Local, or opt-in Gemini),
+  and local GPU/CPU or explicitly consented cloud rendering.
 ---
 
 # Code-to-Motion (Motion From Your Code)
 
-Turn your actual application codebase (`React`, `Next.js`, `Tailwind CSS`, `Vanilla CSS`) into crisp, authentic motion videos across three core use cases:
-1. **`--promo`** (**Promotional & Launch**): `Hook masalah -> payoff fitur live -> outro CTA` (`15s - 45s`).
-2. **`--explainer`** (**Interactive Feature Explainer**): Explains underlying logic, data flow indicators, rules, and verified KPIs behind live UI controls.
-3. **`--tutorial`** (**Step-by-Step User Usage Tutorial & Onboarding SOP**): Click-by-click guidance across authentic screens (plan selection, signup/OTP, checkout/QRIS on 3D iPhone, onboarding checklist, team invites).
+Turn your actual application codebase (`React`, `Next.js`, `Tailwind CSS`, `Vanilla CSS`) into crisp, authentic motion videos across three core purposes and three calibrated tempos:
+1. **`--promo`** (**Promotional & Launch**): `Pain hook -> live feature payoff -> CTA outro`.
+2. **`--explainer`** (**Interactive Feature Explainer**): Explains underlying logic, connected feature synergy, animated metrics, and verified KPIs behind live UI controls.
+3. **`--tutorial`** (**Step-by-Step User Usage Tutorial & Onboarding SOP**): Click-by-click guidance across authentic screens (selectors, validation, mobile swipe/button flows, checkout on 3D mobile hardware, onboarding checklists).
 
-Zero generic top scene badges, zero robotic TTS, zero static blurred screenshots, and zero hardcoded brand themes.
+Zero generic top scene badges, zero robotic TTS, zero CSS-only hallucinated mockups, zero silent ToS/AUP bypasses, and zero hardcoded brand themes.
 
 ---
 
-## Selectable Modes & Antigravity-Safe Flag Syntax
+## Selectable Modes & Antigravity-Safe `--flag` Syntax
 
-> **Antigravity (`agy`) / IDE Note**: Do NOT use leading `/` before mode names (such as `/context` or `/promo`) when prompting in Antigravity, because `/` opens the IDE slash-command/workflow menu! Instead pass **`--flags`** (`--promo --context --landscape`) or plain mode words (`promo context landscape`), or omit flags to choose interactively via `ask_question`. (Legacy `/flag` strings pasted inside prose are still understood automatically.)
+> **Antigravity (`agy`) / IDE Note**: Do NOT use leading `/` before mode names (such as `/context` or `/promo`) when prompting in Antigravity, because `/` opens the IDE slash-command menu. Always pass **`--flags`** (`--promo --regular_mode --context --landscape`), or omit flags to choose interactively via `ask_question`. Typo aliases (`--camera_angel`, `--tacticle_touch`, `--3D_gallery_motion`, `--extreme_mode`, `--stringer`) are accepted cleanly.
 
+### A. Story, Pacing & Text Modes
 | Dimension | Flag Switch | Effectiveness & Best Use Case | Engine / Reference |
 | :--- | :--- | :--- | :--- |
-| **Story / Purpose** | **`--promo`** *(Default)* | **Promotional & Launch**: `Pain hook -> live feature payoff -> CTA outro`. Fast conversion pacing (`15s - 45s`) for TikTok, Reels, Product Hunt, and launches. | [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md) |
-| **Story / Purpose** | **`--explainer`** | **Interactive Feature Explainer**: Visualizes live architecture, data flow indicators, business rules, and real KPIs for complex systems (pricing, anti-oversell sync, RBAC). | [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md) |
-| **Story / Purpose** | **`--tutorial`** | **Step-by-Step Usage Tutorial & Onboarding SOP**: Click-by-click walkthrough through plans, signup/OTP, QRIS/3D mobile pay, guided setup, and staff invites. | [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md) |
-| **Voice & Text** | **`--context`** *(Default)* | Gemini TTS VO (`1.000x`) + **Proportional Sans Context Lockups**. Highest clarity and premium polish; shows strategic context/pillar rather than echoing spoken words. | [templates/CinematicKineticText.tsx](templates/CinematicKineticText.tsx) |
-| **Voice & Text** | **`--caption`** | Gemini TTS VO (`1.000x`) + **Active-Word Synced Captions** from `audioManifest`. Ideal for silent-scroll feeds and step-by-step instructional learners. | [templates/SyncedCaptionOverlay.tsx](templates/SyncedCaptionOverlay.tsx) |
-| **Aspect** | **`--portrait`** | `1080x1920` macro close-up (`1.24x - 1.78x`) + centered 3D iPhone. Built for TikTok, IG Reels, Threads, Shorts so mobile viewers read every control effortlessly. | [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) + [templates/IPhone3DMockup.tsx](templates/IPhone3DMockup.tsx) |
-| **Aspect** | **`--landscape`** | `1920x1080` widescreen stage (`1.04x - 1.30x`) + asymmetric 3D iPhone split. Built for website hero sections, docs tutorials, YouTube, and sales decks. | [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) + [templates/IPhone3DMockup.tsx](templates/IPhone3DMockup.tsx) |
-| **Highlight** | **`--highlight-inplace`** *(Default)* | Highlighted KPI/card/input pops forward right inside its real DOM slot (`popScale 1.06 - 1.09` + luminous rim + halo + `RimSweep`) as neighbors dim and blur cleanly. | `FocusRegion` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
-| **Highlight** | **`--highlight-popup`** | Detached enlarged `FocusCard3D` pops centered over a blurred UI backdrop. Ideal for magnifying dense rows, receipts, or small controls. | `FocusCard3D` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
-| **Highlight** | **`--highlight-annotated`** | `FocusCard3D` with `annotationLabel` attached directly onto the highlighted card perimeter (never generic floating top screen pills). | `FocusCard3D` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
-| **Dropdown Selector** | **`--scroll_pop_up`** *(Combinable)* | Combine with `--highlight-popup` / `--highlight-inplace` for UI dropdowns (`<select>` / role/filter menus): click tap -> scrolled option list -> lock selection -> linked camera movement & rack lens focus onto revealed panel. | [templates/ScrollPopupSelect.tsx](templates/ScrollPopupSelect.tsx) |
-| **Velocity Curve** | **`--motion_curve=<preset>`** | Enterprise Graph Editor curves (`hermite-c1`, `ease-bicubic`, `expo-snap`, `smooth-sweep`, `constant`, `linear`, `spring-settled`, `custom(x1,y1,x2,y2)`) controlling camera & UI speed profiles. | `evaluateMotionCurve` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
-| **Camera Angle** | **`--camera_angle=<preset>`** *(alias `--camera_angel`)* | Real 3D camera projections (`eye-level`, `frog-view`, `birds-eye`, `isometric`, `dutch-low`, `three-quarter`, `custom(rx,ry,rz,persp)`). | `resolveCameraAngle` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
-| **Optical DOF** | **`--lens_focus=<f-stop>`** | Physical camera f-stop aperture physics (`f/1.4`, `f/1.8`, `f/2.8`, `f/4.0`, `f/5.6`, `f/8.0`, `f/11`, `rack(f1.8->f5.6)`) calibrating bokeh radius, vignette, and contrast. | `resolveLensFocus` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
-| **Camera Motion** | **`--camera_movement=<rig>`** | Director camera rigs (`frog-to-front`, `bird-to-eye`, `dolly-push`, `dolly-pull`, `truck-pan`, `orbit-arc`, `pedestal-rise`, `pedestal-drop`, `steadicam-float`). | `buildCameraMovementPath` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
-| **Camera Zoom** | **`--camera_zoom=<preset>`** | Calibrated highlight zoom (`macro-tight`, `medium-punch`, `subtle-breathe`, `custom(start,peak)`) using logarithmic `perceptualZoom` coupled with `--motion_curve`. | `UnifiedPageCamera` (`perceptualZoom`) |
-| **Duration Budget** | **`--duration=<sec>`** | Target duration (`15s`, `30s`, `45s`, `60s`, `90s`): computes scene frames, cut timestamps, transition overlaps, and exact WPM spoken word limits dynamically. | `budget` subcommand in [scripts/audio_studio.py](scripts/audio_studio.py) |
+| **Purpose** | **`--promo`** *(Default)* | **Promotional & Launch**: `Pain hook -> live payoff -> CTA`. Fast social conversion and launch buzz. | [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md) |
+| **Purpose** | **`--explainer`** | **Interactive Feature Explainer**: Visualizes live architecture, node synergy, animated charts, and business rules. | [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md) |
+| **Purpose** | **`--tutorial`** | **Step-by-Step Usage Tutorial**: Guided click-by-click walkthrough across live app routes and mobile flows. | [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md) |
+| **Tempo** | **`--extream_mode`** *(or `--extreme_mode`)* | **High-BPM Kinetic Ads (142 BPM / ~155 WPM / 10f cuts)**: Dense scroll-stopping motion putting CTA front and center. | `resolveTempoPreset` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Tempo** | **`--regular_mode`** *(Default)* | **Compact Marketing (120 BPM / ~130 WPM / 16f cuts)**: Balanced hook, payoff showcase, and clear CTA. | `resolveTempoPreset` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Tempo** | **`--slow_mode`** | **Tutorial & Explainer Breathing Room (96 BPM / ~108 WPM / 22f cuts)**: Unhurried hold beats for learning complex workflows. | `resolveTempoPreset` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Voice & Text** | **`--context`** *(Default)* | Studio VO (`1.000x`) + **Proportional Sans Context Lockups** summarizing strategic value instead of repeating speech. | [templates/CinematicKineticText.tsx](templates/CinematicKineticText.tsx) |
+| **Voice & Text** | **`--caption`** | Studio VO (`1.000x`) + **Active-Word Synced Captions** from `audioManifest` for mute autoplay feeds and learners. | [templates/SyncedCaptionOverlay.tsx](templates/SyncedCaptionOverlay.tsx) |
+| **Aspect** | **`--portrait`** | `1080x1920` macro close-up (`1.24x - 1.78x`) + centered WebGL `Mobile3DMockup` for TikTok, Reels, Shorts. | [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) + [templates/Mobile3DMockup.tsx](templates/Mobile3DMockup.tsx) |
+| **Aspect** | **`--landscape`** | `1920x1080` widescreen stage (`1.04x - 1.30x`) + asymmetric `Mobile3DMockup` split for YouTube, docs, landing heroes. | [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) + [templates/Mobile3DMockup.tsx](templates/Mobile3DMockup.tsx) |
 
-For deep mode selection guidelines, React + Tailwind/CSS extraction rules, and retention benchmarks, see [references/mode-effectiveness-and-styling-guide.md](references/mode-effectiveness-and-styling-guide.md).
+### B. Highlight, Interaction, Gesture, Data & 3D Gallery Modes
+| Dimension | Flag Switch | Behavior & Component | Engine / Reference |
+| :--- | :--- | :--- | :--- |
+| **Highlight** | **`--highlight-inplace`** *(Default)* | Pops focused DOM card forward (`1.06 - 1.09x`) with halo & `RimSweep` while siblings dim/blur per active `--lens_focus`. | `FocusRegion` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Highlight** | **`--highlight-popup`** | Detached enlarged `FocusCard3D` centers over blurred UI backdrop for dense rows or alerts. | `FocusCard3D` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Highlight** | **`--highlight-annotated`** | `FocusCard3D` with configurable-size `annotationLabel` docked onto card perimeter (never floating screen badges). | `FocusCard3D` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **Dropdown** | **`--scroll_pop_up`** | Combine with highlights for `<select>` / filter drawers: tap -> scroll list -> lock -> coordinated camera & lens rack focus. | [templates/ScrollPopupSelect.tsx](templates/ScrollPopupSelect.tsx) |
+| **Touch Surface** | **`--touch_mode_effect=<list>`** | Applies `codebase` (repo tactile press), `--tacticle_touch`/`--tactile_touch`, `--pudding_touch`, `--water_ripple`, `--highlighted_animated_prismatic_line`, or `--back_glow` dynamically. | `TouchEffectSurface` in [templates/TouchEffectSurface.tsx](templates/TouchEffectSurface.tsx) |
+| **Click Pointer** | **`--cursor_spot`** | Precision cursor glide with radial spotlight & click tap pulse synced to the active `--touch_mode_effect`. | `CursorSpotOverlay` in [templates/CursorSpotOverlay.tsx](templates/CursorSpotOverlay.tsx) |
+| **Slide / Stack** | **`--slide_animation`** | Directional slide transition blending camera movement, optical `--lens_focus` blur, 3D tilt, and popup settle. | `SlideFocusDeck` in [templates/SlideAndStackChoreography.tsx](templates/SlideAndStackChoreography.tsx) |
+| **Multi-Product** | **`--stacking_content`** | 3D Z-depth fanned card stack cycling smoothly through multiple products, plans, or modules. | `StackingProductDeck` in [templates/SlideAndStackChoreography.tsx](templates/SlideAndStackChoreography.tsx) |
+| **Mobile Context** | **`--swipe_action`** / **`--swipe_use_button`** | Switches mobile UI context panels via simulated touch-swipe trail (`--swipe_action`) or pressed tactile buttons (`--swipe_use_button`). | `MobileContextSwitcher` in [templates/MobileContextSwitcher.tsx](templates/MobileContextSwitcher.tsx) |
+| **3D Gallery** | **`--3D_galery_motion`** *(alias `--3D_gallery_motion`)* | General-purpose, context-adaptive 3D radial explode & flying orbit of feature icons around any brand/product center with aperture bokeh. | `Gallery3DMotion` in [templates/Gallery3DMotion.tsx](templates/Gallery3DMotion.tsx) |
+| **Charts** | **`--chart_animation`** | Synthesizes cinematic animated Bar, Line, Area, or Donut charts from repo tokens when codebase charts are static. | `CinematicChart` in [templates/DataAndSynergyMotion.tsx](templates/DataAndSynergyMotion.tsx) |
+| **Synergy Graph** | **`--node_animation`** | Visualizes interconnected feature synergy with flowing Bezier data pulses, `--camera_angle`, and `--lens_focus` node isolation. | `SynergyNodeGraph` in [templates/DataAndSynergyMotion.tsx](templates/DataAndSynergyMotion.tsx) |
+| **Counters** | **`--number_animation`** | Lively `tabular-nums` currency/percent/metric count-up with velocity curve easing and settle pop when UI numbers are static. | `AnimatedNumber` in [templates/DataAndSynergyMotion.tsx](templates/DataAndSynergyMotion.tsx) |
+
+### C. Scene Cuts, Pro Cinematography & Duration Budget
+| Flag | Supported Values / Presets | Engineering Behavior | Engine / Reference |
+| :--- | :--- | :--- | :--- |
+| **`--cut_scene=<mode>`** | `mix` (tempo-varied mix), `fade`, `ease_in`, `ease_out`, `stinger` (alias `stringer`), `whip_pan`, `zoom_through`, `iris`, `light_leak`, `match_cut`, `glitch_flash`, `glide` | Resolves `@remotion/transitions` presentations (`resolveCutScene`). Combine `--cut_scene=mix` to mix cuts cleanly per scene transition. | `resolveCutScene` in [templates/CinemaTransitions.tsx](templates/CinemaTransitions.tsx) |
+| **`--motion_curve=<preset>`** | `hermite-c1`, `ease-bicubic`, `expo-snap`, `smooth-sweep`, `constant`, `linear`, `spring-settled`, `custom(x1,y1,x2,y2)` | Graph-Editor speed curves controlling camera rig & element velocity. | `evaluateMotionCurve` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **`--camera_angle=<preset>`** | `eye-level`, `frog-view`, `birds-eye`, `isometric`, `dutch-low`, `three-quarter`, `custom(rx,ry,rz,persp)` *(alias `--camera_angel`)* | Real 3D camera projection angle & perspective focal depth. | `resolveCameraAngle` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **`--lens_focus=<f-stop>`** | `f/1.4`, `f/1.8`, `f/2.8`, `f/4.0`, `f/5.6`, `f/8.0`, `f/11`, `rack(f1.8->f5.6)` | Optical aperture physics scaling Circle-of-Confusion blur, dim, and vignette. | `resolveLensFocus` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **`--camera_movement=<rig>`** | `frog-to-front`, `bird-to-eye`, `dolly-push`, `dolly-pull`, `truck-pan`, `orbit-arc`, `pedestal-rise`, `pedestal-drop`, `steadicam-float` | Generates multi-knot camera paths automatically. | `buildCameraMovementPath` in [templates/UnifiedPageCamera.tsx](templates/UnifiedPageCamera.tsx) |
+| **`--camera_zoom=<preset>`** | `macro-tight`, `medium-punch`, `subtle-breathe`, `custom(start,peak)` | Logarithmic `perceptualZoom` paired cleanly with active `--motion_curve`. | `UnifiedPageCamera` (`perceptualZoom`) |
+| **`--duration=<sec>`** | `15s`, `30s`, `45s`, `60s`, `90s`, `<N>s` | Runs `audio_studio.py budget --duration <N>s --tempo <preset>` for exact frame & word budgeting. | `budget` in [scripts/audio_studio.py](scripts/audio_studio.py) |
+
+For full effectiveness pairings, transition rules, and token extraction playbooks, see [references/mode-effectiveness-and-styling-guide.md](references/mode-effectiveness-and-styling-guide.md).
 
 ---
 
-## Mandatory `ask_question` Pre-Flight Gate
+## Mandatory `ask_question` Pre-Flight Gate (Voice, Compliance & Modes)
 
-Before scaffolding scenes or scripts when the user omits any choice, **call `ask_question` first** to lock all four mode switches:
-1. **Story / Purpose Mode**: `--promo` (Promotional & Launch), `--explainer` (Interactive Feature Explainer), or `--tutorial` (Step-by-Step Usage Tutorial & Onboarding SOP).
-2. **Text & VO Mode**: `--context` (VO + Context Headline, non-verbatim) vs `--caption` (VO + Synced Captions).
-3. **Layout Format**: `--portrait` (`9:16` macro close-up) vs `--landscape` (`16:9`) vs Both.
-4. **Highlight Style**: `--highlight-inplace` vs `--highlight-popup` vs `--highlight-annotated`.
+Before writing a single line of scene TSX or generating audio/renders, inspect what the user already provided and **call `ask_question`** to lock every unspecified preference across ALL 5 gates:
+
+1. **Purpose & Tempo**: `--promo` | `--explainer` | `--tutorial` paired with `--extream_mode` (fast CTA ad) | `--regular_mode` (compact marketing) | `--slow_mode` (narrative tutorial).
+2. **Presentation, Layout & Highlight Modes**: `--context` vs `--caption`, `--portrait` (`9:16`) vs `--landscape` (`16:9`) vs both, `--highlight-*`, plus active motion extensions (`--touch_mode_effect`, `--cursor_spot`, `--3D_galery_motion`, `--cut_scene`, `--chart_animation`, `--node_animation`, `--number_animation`, `--swipe_action`/`--swipe_use_button`).
+3. **Voiceover Source & ToS Compliance Gate (NEVER assume Gemini!)**:
+   Ask which voice generator the user wants to use:
+   - `elevenlabs` (`ELEVENLABS_API_KEY`)
+   - `openai` (`OPENAI_API_KEY`)
+   - `local` offline TTS CLI (Piper / Kokoro / Coqui / local speech command)
+   - `custom-wav` (user provides their own recorded voice files)
+   - `gemini` (ONLY if explicitly opted in: inform the user clearly that on Google AI Studio's free/unpaid tier, inputs/responses may be human-reviewed and used to train Google models, and unpaid tier is prohibited for EEA/UK/Switzerland users; paid Cloud Billing or alternate providers are recommended for proprietary or commercial work).
+4. **Voiceover Gender & Delivery Style**:
+   Ask preferred voice gender (`female`, `male`, `neutral`) and vocal persona (`cheerful`, `energetic`, `calm`, `serious`, `warm conversational`, `authoritative`).
+5. **Render Target & Cloud AUP Consent**:
+   Local GPU/CPU (`render_director.py render --mode auto`) is ALWAYS the default. **NEVER enable or trigger GitHub Actions cloud rendering automatically.** Only provide/trigger `templates/github-render-workflow.yml` if the user explicitly asks for cloud offload AFTER acknowledging that GitHub Acceptable Use Policies prohibit heavy non-CI/CD compute/video render farms on shared runners (and recommend `self-hosted` runners for heavy workloads).
+
+---
+
+## Mandatory Exact-Source & Token-Efficient Codebase Audit Rules
+
+A common failure mode of coding agents is reading `globals.css` or `tailwind.config.*` alone and hallucinating generic UI cards instead of reproducing the real application.
+
+1. **Exact-Source Component Fidelity Rule (Anti CSS-Only Hallucination)**:
+   - You MUST audit and reproduce the actual React/Next.js JSX structure, component hierarchy, real labels, table columns, icon shapes, interactive states (hover/active/tactile shadows), and exact Tailwind/CSS styling from the target repository's feature files (`src/app/**`, `src/components/**`), never just color variables from CSS.
+   - If the user asks for alternate copy, metrics, or a generalized scenario, adapt the **text/data** while preserving the codebase's exact layout architecture and exact visual styling tokens!
+   - When the codebase contains static charts, numbers, or multi-feature screens lacking built-in animation, enhance them smoothly with `--chart_animation`, `--number_animation`, `--node_animation`, or `--3D_galery_motion` using the exact extracted codebase colors, borders, radii, and fonts.
+2. **4-Step Token-Efficient Codebase Audit Strategy**:
+   - **Step 1 (Shallow Index)**: Read `package.json` and list route/component filenames ONLY. Never read `package-lock.json`, `.next/`, `dist/`, or `node_modules/`. If a knowledge graph (`graphify query`) exists, run a targeted query first.
+   - **Step 2 (Targeted Search)**: Run targeted `rg -n` / `grep` queries for the requested feature routes, modals, CSS classes (e.g. tactile button shadows, glass panels), and font definitions.
+   - **Step 3 (Bounded Reads)**: Read only the relevant JSX return blocks and CSS token sections using narrow `StartLine` / `EndLine` windows (<= 150 lines per read).
+   - **Step 4 (Distill Early)**: Freeze extracted tokens into `src/styles/theme.ts` and compact Remotion TSX views mirroring real JSX layout cleanly.
 
 ---
 
 ## Core Engineering & Visual Standards
 
-1. **Unified Live-Page Architecture**: Animate real UI grids, counters, forms, toggles, modals, and toasts inside one live `1440x960` `UnifiedPageCamera` stage with Fritsch-Carlson C1 Hermite splines and 18-frame `cinemaGlide` transitions. Never fake demos with static blurred wallpapers.
-2. **Authentic React / Tailwind / Vanilla CSS Parity**: Read target project routes (`src/app/**`), JSX components, `tailwind.config.*`, `globals.css` CSS variables, and exact UI states before coding scenes. Replace private tenant/staff/product data with synthetic aliases and plain user-friendly copy.
-3. **Zero Generic Top Pill Badges**: Never render numbered scene pills across the top edge of the screen.
-4. **Proportional Context Typography (`--context`)**: Pair a clean Title-Case Sans `contextLead` (`29px` portrait / `22px` landscape, zero horizontal dashes, zero tiny uppercase monospace HUD kickers) above auto-sized gradient display headlines with word-mask spring + `blur(8px -> 0px)` reveal.
-5. **Real WebGL PBR 3D iPhone**: Use `IPhone3DMockup.tsx` (`±50 deg -> 0 deg` smooth `SMOOTH_3D_SWEEP` to dead-flat readable hold) for every mobile screen interaction.
-6. **Natural Human Voiceover (`1.000x` Exact)**: Always generate voice stems via `scripts/audio_studio.py` using Gemini Flash Native Audio TTS (never `edge-tts`, never `ffmpeg atempo`), accompanied by uniform RMS leveling, procedural ambient chords + vocal sidechain ducking, and frame-locked UI SFX. Always listen to the WAV file before rendering MP4.
+1. **Unified Live-Page Stage (`UnifiedPageCamera.tsx`)**: Drive all screen camera rigs through C1 Hermite splines or selected `--motion_curve` profiles over a live `1440x960` DOM viewport. Never simulate software demos using blurry static screenshots.
+2. **Zero Generic Top Pill Badges**: Never render numbered scene pills across the top edge of the video.
+3. **Proportional Context Typography (`--context`)**: Pair a clean Title-Case Sans `contextLead` above auto-sized metallic gradient headlines with word-mask optical reveal. Never echo spoken voiceover verbatim in `--context` mode.
+4. **Generic WebGL PBR Mobile Hardware (`Mobile3DMockup.tsx`)**: Use `Mobile3DMockup` (`+-50 deg -> 0 deg` smooth `SMOOTH_3D_SWEEP` to dead-flat hold) for every mobile screen interaction (avoid manufacturer-specific naming in user-facing UI unless requested; `IPhone3DMockup` remains exported as a backward-compatible alias).
+5. **Natural `1.000x` Voiceover & Safe Mastering (`scripts/audio_studio.py`)**: Never use robotic system speech defaults or `ffmpeg atempo`. Always audition or verify generated voice clips, strip any RIFF/WAVE trailing C2PA provenance metadata automatically via `decode_tts_payload`, level RMS evenly, duck ambient music underneath speech, and listen to the final WAV master before rendering MP4.
 
 ---
 
-## Dynamic Local GPU vs Low-Spec Cloud Render (`scripts/render_director.py`)
+## Dynamic Local Rendering & Opt-In Cloud Policy (`scripts/render_director.py`)
 
-Never hardcode a single renderer path without checking machine specs first:
+Never trigger CI workflows silently or violate platform compute policies:
 
-1. **Probe Hardware & GitHub Status**:
+1. **Probe Local Hardware First**:
    ```bash
    uv run scripts/render_director.py detect --repo-dir . --output-json hardware_profile.json
    ```
-   - **NVIDIA GPU or Apple Silicon detected**: Automatically uses GPU decode/encode (`--hardware-acceleration=if-possible --gl=angle`) with RAM/VRAM-safe concurrency (`2..4`).
-   - **Low-Spec CPU-Only Device detected** (`no GPU` and `< 12 GB RAM` or `< 6 threads`) OR user chooses cloud offload: Checks `gh auth status` and `git remote origin`.
-     - **If GitHub IS NOT connected**: **STOP and ask the user to connect their GitHub account first** (`gh auth login` with `repo` and `workflow` scopes + connect remote repository) and install [templates/github-render-workflow.yml](templates/github-render-workflow.yml) to `.github/workflows/render-motion-video.yml`.
-     - **If GitHub IS connected**: Dispatches cloud render cleanly via `--mode github`, which renders headlessly on Ubuntu (`--gl=swangle --hardware-acceleration=disable`) and downloads the rendered `.mp4` artifact automatically!
-
-2. **Render One Composition Cleanly**:
-   ```bash
-   uv run scripts/render_director.py render \
-     --project-dir video-marketing \
-     --composition MyCompositionId \
-     --output out/output-9x16.mp4 \
-     --mode auto
-   ```
+   - **NVIDIA GPU or Apple Silicon**: Enables `--hardware-acceleration=if-possible --gl=angle` with VRAM/RAM-safe concurrency (`2..4`).
+   - **CPU-Only / Low-Spec Laptop**: Automatically configures safe local SwANGLE rendering (`--gl=swangle --hardware-acceleration=disable --concurrency=1..2`).
+2. **Strict Opt-In Cloud Template (`templates/github-render-workflow.yml`)**:
+   - Cloud workflow files are NEVER auto-enabled or auto-dispatched under `--mode auto`.
+   - Only copy [templates/github-render-workflow.yml](templates/github-render-workflow.yml) to `.github/workflows/render-motion-video.yml` or pass `--mode github --confirm-github-tos` after the user explicitly chooses cloud rendering, connects their own repository (`gh auth login`), and accepts GitHub AUP responsibility (self-hosted runners recommended for recurring heavy renders).
 
 ---
 
-## Studio Audio & Verification CLI (`scripts/audio_studio.py`)
+## Studio Audio, Tempo & Verification CLI (`scripts/audio_studio.py`)
 
-- **`budget`**: Calculate exact per-scene frame counts, overlap compensation, `voStartSec`/`voMaxEndSec`, and max spoken words from `--duration` (`uv run scripts/audio_studio.py budget --duration 45s --scenes 6`).
-- **`audition`**: Sample 2-4 Gemini TTS voices before committing full scenes (`--text`, `--voices`, `--director-prompt`, `--output-dir`).
-- **`build`**: Synthesize all voiceover beats (with cross-process 2.2s lockfile throttle + automatic Gemini model fallback + `--reuse-cached`), fail loudly if any line overruns `maxEndSec`, mix sidechain ambient music + SFX, and write 44.1 kHz Stereo WAV + `VOICEOVER_CLIPS` `.ts` manifest (`--storyboard`, `--output-wav`, `--output-manifest`, `--cache-dir`).
-- **`probe`**: Locate `ffprobe`/`ffmpeg` (system PATH or Remotion compositor), verify MP4 codecs/resolution/duration, and extract PNG proof frames (`--input`, `--output-json`, `--extract-frames`, `--frames-dir`).
+- **`budget`**: `uv run scripts/audio_studio.py budget --duration 45s --tempo regular` (supports `extreme`/`extream`, `regular`, `slow`) to compute exact frame durations, cut overlaps, BPM, and strict `maxSpokenWords` caps at `1.000x` speed.
+- **`audition`**: Sample 2-4 voices across `--provider elevenlabs | openai | local | gemini` (`--accept-gemini-tos` required if `gemini`) with `--gender` and `--tone`.
+- **`build`**: Synthesize or import voice clips (`--provider`, `--gender`, `--tone`, `--reuse-cached`), auto-heal WAV+C2PA caches, fail loudly on timeline overruns, mix ambient chord score + SFX, and write 44.1 kHz Stereo WAV + `audioManifest.ts`.
+- **`probe`**: Locate `ffprobe`/`ffmpeg` (PATH or Remotion compositor), verify MP4 codec/dimensions/duration, and decode visual proof PNG frames.
 
 ---
 
 ## 7-Stage Execution Playbook
 
-1. Resolve core modes & pro camera/timing overrides (`--promo` | `--explainer` | `--tutorial`, `--context` vs `--caption`, `--portrait` vs `--landscape`, `--highlight-*` + optional `--scroll_pop_up`, `--motion_curve`, `--camera_angle`, `--lens_focus`, `--camera_movement`, `--camera_zoom`, `--duration`).
-2. Run `uv run scripts/audio_studio.py budget --duration <sec>` when `--duration` is set, then audit target codebase routes, React/Tailwind/CSS tokens, and UI selectors (`src/`) with companion skills (`remotion-best-practices`, `marketing-psychology`, `antislop-copywriting`, `antislop-ui`, `verification-before-completion`).
-3. Draft storyboard + `storyboard.json` (plain user copy, strict separation of spoken VO vs `--context` lockups, clean breath gaps between cuts).
-4. Run `uv run scripts/audio_studio.py build` + mandatory full-listen WAV audit.
-5. Build Remotion scenes from `templates/` (`npx tsc --noEmit`) + render verification PNG stills first and inspect every frame visually.
-6. Run `uv run scripts/render_director.py detect` -> render via Local GPU or connected GitHub Actions workflow (`templates/github-render-workflow.yml`).
-7. Run `uv run scripts/audio_studio.py probe` with `--extract-frames`, visually verify decoded PNG frames from the final MP4, remove temp check folders, and verify `git status --short src/` is untouched.
+1. Run **Mandatory `ask_question` Pre-Flight Gate** to lock purpose, tempo, modes, TTS provider + ToS consent, voice gender/tone, and render target.
+2. Execute `audio_studio.py budget --duration <N>s --tempo <mode>`, then execute the **Token-Efficient Exact-Source Codebase Audit** (`src/` components + CSS/Tailwind tokens) alongside companion skills (`remotion-best-practices`, `marketing-psychology`, `antislop`, `antislop-copywriting`, `antislop-ui`, `verification-before-completion`).
+3. Draft `storyboard.json` + voiceover copy obeying exact word budgets, clean breath gaps, and context-vs-caption separation.
+4. Run `audio_studio.py audition` (when needed) -> `audio_studio.py build` -> listen to and inspect the mastered WAV.
+5. Implement Remotion scenes from `templates/` reproducing authentic JSX/CSS components -> run `npx tsc --noEmit` -> render verification PNG stills and inspect every frame.
+6. Run `render_director.py detect` -> render via local GPU/CPU (`--mode auto`), or explicitly consented opt-in cloud runner (`--mode github --confirm-github-tos`).
+7. Run `audio_studio.py probe --extract-frames ...`, inspect decoded PNG frames from the final MP4 with `read_file`, delete temporary scratch files, and verify app source files remain untouched.
 
 ---
 
 ## Companion Skills & Credits
 
-All companion skills installed alongside `code-to-motion` are documented in [references/companion-skills-and-credits.md](references/companion-skills-and-credits.md). Deep optical/spline formulas are documented in [references/motion-cinematography-engine.md](references/motion-cinematography-engine.md), and audit prompts in [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md).
+All companion skills bundled inside `code-to-motion` are documented in [references/companion-skills-and-credits.md](references/companion-skills-and-credits.md), deep optical/transition formulas in [references/motion-cinematography-engine.md](references/motion-cinematography-engine.md), and audit prompts in [references/codebase-audit-and-prompt-templates.md](references/codebase-audit-and-prompt-templates.md).

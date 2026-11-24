@@ -1,4 +1,16 @@
-name: Render Motion Video (Remotion Cloud Renderer)
+# OPTIONAL OPT-IN TEMPLATE ONLY (NOT AUTO-ENABLED)
+#
+# IMPORTANT COMPLIANCE NOTICE:
+# GitHub Acceptable Use Policies (AUP) prohibit placing disproportionate compute
+# burdens or operating heavy non-CI/CD video rendering farms on GitHub-hosted
+# shared runners, which may result in cancelled runs, revoked minutes, or account
+# suspension. For regular or heavy production rendering, prefer local hardware or
+# switch `runs-on: ubuntu-latest` below to `runs-on: self-hosted`.
+#
+# Copy this file to `.github/workflows/render-motion-video.yml` ONLY when a
+# project owner explicitly understands and consents to these terms.
+
+name: Render Motion Video (Opt-In Remotion Workflow)
 
 on:
   workflow_dispatch:
@@ -27,12 +39,24 @@ on:
         required: false
         default: "auto"
         type: string
+      confirm_aup_compliance:
+        description: "Confirm user accepts GitHub AUP responsibility for CI rendering"
+        required: true
+        default: false
+        type: boolean
 
 jobs:
   render-video:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
+      - name: Verify explicit opt-in consent
+        run: |
+          if [ "${{ inputs.confirm_aup_compliance }}" != "true" ]; then
+            echo "Aborted: confirm_aup_compliance must be true (explicit user consent required)."
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
