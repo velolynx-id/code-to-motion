@@ -110,14 +110,14 @@ Installing from this repository equips both `code-to-motion` and 18 open-source 
 
 ### Windows (PowerShell)
 ```powershell
-git clone https://github.com/lynx-wjk/code-to-motion.git
+git clone https://github.com/velolynx-id/code-to-motion.git
 cd code-to-motion
 .\install.ps1 -Target antigravity   # or claude | codex | gemini | all
 ```
 
 ### macOS / Linux
 ```bash
-git clone https://github.com/lynx-wjk/code-to-motion.git
+git clone https://github.com/velolynx-id/code-to-motion.git
 cd code-to-motion
 chmod +x install.sh
 ./install.sh --target antigravity   # or claude | codex | gemini | all
