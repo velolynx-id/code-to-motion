@@ -1,0 +1,80 @@
+{
+  "totalSec": 60.0,
+  "provider": "gemini",
+  "acceptGeminiTos": true,
+  "voice": "Zephyr",
+  "voiceGender": "female",
+  "voiceTone": "cheerful, energetic, bright",
+  "tempo": "regular_mode",
+  "audioPublicPath": "audio/promo_v2_en_60s.wav",
+  "bpm": 120,
+  "musicGain": 0.24,
+  "duckGain": 0.17,
+  "directorPrompt": "Speak in a cheerful, bright, energetic, smiling English product presenter voice at a crisp natural pace. Speak ONLY the following line:",
+  "transitions": [6.47, 14.47, 22.47, 30.47, 38.47, 46.47, 54.47],
+  "sfxCues": [
+    { "type": "click", "sec": 2.9, "gain": 0.20 },
+    { "type": "chime", "sec": 5.2, "freqs": [880.0, 1318.5], "gain": 0.20 },
+    { "type": "click", "sec": 7.6, "gain": 0.22 },
+    { "type": "click", "sec": 9.8, "gain": 0.22 },
+    { "type": "chime", "sec": 12.2, "freqs": [784.0, 1174.7], "gain": 0.20 },
+    { "type": "whoosh", "sec": 17.5, "dur": 0.34, "gain": 0.18 },
+    { "type": "chime", "sec": 20.6, "freqs": [880.0, 1318.5], "gain": 0.18 },
+    { "type": "whoosh", "sec": 25.8, "dur": 0.36, "gain": 0.18 },
+    { "type": "chime", "sec": 34.8, "freqs": [659.25, 987.77, 1318.5], "gain": 0.20 },
+    { "type": "whoosh", "sec": 39.2, "dur": 0.42, "gain": 0.20 },
+    { "type": "click", "sec": 48.2, "gain": 0.20 },
+    { "type": "click", "sec": 50.8, "gain": 0.22 },
+    { "type": "chime", "sec": 57.2, "freqs": [523.25, 659.25, 1046.5], "gain": 0.24 }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "startSec": 0.35,
+      "maxEndSec": 6.17,
+      "text": "Tired of messy screen recordings? Turn your real code into cinema!"
+    },
+    {
+      "id": "02",
+      "startSec": 6.82,
+      "maxEndSec": 14.17,
+      "text": "Pick promo, explainer, or tutorial, choose your tempo, cursor spot, and tactile touch!"
+    },
+    {
+      "id": "03",
+      "startSec": 14.82,
+      "maxEndSec": 22.17,
+      "text": "Spotlight live elements in place, pop up cards, annotate details, slide, and stack!"
+    },
+    {
+      "id": "04",
+      "startSec": 22.82,
+      "maxEndSec": 30.17,
+      "text": "Direct camera angles, perceptual zoom, velocity curves, optical lens bokeh, and mixed cuts!"
+    },
+    {
+      "id": "05",
+      "startSec": 30.82,
+      "maxEndSec": 38.17,
+      "text": "Animate static charts, lively counters, and connected feature synergy matching your styling!"
+    },
+    {
+      "id": "06",
+      "startSec": 38.82,
+      "maxEndSec": 46.17,
+      "text": "Explode your product highlights into an orbiting 3D gallery for any domain!"
+    },
+    {
+      "id": "07",
+      "startSec": 46.82,
+      "maxEndSec": 54.17,
+      "text": "Showcase 3D mobile mockups, swipe controls, synced captions, and flexible studio voiceover!"
+    },
+    {
+      "id": "08",
+      "startSec": 54.82,
+      "maxEndSec": 59.50,
+      "text": "Render fast on local GPU! Meet Code to Motion!"
+    }
+  ]
+}

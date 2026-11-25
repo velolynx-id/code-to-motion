@@ -9,6 +9,7 @@ Technical reference for every Remotion template inside `skills/code-to-motion/te
 - `MobileContextSwitcher.tsx` (`--swipe_action` finger swipe & `--swipe_use_button`)
 - `Gallery3DMotion.tsx` (`--3D_galery_motion` radial explode + orbital Z-depth gallery)
 - `DataAndSynergyMotion.tsx` (`--chart_animation`, `--node_animation`, `--number_animation`)
+- `MotionShowcasePrimitives.tsx` (`Carousel3DRing`, `ArcFanShowcase`, `KineticTextFX`, `MorphStateButton`, `ParticleGlobeStage`, `ProgressiveEdgeBlur`, `StackedPopupDeck`, `MacroZoomPopupStage`, `LiquidMetricCard`, `BorderBeamCard`, `DetentBottomSheet`, `RefractiveGlassTabs`, `ChartCrosshairLens`, `TactileGravityDock`)
 - `Mobile3DMockup.tsx` (Real WebGL PBR 3D smartphone model; `IPhone3DMockup.tsx` re-export alias)
 
 ---
@@ -88,3 +89,23 @@ Pass `--tempo extreme|regular|slow` to `audio_studio.py budget --duration <sec>`
    - `CinematicChart`: Staggered bars, stroke-dashoffset line/area tracer draws, and ring-segment donut charts.
    - `SynergyNodeGraph`: Renders node clusters inside a 3D perspective stage with cubic Bezier signal conduits (`cubicBezierPoint(p0..p3, pulseT)`) and optical f-stop blur isolating non-active nodes.
 7. **`Mobile3DMockup.tsx`**: Shared optical frustum (`FOV = 34 deg`, `focalPx = (vpH / 2) / tan(17 deg)`) locking Three.js PBR metallic phone chassis and `390x844` Retina DOM child content to zero-slip pixel alignment (`IPhone3DMockup.tsx` re-exports transparently).
+
+---
+
+## 6. Extended Showcase Primitives & Motion Reference Atlas
+
+For expanded visual archetypes curated in [motion-reference-atlas.md](motion-reference-atlas.md) (cylindrical rings, radial fans, 60fps morph buttons, deterministic text scrambles/diffs, Fibonacci globes, progressive edge blurs, stacked notification decks, macro close-up camera dives with popups/bottom sheets, and liquid-fill metrics), use `MotionShowcasePrimitives.tsx`:
+- **`Carousel3DRing`**: Depth-sorted 3D cylindrical ring with `resolveLensFocus` rear bokeh and front spotlight lift.
+- **`ArcFanShowcase`**: Dual-mode semicircular arc (`variant="arc"`) and layered fanned deck (`variant="fan"`) synced cleanly to indicator dots.
+- **`KineticTextFX`**: Frame-deterministic `scramble`, 3D perspective `roll3d`, and strikethrough/pill `diff` reveals without unseeded randomness.
+- **`MorphStateButton`**: Stateful `idle -> press -> spinner -> shake -> checkmark` CTA paired with frame-driven orbiting conic rim glow.
+- **`ParticleGlobeStage`**: Depth-sorted Fibonacci sphere SVG projection with zero runtime Canvas/CSS-keyframe flicker.
+- **`ProgressiveEdgeBlur`**: Stacked vertical gradient-masked `backdropFilter` edge strips softening portrait/landscape scroll boundaries.
+- **`StackedPopupDeck`**: Spring-expanded stacked toast/audit notification deck matching Subframe `Notification deck`.
+- **`MacroZoomPopupStage`**: Perceptual `1.04x -> 1.68x` macro camera dive + `f/1.8` optical rack-blur background dim + Z-space center popup or shared-element bottom sheet.
+- **`LiquidMetricCard`**: Dual-frequency sine-wave SVG liquid fill rising smoothly per frame for financial metrics.
+- **`BorderBeamCard`**: Orbiting conic-gradient perimeter trace synchronized per frame cleanly over rounded hairline cards (`border-beam`).
+- **`DetentBottomSheet`**: Multi-detent mobile bottom sheet (`peek -> half -> full`) driven cleanly via spring physics and background blur (`snap-sheet`, `#2126`).
+- **`RefractiveGlassTabs`**: Sliding pill lens applying deterministic velocity-coupled squash-and-stretch plus rim specular highlights (`Glass Tabs`, `fluid-tab-rail`).
+- **`ChartCrosshairLens`**: Frame-scrubbed polyline chart with dashed hairline crosshair, ringed dot lock, and `tabular-nums` HUD (`chart-crosshair`).
+- **`TactileGravityDock`**: Proximity-scaled dock toolbar packing sibling offsets inside a frosted expandable dock shell (`magnifying-dock`).

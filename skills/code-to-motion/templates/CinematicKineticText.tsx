@@ -10,6 +10,7 @@ import {
 
 export type KineticAccentTone = "primary" | "success" | "danger" | "cyan";
 export type KineticAnchorZone = "top-hook" | "bottom-impact";
+export type KineticScrimZone = "top-left" | "top-center" | "bottom-left" | "bottom-center";
 
 export interface KineticBeat {
   id: string;
@@ -21,6 +22,7 @@ export interface KineticBeat {
   line2Accent: string;
   accent: KineticAccentTone;
   portraitZone: KineticAnchorZone;
+  landscapeZone?: "top-left" | "bottom-left" | "top-center";
   landscapeAlign?: "left" | "center";
 }
 
@@ -33,43 +35,204 @@ export interface KineticPalette {
 
 export const DEFAULT_KINETIC_PALETTE: KineticPalette = {
   primary: {
-    gradient: "linear-gradient(180deg, #bfdbfe 0%, #60a5fa 48%, #3b82f6 100%)",
-    glow: "rgba(59, 130, 246, 0.36)",
+    gradient: "linear-gradient(180deg, #dbeafe 0%, #93c5fd 52%, #60a5fa 100%)",
+    glow: "rgba(96, 165, 250, 0.44)",
   },
   success: {
-    gradient: "linear-gradient(180deg, #a7f3d0 0%, #34d399 48%, #10b981 100%)",
-    glow: "rgba(16, 185, 129, 0.36)",
+    gradient: "linear-gradient(180deg, #d1fae5 0%, #6ee7b7 52%, #34d399 100%)",
+    glow: "rgba(52, 211, 153, 0.44)",
   },
   danger: {
-    gradient: "linear-gradient(180deg, #fecdd3 0%, #fb7185 48%, #f43f5e 100%)",
-    glow: "rgba(244, 63, 94, 0.38)",
+    gradient: "linear-gradient(180deg, #ffe4e6 0%, #fda4af 52%, #fb7185 100%)",
+    glow: "rgba(251, 113, 133, 0.46)",
   },
   cyan: {
-    gradient: "linear-gradient(180deg, #bae6fd 0%, #38bdf8 48%, #0284c7 100%)",
-    glow: "rgba(56, 189, 248, 0.36)",
+    gradient: "linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 52%, #38bdf8 100%)",
+    glow: "rgba(56, 189, 248, 0.44)",
   },
 };
 
-const EXIT_EASE = Easing.bezier(0.4, 0, 1, 1);
-
-function computeDisplaySize(
-  text: string,
-  isPortrait: boolean,
-  minSize: number,
-  maxSize: number
-): number {
-  const maxWidthPx = isPortrait ? 940 : 1280;
-  const fitSize = Math.floor(maxWidthPx / Math.max(8, text.length * 0.64));
-  return Math.max(minSize, Math.min(maxSize, fitSize));
+export interface ProportionalKineticMetrics {
+  isPortrait: boolean;
+  safePaddingX: number;
+  headlineSize: number;
+  captionSize: number;
+  safeTop: number;
+  safeBottom: number;
+  topScrimHeight: number;
+  bottomScrimHeight: number;
 }
 
-const MaskedCinemaLine: React.FC<{
+const EXIT_EASE = Easing.bezier(0.4, 0, 1, 1);
+
+export function computeProportionalKineticScale(
+  line1: string,
+  line2: string,
+  width: number,
+  height: number,
+  options?: { align?: "center" | "left" }
+): ProportionalKineticMetrics {
+  const isPortrait = height > width;
+  const align = options?.align ?? (isPortrait ? "center" : "left");
+  const maxChars = Math.max(10, line1.length, line2.length);
+
+  if (isPortrait) {
+    const safePaddingX = Math.round(width * 0.045);
+    const maxLinePx = width - safePaddingX * 2;
+    const rawFit = Math.floor(maxLinePx / Math.max(11, maxChars * 0.56));
+    const headlineSize = Math.max(
+      Math.round(width * 0.072),
+      Math.min(Math.round(width * 0.089), rawFit)
+    );
+    return {
+      isPortrait: true,
+      safePaddingX,
+      headlineSize,
+      captionSize: Math.round(width * 0.041),
+      safeTop: Math.round(height * 0.044),
+      safeBottom: Math.round(height * 0.048),
+      topScrimHeight: Math.round(height * 0.25),
+      bottomScrimHeight: Math.round(height * 0.17),
+    };
+  }
+
+  const safePaddingX = Math.round(width * 0.034);
+  const maxLinePx = Math.round(width * (align === "center" ? 0.82 : 0.62));
+  const rawFit = Math.floor(maxLinePx / Math.max(11, maxChars * 0.56));
+  const headlineSize = Math.max(
+    Math.round(height * 0.068),
+    Math.min(Math.round(height * 0.080), rawFit)
+  );
+  return {
+    isPortrait: false,
+    safePaddingX,
+    headlineSize,
+    captionSize: Math.round(height * 0.033),
+    safeTop: Math.round(height * 0.032),
+    safeBottom: Math.round(height * 0.032),
+    topScrimHeight: Math.round(height * 0.30),
+    bottomScrimHeight: Math.round(height * 0.18),
+  };
+}
+
+/**
+ * 3-layer high-contrast exponential visibility scrim that guarantees foreground kinetic
+ * display headlines and synced bottom captions stay AAA-readable over busy/bright app chrome.
+ */
+export const KineticVisibilityScrim: React.FC<{
+  isPortrait: boolean;
+  zone: KineticScrimZone;
+  topScrimHeight?: number;
+  bottomScrimHeight?: number;
+  showBottomCaptionScrim?: boolean;
+  opacity?: number;
+  zIndex?: number;
+}> = ({
+  isPortrait,
+  zone,
+  topScrimHeight,
+  bottomScrimHeight,
+  showBottomCaptionScrim = true,
+  opacity = 1,
+  zIndex = 2,
+}) => {
+  const resolvedTopHeight = topScrimHeight ?? (isPortrait ? 480 : 324);
+  const resolvedBottomHeight = bottomScrimHeight ?? (isPortrait ? 326 : 194);
+  const isTop = zone === "top-left" || zone === "top-center";
+
+  const radialStyle: React.CSSProperties =
+    zone === "top-left"
+      ? {
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "78%",
+          height: "44%",
+          background:
+            "radial-gradient(ellipse 92% 96% at 14% 12%, rgba(2,4,10,0.96) 0%, rgba(2,4,10,0.88) 42%, rgba(2,4,10,0.46) 70%, rgba(2,4,10,0) 100%)",
+        }
+      : zone === "top-center"
+        ? {
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            height: isPortrait ? "30%" : "36%",
+            background:
+              "radial-gradient(ellipse 95% 92% at 50% 0%, rgba(2,4,10,0.97) 0%, rgba(2,4,10,0.86) 52%, rgba(2,4,10,0.34) 78%, rgba(2,4,10,0) 100%)",
+          }
+        : zone === "bottom-left"
+          ? {
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              width: "78%",
+              height: "44%",
+              background:
+                "radial-gradient(ellipse 92% 96% at 14% 88%, rgba(2,4,10,0.96) 0%, rgba(2,4,10,0.88) 42%, rgba(2,4,10,0.46) 70%, rgba(2,4,10,0) 100%)",
+            }
+          : {
+              position: "absolute",
+              bottom: 0,
+              left: 0,
+              right: 0,
+              height: isPortrait ? "34%" : "36%",
+              background:
+                "radial-gradient(ellipse 95% 92% at 50% 100%, rgba(2,4,10,0.97) 0%, rgba(2,4,10,0.86) 52%, rgba(2,4,10,0.34) 78%, rgba(2,4,10,0) 100%)",
+            };
+
+  return (
+    <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex, opacity }}>
+      {/* Layer 1: Multi-stop smooth exponential vertical dark edge scrim */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          ...(isTop
+            ? {
+                top: 0,
+                height: resolvedTopHeight,
+                background:
+                  "linear-gradient(180deg, rgba(2,4,10,0.97) 0%, rgba(2,4,10,0.88) 38%, rgba(2,4,10,0.52) 68%, rgba(2,4,10,0.16) 86%, transparent 100%)",
+              }
+            : {
+                bottom: 0,
+                height: resolvedBottomHeight,
+                background:
+                  "linear-gradient(0deg, rgba(2,4,10,0.97) 0%, rgba(2,4,10,0.88) 38%, rgba(2,4,10,0.52) 68%, rgba(2,4,10,0.16) 86%, transparent 100%)",
+              }),
+        }}
+      />
+
+      {/* Layer 2: Localized elliptical corner/dome dark vignette directly behind headline zone */}
+      <div style={radialStyle} />
+
+      {/* Layer 3: Bottom synced-caption contrast scrim */}
+      {showBottomCaptionScrim && isTop ? (
+        <div
+          style={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: resolvedBottomHeight,
+            background:
+              "linear-gradient(0deg, rgba(2,4,10,0.96) 0%, rgba(2,4,10,0.74) 44%, rgba(2,4,10,0.22) 76%, transparent 100%)",
+          }}
+        />
+      ) : null}
+    </div>
+  );
+};
+
+export const MaskedCinemaLine: React.FC<{
   text: string;
   localFrame: number;
   baseDelay: number;
   fps: number;
   fontSans: string;
-  textGradient: string;
+  textColor: string;
   fontSize: number;
   letterSpacingEm: number;
   accentShadow?: string;
@@ -80,7 +243,7 @@ const MaskedCinemaLine: React.FC<{
   baseDelay,
   fps,
   fontSans,
-  textGradient,
+  textColor,
   fontSize,
   letterSpacingEm,
   accentShadow,
@@ -95,20 +258,18 @@ const MaskedCinemaLine: React.FC<{
         whiteSpace: "nowrap",
         justifyContent: justify,
         gap: `0 ${Math.round(fontSize * 0.23)}px`,
-        lineHeight: 1.0,
-        filter: accentShadow
-          ? `drop-shadow(0 10px 30px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 26px ${accentShadow})`
-          : "drop-shadow(0 12px 28px rgba(0, 0, 0, 0.92))",
+        lineHeight: 1.03,
       }}
     >
       {words.map((word, idx) => {
         const sp = spring({
           frame: Math.max(0, localFrame - (baseDelay + idx * 2.5)),
           fps,
-          config: { damping: 17, stiffness: 200, mass: 0.74 },
+          config: { damping: 17, stiffness: 195, mass: 0.78 },
         });
-        const yPct = (1 - sp) * 115;
-        const wordBlur = Math.max(0, (1 - sp) * 8);
+        const yPct = (1 - sp) * 112;
+        const wordBlur = Math.max(0, (1 - sp) * 10);
+        const wordScale = 1 + (1 - sp) * 0.08;
         const wordOpacity = interpolate(sp, [0, 0.35, 1], [0, 0.92, 1], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
@@ -119,9 +280,10 @@ const MaskedCinemaLine: React.FC<{
             key={`${word}-${idx}`}
             style={{
               display: "inline-block",
-              overflow: "hidden",
-              paddingBottom: 6,
+              padding: "4px 2px 8px 2px",
+              margin: "-4px -2px -8px -2px",
               verticalAlign: "bottom",
+              clipPath: sp < 0.985 ? "inset(-60% -60% 2% -60%)" : undefined,
             }}
           >
             <span
@@ -131,11 +293,12 @@ const MaskedCinemaLine: React.FC<{
                 fontSize,
                 fontWeight: 900,
                 letterSpacing: `${letterSpacingEm.toFixed(4)}em`,
-                background: textGradient,
-                WebkitBackgroundClip: "text",
-                WebkitTextFillColor: "transparent",
+                color: textColor,
+                textShadow: accentShadow
+                  ? `0 2px 6px rgba(2, 4, 10, 0.98), 0 8px 24px rgba(2, 4, 10, 0.94), 0 0 32px ${accentShadow}`
+                  : "0 2px 6px rgba(2, 4, 10, 0.98), 0 8px 24px rgba(2, 4, 10, 0.94), 0 18px 46px rgba(2, 4, 10, 0.76)",
                 opacity: wordOpacity,
-                transform: `translate3d(0, ${yPct.toFixed(2)}%, 0)`,
+                transform: `translate3d(0, ${yPct.toFixed(2)}%, 0) scale(${wordScale.toFixed(4)})`,
                 filter: wordBlur > 0.15 ? `blur(${wordBlur.toFixed(2)}px)` : undefined,
               }}
             >
@@ -149,10 +312,8 @@ const MaskedCinemaLine: React.FC<{
 };
 
 /**
- * For /context mode ONLY: contextLead, line1, and line2Accent must express
- * the strategic topic, architectural pillar, or value payoff being shown.
- * NEVER transcribe or repeat the spoken voiceover verbatim (use SyncedCaptionOverlay
- * for /caption mode instead).
+ * For /context mode ONLY: expresses the strategic topic or value payoff in bold proportional kinetic headlines.
+ * showContextLead defaults to false so zero small eyebrow clutter appears above the kinetic headline.
  */
 export const CinematicKineticText: React.FC<{
   beats: KineticBeat[];
@@ -163,7 +324,7 @@ export const CinematicKineticText: React.FC<{
 }> = ({
   beats,
   show = true,
-  showContextLead = true,
+  showContextLead = false,
   fontSans = "Inter, system-ui, sans-serif",
   palette = DEFAULT_KINETIC_PALETTE,
 }) => {
@@ -217,56 +378,54 @@ export const CinematicKineticText: React.FC<{
   });
 
   const tone = palette[active.accent];
-  const isTopHook = isPortrait && active.portraitZone === "top-hook";
-  const isCentered = isPortrait || active.landscapeAlign === "center";
+  const isCentered =
+    isPortrait || active.landscapeAlign === "center" || active.landscapeZone === "top-center";
   const justify: "center" | "flex-start" = isCentered ? "center" : "flex-start";
+  const resolvedZone: KineticScrimZone = isPortrait
+    ? active.portraitZone === "top-hook"
+      ? "top-center"
+      : "bottom-center"
+    : active.landscapeZone ?? "top-left";
+  const isTop = resolvedZone === "top-left" || resolvedZone === "top-center";
 
-  const mainFontSize = isPortrait
-    ? computeDisplaySize(active.line1, true, isTopHook ? 86 : 76, isTopHook ? 102 : 94)
-    : computeDisplaySize(active.line1, false, 62, 76);
-
-  const accentFontSize = isPortrait
-    ? computeDisplaySize(active.line2Accent, true, isTopHook ? 88 : 78, isTopHook ? 106 : 98)
-    : computeDisplaySize(active.line2Accent, false, 66, 82);
+  const accentSolidMap: Record<KineticAccentTone, string> = {
+    primary: "#93c5fd",
+    success: "#6ee7b7",
+    danger: "#fda4af",
+    cyan: "#7dd3fc",
+  };
+  const metrics = computeProportionalKineticScale(active.line1, active.line2Accent, width, height, {
+    align: isCentered ? "center" : "left",
+  });
 
   const leadFontSize = isPortrait ? 29 : 22;
-  const line1Gradient = "linear-gradient(180deg, #ffffff 24%, #cbd5e1 100%)";
 
   return (
     <AbsoluteFill style={{ pointerEvents: "none", zIndex: 48 }}>
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          ...(isTopHook
-            ? {
-                top: 0,
-                height: 620,
-                background:
-                  "linear-gradient(180deg, rgba(3,5,10,0.94) 0%, rgba(3,5,10,0.62) 60%, rgba(3,5,10,0) 100%)",
-              }
-            : {
-                bottom: 0,
-                height: isPortrait ? 700 : 300,
-                background:
-                  "linear-gradient(0deg, rgba(3,5,10,0.94) 0%, rgba(3,5,10,0.68) 54%, rgba(3,5,10,0) 100%)",
-              }),
-          opacity: opacity * 0.96,
-        }}
+      <KineticVisibilityScrim
+        isPortrait={isPortrait}
+        zone={resolvedZone}
+        topScrimHeight={metrics.topScrimHeight}
+        bottomScrimHeight={metrics.bottomScrimHeight}
+        showBottomCaptionScrim={isTop}
+        opacity={opacity * 0.98}
+        zIndex={1}
       />
 
       <div
         style={{
           position: "absolute",
-          left: isPortrait ? 52 : isCentered ? 140 : 68,
-          right: isPortrait ? 52 : isCentered ? 140 : undefined,
-          ...(isTopHook ? { top: 176 } : { bottom: isPortrait ? 278 : 48 }),
+          left: isPortrait || isCentered ? metrics.safePaddingX : metrics.safePaddingX,
+          right: metrics.safePaddingX,
+          ...(isTop
+            ? { top: metrics.safeTop }
+            : { bottom: isPortrait ? Math.round(height * 0.145) : metrics.safeBottom + 14 }),
           display: "flex",
           flexDirection: "column",
           alignItems: isCentered ? "center" : "flex-start",
           textAlign: isCentered ? "center" : "left",
           opacity,
+          zIndex: 4,
           transform: `translate3d(0, ${exitY.toFixed(2)}px, 0) scale(${microPush.toFixed(4)})`,
           filter: exitBlur > 0.15 ? `blur(${exitBlur.toFixed(2)}px)` : undefined,
         }}
@@ -295,8 +454,8 @@ export const CinematicKineticText: React.FC<{
           baseDelay={0}
           fps={fps}
           fontSans={fontSans}
-          textGradient={line1Gradient}
-          fontSize={mainFontSize}
+          textColor="#ffffff"
+          fontSize={metrics.headlineSize}
           letterSpacingEm={trackingEm}
           justify={justify}
         />
@@ -308,8 +467,8 @@ export const CinematicKineticText: React.FC<{
             baseDelay={5}
             fps={fps}
             fontSans={fontSans}
-            textGradient={tone.gradient}
-            fontSize={accentFontSize}
+            textColor={accentSolidMap[active.accent]}
+            fontSize={metrics.headlineSize}
             letterSpacingEm={trackingEm}
             accentShadow={tone.glow}
             justify={justify}

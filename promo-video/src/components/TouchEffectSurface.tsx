@@ -33,6 +33,7 @@ export const TouchEffectSurface: React.FC<{
   rippleOriginX?: string;
   rippleOriginY?: string;
   prismaticSpeedDegPerFrame?: number;
+  allowOverflow?: boolean;
   style?: React.CSSProperties;
   children: React.ReactNode;
 }> = ({
@@ -46,6 +47,7 @@ export const TouchEffectSurface: React.FC<{
   rippleOriginX = "50%",
   rippleOriginY = "50%",
   prismaticSpeedDegPerFrame = 4.2,
+  allowOverflow = false,
   style,
   children,
 }) => {
@@ -184,12 +186,12 @@ export const TouchEffectSurface: React.FC<{
             height: "100%",
             borderRadius: hasPrismatic && active ? Math.max(0, borderRadius - 2) : borderRadius,
             backgroundColor: surfaceBg,
-            overflow: "hidden",
+            overflow: allowOverflow ? "visible" : "hidden",
           }}
         >
           {children}
           {hasRipple ? (
-            <div style={{ position: "absolute", inset: 0, pointerEvents: "none", overflow: "hidden" }}>
+            <div style={{ position: "absolute", inset: 0, borderRadius: "inherit", pointerEvents: "none", overflow: "hidden" }}>
               {ring(rippleP, `2.5px solid ${accentColor}`, 1.45, 0.85, `radial-gradient(circle, transparent 42%, ${glowColor} 78%, transparent 100%)`)}
               {ring(rippleP2, "1.5px solid rgba(255, 255, 255, 0.55)", 1.25, 0.52)}
             </div>

@@ -7,6 +7,70 @@ export const BICUBIC_GLIDE = Easing.bezier(0.22, 1, 0.36, 1);
 
 export type HighlightMode = "inplace" | "popup" | "annotated";
 
+export type TempoMode = "extream_mode" | "extreme_mode" | "regular_mode" | "slow_mode";
+
+export interface TempoPresetConfig {
+  mode: TempoMode;
+  bpm: number;
+  targetWpm: number;
+  transitionFrames: number;
+  defaultCurve: MotionCurveName;
+  zoomMultiplier: number;
+  holdRatio: number;
+  speedScale: number;
+}
+
+const TEMPO_PRESETS: Record<TempoMode, TempoPresetConfig> = {
+  extream_mode: {
+    mode: "extream_mode",
+    bpm: 142,
+    targetWpm: 155,
+    transitionFrames: 10,
+    defaultCurve: "expo-snap",
+    zoomMultiplier: 1.18,
+    holdRatio: 0.42,
+    speedScale: 1.35,
+  },
+  extreme_mode: {
+    mode: "extreme_mode",
+    bpm: 142,
+    targetWpm: 155,
+    transitionFrames: 10,
+    defaultCurve: "expo-snap",
+    zoomMultiplier: 1.18,
+    holdRatio: 0.42,
+    speedScale: 1.35,
+  },
+  regular_mode: {
+    mode: "regular_mode",
+    bpm: 120,
+    targetWpm: 130,
+    transitionFrames: 16,
+    defaultCurve: "ease-bicubic",
+    zoomMultiplier: 1.0,
+    holdRatio: 0.6,
+    speedScale: 1.0,
+  },
+  slow_mode: {
+    mode: "slow_mode",
+    bpm: 96,
+    targetWpm: 108,
+    transitionFrames: 22,
+    defaultCurve: "hermite-c1",
+    zoomMultiplier: 0.88,
+    holdRatio: 0.78,
+    speedScale: 0.78,
+  },
+};
+
+/**
+ * Resolves pacing/BPM/transition defaults for --extream_mode (CTA-first ads),
+ * --regular_mode (compact hook + CTA marketing), or --slow_mode (narrative tutorials).
+ */
+export function resolveTempoPreset(mode: TempoMode = "regular_mode"): TempoPresetConfig {
+  return TEMPO_PRESETS[mode] ?? TEMPO_PRESETS.regular_mode;
+}
+
 export type MotionCurveName =
   | "hermite-c1"
   | "ease-bicubic"
@@ -606,6 +670,8 @@ export const FocusCard3D: React.FC<{
   sweepFrame?: number;
   annotationLabel?: string;
   annotationAccent?: string;
+  annotationFontSize?: number;
+  annotationPadding?: string;
   style?: React.CSSProperties;
 }> = ({
   children,
@@ -622,6 +688,8 @@ export const FocusCard3D: React.FC<{
   sweepFrame,
   annotationLabel,
   annotationAccent = "#60a5fa",
+  annotationFontSize = 15,
+  annotationPadding = "7px 16px",
   style,
 }) => {
   const frame = useCurrentFrame();
@@ -674,15 +742,15 @@ export const FocusCard3D: React.FC<{
         <div
           style={{
             position: "absolute",
-            top: -16,
+            top: -18,
             left: 24,
             zIndex: 30,
-            padding: "6px 14px",
-            borderRadius: 10,
+            padding: annotationPadding,
+            borderRadius: 11,
             backgroundColor: "#0c1322",
             border: `1.5px solid ${annotationAccent}`,
             boxShadow: `0 12px 26px rgba(0, 0, 0, 0.88), 0 0 18px ${glowColor}`,
-            fontSize: 12.5,
+            fontSize: annotationFontSize,
             fontWeight: 800,
             color: "#ffffff",
             letterSpacing: "0.02em",

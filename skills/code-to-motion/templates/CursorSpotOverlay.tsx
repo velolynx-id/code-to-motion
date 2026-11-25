@@ -1,5 +1,5 @@
 import React from "react";
-import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { evaluateMotionCurve, type MotionCurveName } from "./UnifiedPageCamera";
 import type { TouchEffectMode } from "./TouchEffectSurface";
 
@@ -12,6 +12,7 @@ export interface CursorWaypoint {
 }
 
 const CLICK_RIPPLE_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+const CLICK_DIP_EASE = Easing.bezier(0.32, 0, 0.22, 1);
 
 /**
  * Mode --cursor_spot engine:
@@ -30,7 +31,7 @@ export const CursorSpotOverlay: React.FC<{
   zIndex?: number;
 }> = ({
   waypoints,
-  motionCurve = "ease-bicubic",
+  motionCurve = "smooth-cinematic",
   effect = "water_ripple",
   spotColor = "rgba(59, 130, 246, 0.24)",
   accentColor = "#60a5fa",
@@ -40,6 +41,7 @@ export const CursorSpotOverlay: React.FC<{
   zIndex = 65,
 }) => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   if (!show || waypoints.length === 0) return null;
 
   const sorted = [...waypoints].sort((a, b) => a.frame - b.frame);
@@ -76,11 +78,20 @@ export const CursorSpotOverlay: React.FC<{
   for (const wp of sorted) {
     if (!wp.click) continue;
     const dt = frame - wp.frame;
-    if (dt >= -4 && dt <= 10) {
-      clickDip = interpolate(dt, [-4, 0, 10], [1, 0.82, 1], {
+    if (dt >= -4 && dt < 0) {
+      const dipT = interpolate(dt, [-4, 0], [0, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
+        easing: CLICK_DIP_EASE,
       });
+      clickDip = interpolate(dipT, [0, 1], [1, 0.84]);
+    } else if (dt >= 0 && dt <= 24) {
+      const rebound = spring({
+        frame: dt,
+        fps,
+        config: { damping: 17, stiffness: 240, mass: 0.7 },
+      });
+      clickDip = interpolate(rebound, [0, 1], [0.84, 1]);
     }
     if (dt >= 0 && dt < nearestClickDt) {
       nearestClickDt = dt;
@@ -95,6 +106,14 @@ export const CursorSpotOverlay: React.FC<{
         easing: CLICK_RIPPLE_EASE,
       })
     : 0;
+  const secondaryRippleT =
+    nearestClickDt >= 4 && nearestClickDt <= 26
+      ? interpolate(nearestClickDt, [4, 26], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+          easing: CLICK_RIPPLE_EASE,
+        })
+      : 0;
 
   const enterFade = interpolate(
     frame,
@@ -158,7 +177,7 @@ export const CursorSpotOverlay: React.FC<{
                 effect === "highlighted_animated_prismatic_line"
                   ? "radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px))"
                   : undefined,
-              opacity: (1 - rippleT) * 0.9,
+              opacity: Math.pow(1 - rippleT, 1.65) * 0.9,
               transform: `scale(${(0.18 + rippleT * 1.15).toFixed(4)})`,
             }}
           />
@@ -172,8 +191,8 @@ export const CursorSpotOverlay: React.FC<{
                 height: 116,
                 borderRadius: 9999,
                 border: "1.6px solid rgba(255, 255, 255, 0.55)",
-                opacity: Math.max(0, (1 - Math.min(1, (nearestClickDt - 4) / 22)) * 0.65),
-                transform: `scale(${(0.14 + Math.min(1, (nearestClickDt - 4) / 22) * 0.96).toFixed(4)})`,
+                opacity: Math.pow(1 - secondaryRippleT, 1.65) * 0.65,
+                transform: `scale(${(0.14 + secondaryRippleT * 0.96).toFixed(4)})`,
               }}
             />
           ) : null}

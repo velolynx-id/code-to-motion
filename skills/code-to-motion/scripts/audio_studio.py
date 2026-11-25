@@ -856,6 +856,16 @@ def cmd_build(args: argparse.Namespace) -> None:
     print(f"Success! Wrote studio master WAV ({total_sec:.2f}s) to: {out_wav}")
     print(f"Success! Wrote timing manifest to: {out_manifest}")
 
+    if getattr(args, "cleanup_cache", False) and cache_dir.exists():
+        removed_wavs = 0
+        for cached_wav in cache_dir.glob("*.wav"):
+            cached_wav.unlink(missing_ok=True)
+            removed_wavs += 1
+        if not any(cache_dir.iterdir()):
+            cache_dir.rmdir()
+        if removed_wavs > 0:
+            print(f"Success! Cleaned up {removed_wavs} raw TTS cache WAVs from: {cache_dir}")
+
 
 def cmd_probe(args: argparse.Namespace) -> None:
     ffprobe_bin, ffmpeg_bin = find_ffmpeg_tools()
@@ -884,9 +894,10 @@ def cmd_probe(args: argparse.Namespace) -> None:
     if args.extract_frames:
         frames_dir = Path(args.frames_dir or (inp.parent / "proof_frames")).resolve()
         frames_dir.mkdir(parents=True, exist_ok=True)
+        frame_fmt = str(getattr(args, "frame_format", "jpg") or "jpg").lower()
         timestamps = [t.strip() for t in args.extract_frames.split(",") if t.strip()]
         for idx, ts in enumerate(timestamps, start=1):
-            out_png = frames_dir / f"proof_{idx:02d}_{ts.replace('.', '_')}s.png"
+            out_img = frames_dir / f"proof_{idx:02d}_{ts.replace('.', '_')}s.{frame_fmt}"
             fcmd = [
                 ffmpeg_bin,
                 "-y",
@@ -898,12 +909,14 @@ def cmd_probe(args: argparse.Namespace) -> None:
                 str(inp),
                 "-frames:v",
                 "1",
-                str(out_png),
             ]
+            if frame_fmt == "jpg":
+                fcmd.extend(["-q:v", "3"])
+            fcmd.append(str(out_img))
             fres = subprocess.run(fcmd, capture_output=True, text=True, check=False)
-            if fres.returncode != 0 or not out_png.exists():
+            if fres.returncode != 0 or not out_img.exists():
                 raise RuntimeError(f"ffmpeg frame extract failed at {ts}s: {fres.stderr}")
-            extracted.append({"timestampSec": ts, "file": str(out_png)})
+            extracted.append({"timestampSec": ts, "file": str(out_img)})
         probe_data["extractedFrames"] = extracted
 
     out_json = Path(args.output_json).resolve()
@@ -911,7 +924,7 @@ def cmd_probe(args: argparse.Namespace) -> None:
     out_json.write_text(json.dumps(probe_data, indent=2), encoding="utf-8")
     print(f"Success! Video probe written to: {out_json}")
     if extracted:
-        print(f"Success! Extracted {len(extracted)} decoded PNG proof frames.")
+        print(f"Success! Extracted {len(extracted)} decoded {frame_fmt.upper()} proof frames.")
 
 
 def cmd_budget(args: argparse.Namespace) -> None:
@@ -1092,6 +1105,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Reuse existing cached per-scene WAV files instead of calling upstream APIs.",
     )
+    p_bld.add_argument(
+        "--cleanup-cache",
+        action="store_true",
+        help="Remove per-scene raw WAV files from --cache-dir after master WAV and manifest succeed.",
+    )
 
     p_prb = sub.add_parser("probe", help="Inspect final MP4 via ffprobe and extract proof frames.")
     p_prb.add_argument("--input", required=True, help="Path to encoded MP4 file.")
@@ -1099,9 +1117,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_prb.add_argument(
         "--extract-frames",
         default="",
-        help="Optional comma-separated seconds (e.g. 1.5,5.2,12.0) to decode to PNG.",
+        help="Optional comma-separated seconds (e.g. 1.5,5.2,12.0) to decode to images.",
     )
-    p_prb.add_argument("--frames-dir", default="", help="Directory for extracted PNG frames.")
+    p_prb.add_argument("--frames-dir", default="", help="Directory for extracted proof frame images.")
+    p_prb.add_argument(
+        "--frame-format",
+        choices=["jpg", "png"],
+        default="jpg",
+        help="Image format for extracted proof frames (default jpg for compact disk footprint).",
+    )
 
     return p
 

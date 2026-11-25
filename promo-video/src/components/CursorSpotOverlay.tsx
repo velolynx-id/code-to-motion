@@ -1,0 +1,226 @@
+import React from "react";
+import { Easing, interpolate, useCurrentFrame } from "remotion";
+import { evaluateMotionCurve, type MotionCurveName } from "./UnifiedPageCamera";
+import type { TouchEffectMode } from "./TouchEffectSurface";
+
+export interface CursorWaypoint {
+  frame: number;
+  x: number;
+  y: number;
+  click?: boolean;
+  label?: string;
+}
+
+const CLICK_RIPPLE_EASE = Easing.bezier(0.16, 1, 0.3, 1);
+
+/**
+ * Mode --cursor_spot engine:
+ * Animates a precision pointer with soft ambient spotlight and synchronizes click bursts
+ * at clickable UI coordinates with the chosen --touch_mode_effect visual cue.
+ */
+export const CursorSpotOverlay: React.FC<{
+  waypoints: CursorWaypoint[];
+  motionCurve?: MotionCurveName;
+  effect?: TouchEffectMode;
+  spotColor?: string;
+  accentColor?: string;
+  spotRadius?: number;
+  cursorSize?: number;
+  show?: boolean;
+  zIndex?: number;
+}> = ({
+  waypoints,
+  motionCurve = "ease-bicubic",
+  effect = "water_ripple",
+  spotColor = "rgba(59, 130, 246, 0.24)",
+  accentColor = "#60a5fa",
+  spotRadius = 110,
+  cursorSize = 30,
+  show = true,
+  zIndex = 65,
+}) => {
+  const frame = useCurrentFrame();
+  if (!show || waypoints.length === 0) return null;
+
+  const sorted = [...waypoints].sort((a, b) => a.frame - b.frame);
+  let curX = sorted[0].x;
+  let curY = sorted[0].y;
+  let activeLabel: string | undefined;
+
+  if (frame <= sorted[0].frame) {
+    curX = sorted[0].x;
+    curY = sorted[0].y;
+    activeLabel = sorted[0].label;
+  } else if (frame >= sorted[sorted.length - 1].frame) {
+    const last = sorted[sorted.length - 1];
+    curX = last.x;
+    curY = last.y;
+    activeLabel = last.label;
+  } else {
+    for (let i = 0; i < sorted.length - 1; i++) {
+      const a = sorted[i];
+      const b = sorted[i + 1];
+      if (frame >= a.frame && frame <= b.frame) {
+        const span = Math.max(1, b.frame - a.frame);
+        const eased = evaluateMotionCurve((frame - a.frame) / span, motionCurve);
+        curX = a.x + (b.x - a.x) * eased;
+        curY = a.y + (b.y - a.y) * eased;
+        activeLabel = eased > 0.72 ? b.label : a.label;
+        break;
+      }
+    }
+  }
+
+  let clickDip = 1;
+  let nearestClickDt = 999;
+  for (const wp of sorted) {
+    if (!wp.click) continue;
+    const dt = frame - wp.frame;
+    if (dt >= -4 && dt <= 10) {
+      clickDip = interpolate(dt, [-4, 0, 10], [1, 0.82, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
+    }
+    if (dt >= 0 && dt < nearestClickDt) {
+      nearestClickDt = dt;
+    }
+  }
+
+  const rippleActive = nearestClickDt >= 0 && nearestClickDt <= 26;
+  const rippleT = rippleActive
+    ? interpolate(nearestClickDt, [0, 26], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: CLICK_RIPPLE_EASE,
+      })
+    : 0;
+
+  const enterFade = interpolate(
+    frame,
+    [sorted[0].frame - 8, sorted[0].frame],
+    [0, 1],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+
+  const prismSpin = (frame * 8) % 360;
+  const spotScaleX = effect === "pudding_touch" && rippleActive ? 1 + Math.sin(rippleT * Math.PI * 3) * 0.22 * (1 - rippleT) : 1;
+  const spotScaleY = effect === "pudding_touch" && rippleActive ? 1 - Math.sin(rippleT * Math.PI * 3) * 0.16 * (1 - rippleT) : 1;
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        zIndex,
+        opacity: enterFade,
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          left: curX - spotRadius,
+          top: curY - spotRadius,
+          width: spotRadius * 2,
+          height: spotRadius * 2,
+          borderRadius: 9999,
+          background:
+            effect === "back_glow"
+              ? `radial-gradient(circle, ${accentColor}55 0%, ${spotColor} 45%, transparent 74%)`
+              : `radial-gradient(circle, ${spotColor} 0%, transparent 72%)`,
+          filter: "blur(10px)",
+          transform: `scale(${spotScaleX.toFixed(3)}, ${spotScaleY.toFixed(3)})`,
+        }}
+      />
+
+      {rippleActive ? (
+        <>
+          <div
+            style={{
+              position: "absolute",
+              left: curX - 58,
+              top: curY - 58,
+              width: 116,
+              height: 116,
+              borderRadius: 9999,
+              border:
+                effect === "highlighted_animated_prismatic_line"
+                  ? "3px solid transparent"
+                  : `2.4px solid ${accentColor}`,
+              background:
+                effect === "highlighted_animated_prismatic_line"
+                  ? `conic-gradient(from ${prismSpin}deg, #38bdf8, #818cf8, #f472b6, #34d399, #38bdf8)`
+                  : effect === "water_ripple"
+                  ? `radial-gradient(circle, transparent 52%, ${spotColor} 88%, transparent 100%)`
+                  : "transparent",
+              WebkitMask:
+                effect === "highlighted_animated_prismatic_line"
+                  ? "radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px))"
+                  : undefined,
+              opacity: (1 - rippleT) * 0.9,
+              transform: `scale(${(0.18 + rippleT * 1.15).toFixed(4)})`,
+            }}
+          />
+          {effect === "water_ripple" && nearestClickDt >= 4 ? (
+            <div
+              style={{
+                position: "absolute",
+                left: curX - 58,
+                top: curY - 58,
+                width: 116,
+                height: 116,
+                borderRadius: 9999,
+                border: "1.6px solid rgba(255, 255, 255, 0.55)",
+                opacity: Math.max(0, (1 - Math.min(1, (nearestClickDt - 4) / 22)) * 0.65),
+                transform: `scale(${(0.14 + Math.min(1, (nearestClickDt - 4) / 22) * 0.96).toFixed(4)})`,
+              }}
+            />
+          ) : null}
+        </>
+      ) : null}
+
+      <div
+        style={{
+          position: "absolute",
+          left: curX - 3,
+          top: curY - 2,
+          transform: `scale(${clickDip.toFixed(3)})`,
+          transformOrigin: "3px 2px",
+          filter: "drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72))",
+        }}
+      >
+        <svg width={cursorSize} height={cursorSize} viewBox="0 0 28 28" fill="none">
+          <path
+            d="M4.5 3.2L12.6 24.4L15.8 15.8L24.4 12.6L4.5 3.2Z"
+            fill="#ffffff"
+            stroke="#0b101b"
+            strokeWidth="2.1"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </div>
+
+      {activeLabel ? (
+        <div
+          style={{
+            position: "absolute",
+            left: curX + 24,
+            top: curY + 22,
+            padding: "5px 11px",
+            borderRadius: 9999,
+            backgroundColor: "rgba(9, 13, 22, 0.92)",
+            border: `1px solid ${accentColor}`,
+            color: "#f8fafc",
+            fontSize: 12.5,
+            fontWeight: 700,
+            whiteSpace: "nowrap",
+            boxShadow: "0 8px 20px rgba(0, 0, 0, 0.65)",
+          }}
+        >
+          {activeLabel}
+        </div>
+      ) : null}
+    </div>
+  );
+};

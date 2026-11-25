@@ -72,6 +72,7 @@ export function resolveTempoPreset(mode: TempoMode = "regular_mode"): TempoPrese
 }
 
 export type MotionCurveName =
+  | "smooth-cinematic"
   | "hermite-c1"
   | "ease-bicubic"
   | "expo-snap"
@@ -99,7 +100,22 @@ export type CameraMovementPreset =
   | "orbit-arc"
   | "pedestal-rise"
   | "pedestal-drop"
-  | "steadicam-float";
+  | "steadicam-float"
+  | "macro-oblique-drift"
+  | "macro-frog-sweep"
+  | "macro-dutch-glide";
+
+export interface TiltShiftFocalPlaneConfig {
+  enabled?: boolean;
+  /** Vertical center of the sharp focal plane slit in viewport % (default 52) */
+  focalCenterY?: number;
+  /** Width of the razor-sharp focal slit in viewport % (default 38) */
+  focalBandPct?: number;
+  /** Tilt angle in degrees; when omitted auto-tracks camera rotateZ/rotateY */
+  focalAngleDeg?: number;
+  /** Multiplier over aperture lensSpec.maxBlurPx (default 1.0, mimics AE Aperture 200-250 / Blur 200%) */
+  blurMultiplier?: number;
+}
 
 export interface UnifiedCameraKeyframe {
   frame: number;
@@ -110,7 +126,7 @@ export interface UnifiedCameraKeyframe {
   rotateY?: number;
   rotateZ?: number;
   /** Optional segment curve override for interval ending at this keyframe */
-  curve?: Exclude<MotionCurveName, "hermite-c1">;
+  curve?: Exclude<MotionCurveName, "hermite-c1" | "smooth-cinematic">;
 }
 
 export interface OpticalLensSpec {
@@ -189,7 +205,7 @@ export function interpolateFStop(
 /**
  * Evaluates a named enterprise motion velocity curve on normalized progress t in [0, 1].
  */
-export function evaluateMotionCurve(t: number, curve: MotionCurveName = "ease-bicubic"): number {
+export function evaluateMotionCurve(t: number, curve: MotionCurveName = "smooth-cinematic"): number {
   const clamped = Math.max(0, Math.min(1, t));
   if (curve === "constant") {
     return clamped >= 1 ? 1 : 0;
@@ -197,7 +213,7 @@ export function evaluateMotionCurve(t: number, curve: MotionCurveName = "ease-bi
   if (curve === "linear") {
     return clamped;
   }
-  if (curve === "ease-bicubic" || curve === "hermite-c1") {
+  if (curve === "smooth-cinematic" || curve === "hermite-c1" || curve === "ease-bicubic") {
     return BICUBIC_GLIDE(clamped);
   }
   if (curve === "expo-snap") {
@@ -300,6 +316,27 @@ export function buildCameraMovementPath(options: {
         { frame: endF, scale: baseScale + 0.06, x: focusX - 18, y: focusY - 10, rotateX: ang.rx * 0.7, rotateY: -ang.ry * 0.5, rotateZ: ang.rz },
       ];
     }
+    case "macro-oblique-drift": {
+      return [
+        { frame: 0, scale: startScaleOrBase(baseScale, 1.48), x: focusX + 55, y: focusY - 12, rotateX: 22, rotateY: -26, rotateZ: -8.5 },
+        { frame: midF, scale: peakScale * 1.12, x: focusX + 18, y: focusY + 4, rotateX: 17.5, rotateY: -19, rotateZ: -5.5 },
+        { frame: endF, scale: peakScale * 1.15, x: focusX - 18, y: focusY + 14, rotateX: 13, rotateY: -12, rotateZ: -2.5 },
+      ];
+    }
+    case "macro-frog-sweep": {
+      return [
+        { frame: 0, scale: Math.max(1.44, baseScale * 1.38), x: focusX - 24, y: focusY + 34, rotateX: 32, rotateY: 10, rotateZ: 3.0 },
+        { frame: midF, scale: peakScale * 1.12, x: focusX, y: focusY + 14, rotateX: 26.5, rotateY: 2, rotateZ: 0.5 },
+        { frame: endF, scale: peakScale * 1.16, x: focusX + 18, y: focusY - 6, rotateX: 21, rotateY: -6, rotateZ: -2.0 },
+      ];
+    }
+    case "macro-dutch-glide": {
+      return [
+        { frame: 0, scale: Math.max(1.42, baseScale * 1.35), x: focusX - 48, y: focusY - 10, rotateX: 18, rotateY: 24, rotateZ: 7.5 },
+        { frame: midF, scale: peakScale * 1.1, x: focusX - 12, y: focusY + 4, rotateX: 14, rotateY: 16, rotateZ: 4.5 },
+        { frame: endF, scale: peakScale * 1.14, x: focusX + 18, y: focusY + 12, rotateX: 10, rotateY: 9, rotateZ: 2.0 },
+      ];
+    }
     case "dolly-push":
     default: {
       const ang = customEndAngle ?? { rx: 3.0, ry: -2.0, rz: 0, perspective: 1450 };
@@ -310,6 +347,10 @@ export function buildCameraMovementPath(options: {
       ];
     }
   }
+}
+
+function startScaleOrBase(baseScale: number, factor: number): number {
+  return Math.max(1.42, baseScale * factor);
 }
 
 /**
@@ -377,7 +418,14 @@ function sampleSegmentCurve(
   segmentCurves: Array<MotionCurveName | undefined>,
   perceptualScale: boolean
 ): number {
-  if (defaultCurve === "hermite-c1" && !perceptualScale && segmentCurves.every((c) => !c)) {
+  if (
+    (defaultCurve === "smooth-cinematic" || defaultCurve === "hermite-c1") &&
+    segmentCurves.every((c) => !c)
+  ) {
+    if (perceptualScale && ys.every((v) => v > 0)) {
+      const logYs = ys.map((v) => Math.log(v));
+      return Math.exp(sampleSmoothSpline(frame, xs, logYs));
+    }
     return sampleSmoothSpline(frame, xs, ys);
   }
   const n = xs.length;
@@ -396,7 +444,9 @@ function sampleSegmentCurve(
   const rawT = (frame - xs[i]) / span;
   const segCurve = segmentCurves[i + 1] ?? defaultCurve;
   const eased =
-    segCurve === "hermite-c1" ? BICUBIC_GLIDE(rawT) : evaluateMotionCurve(rawT, segCurve);
+    segCurve === "smooth-cinematic" || segCurve === "hermite-c1"
+      ? BICUBIC_GLIDE(rawT)
+      : evaluateMotionCurve(rawT, segCurve);
 
   if (perceptualScale && ys[i] > 0 && ys[i + 1] > 0) {
     return ys[i] * Math.pow(ys[i + 1] / ys[i], eased);
@@ -407,7 +457,8 @@ function sampleSegmentCurve(
 /**
  * 3D macro cinema camera across one live application viewport with selectable velocity curves
  * (--motion_curve), camera projection angles (--camera_angle), optical lens vignette (--lens_focus),
- * and organic Steadicam breathing.
+ * and organic Steadicam breathing. Continuous C1 log-space smooth-cinematic glide, perceptualZoom,
+ * and f/2.0 optical aperture lens blur are active by default.
  */
 export const UnifiedPageCamera: React.FC<{
   keyframes: UnifiedCameraKeyframe[];
@@ -422,6 +473,8 @@ export const UnifiedPageCamera: React.FC<{
   perceptualZoom?: boolean;
   perspective?: number;
   fStop?: number;
+  tiltShiftDof?: TiltShiftFocalPlaneConfig | false;
+  fullBleedMacro?: boolean;
   breathingAmplitude?: number;
   children: React.ReactNode;
 }> = ({
@@ -433,10 +486,12 @@ export const UnifiedPageCamera: React.FC<{
   textColor = "#f8fafc",
   fontFamily = "Inter, system-ui, sans-serif",
   accentGlow = "rgba(59, 130, 246, 0.12)",
-  motionCurve = "hermite-c1",
-  perceptualZoom = false,
+  motionCurve = "smooth-cinematic",
+  perceptualZoom = true,
   perspective = 1450,
-  fStop,
+  fStop = 2.0,
+  tiltShiftDof,
+  fullBleedMacro = false,
   breathingAmplitude = 1.0,
   children,
 }) => {
@@ -465,6 +520,25 @@ export const UnifiedPageCamera: React.FC<{
   const rotateZ = pick("rotateZ", 0);
 
   const lensSpec = fStop !== undefined ? resolveLensFocus(fStop) : null;
+  const tiltCfg: TiltShiftFocalPlaneConfig | null =
+    tiltShiftDof === false
+      ? null
+      : tiltShiftDof
+        ? tiltShiftDof
+        : fStop <= 4.0
+          ? { enabled: true, focalCenterY: 52, focalBandPct: 38, blurMultiplier: 1.0 }
+          : null;
+  const showTiltShift =
+    tiltCfg !== null &&
+    tiltCfg.enabled !== false &&
+    lensSpec !== null &&
+    lensSpec.maxBlurPx > 0.5;
+
+  const clampPct = (v: number) => Math.max(0, Math.min(100, v));
+  const focalCenter = tiltCfg?.focalCenterY ?? 52;
+  const focalBand = tiltCfg?.focalBandPct ?? 38;
+  const focalAngle = tiltCfg?.focalAngleDeg ?? rotateZ * 1.15 - rotateY * 0.22;
+  const baseBlur = lensSpec ? Math.min(16, lensSpec.maxBlurPx * (tiltCfg?.blurMultiplier ?? 1.0)) : 0;
 
   return (
     <AbsoluteFill
@@ -480,10 +554,12 @@ export const UnifiedPageCamera: React.FC<{
         style={{
           width: canvasWidth,
           minHeight: canvasHeight,
-          borderRadius: 24,
+          borderRadius: fullBleedMacro ? 0 : 24,
           backgroundColor: surfaceBase,
-          border: `1px solid ${borderColor}`,
-          boxShadow: `0 48px 130px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 80px ${accentGlow}`,
+          border: fullBleedMacro ? "none" : `1px solid ${borderColor}`,
+          boxShadow: fullBleedMacro
+            ? "none"
+            : `0 48px 130px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 80px ${accentGlow}`,
           transform: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)}) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) rotateZ(${rotateZ.toFixed(2)}deg)`,
           transformStyle: "preserve-3d",
           willChange: "transform",
@@ -496,10 +572,41 @@ export const UnifiedPageCamera: React.FC<{
         {children}
       </div>
 
+      {/* 2-Layer Progressive Optical Tilt-Shift Focal-Plane Bokeh (modeled on 50mm f/1.4-2.0 camera DOF) */}
+      {showTiltShift ? (
+        <>
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+              zIndex: 6,
+              backdropFilter: `blur(${(baseBlur * 0.48).toFixed(2)}px)`,
+              WebkitBackdropFilter: `blur(${(baseBlur * 0.48).toFixed(2)}px)`,
+              maskImage: `linear-gradient(${(180 + focalAngle).toFixed(1)}deg, #000 0%, #000 ${clampPct(focalCenter - focalBand * 0.88).toFixed(1)}%, transparent ${clampPct(focalCenter - focalBand * 0.34).toFixed(1)}%, transparent ${clampPct(focalCenter + focalBand * 0.34).toFixed(1)}%, #000 ${clampPct(focalCenter + focalBand * 0.88).toFixed(1)}%, #000 100%)`,
+              WebkitMaskImage: `linear-gradient(${(180 + focalAngle).toFixed(1)}deg, #000 0%, #000 ${clampPct(focalCenter - focalBand * 0.88).toFixed(1)}%, transparent ${clampPct(focalCenter - focalBand * 0.34).toFixed(1)}%, transparent ${clampPct(focalCenter + focalBand * 0.34).toFixed(1)}%, #000 ${clampPct(focalCenter + focalBand * 0.88).toFixed(1)}%, #000 100%)`,
+            }}
+          />
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              pointerEvents: "none",
+              zIndex: 6,
+              backdropFilter: `blur(${(baseBlur * 1.05).toFixed(2)}px)`,
+              WebkitBackdropFilter: `blur(${(baseBlur * 1.05).toFixed(2)}px)`,
+              maskImage: `linear-gradient(${(180 + focalAngle).toFixed(1)}deg, #000 0%, #000 ${clampPct(focalCenter - focalBand * 1.25).toFixed(1)}%, transparent ${clampPct(focalCenter - focalBand * 0.65).toFixed(1)}%, transparent ${clampPct(focalCenter + focalBand * 0.65).toFixed(1)}%, #000 ${clampPct(focalCenter + focalBand * 1.25).toFixed(1)}%, #000 100%)`,
+              WebkitMaskImage: `linear-gradient(${(180 + focalAngle).toFixed(1)}deg, #000 0%, #000 ${clampPct(focalCenter - focalBand * 1.25).toFixed(1)}%, transparent ${clampPct(focalCenter - focalBand * 0.65).toFixed(1)}%, transparent ${clampPct(focalCenter + focalBand * 0.65).toFixed(1)}%, #000 ${clampPct(focalCenter + focalBand * 1.25).toFixed(1)}%, #000 100%)`,
+            }}
+          />
+        </>
+      ) : null}
+
       {lensSpec && lensSpec.vignetteOpacity > 0.02 ? (
         <AbsoluteFill
           style={{
             pointerEvents: "none",
+            zIndex: 7,
             background: `radial-gradient(ellipse at 50% 46%, transparent 52%, rgba(2, 4, 9, ${lensSpec.vignetteOpacity}) 100%)`,
           }}
         />
@@ -590,7 +697,7 @@ export const FocusRegion: React.FC<{
   children: React.ReactNode;
 }> = ({
   focus,
-  fStop,
+  fStop = 2.0,
   maxBlur,
   popScale = 1.075,
   accentColor,
