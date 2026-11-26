@@ -103,8 +103,8 @@ Every animation executed inside Remotion MUST be strictly frame-deterministic (`
 - **Template Export**: `LiquidMetricCard` in [MotionShowcasePrimitives.tsx](../templates/MotionShowcasePrimitives.tsx).
 
 ### 2.17 Orbiting Perimeter Beam Card (`subframe.com/motion/border-beam` + `vanta.supply`)
-- **Geometry & Layering**: Outer ring container (`padding: borderWidth`, `borderRadius`) driven frame-by-frame via `conic-gradient(from deg, ...)` behind an inset opaque inner card (`borderRadius - borderWidth`) + `inset 0 1px 0 rgba(255,255,255,0.06)` top specular hairline.
-- **Template Export**: `BorderBeamCard` in [MotionShowcasePrimitives.tsx](../templates/MotionShowcasePrimitives.tsx).
+- **Geometry & Layering**: Apply `surfaceBg` and inset hairline box-shadow directly to the card container, wrap children inside an elevated content layer (`zIndex: 1`), and mount the frame-driven `conic-gradient(from deg, ...)` beam strictly on an absolute overlay (`inset: 0`, `padding: borderWidth`) using CSS `maskComposite: "exclude"` / `WebkitMaskComposite: "xor"` so the beam traces only the border outline without ever bleeding into translucent card interiors.
+- **Template Export**: `BorderBeamCard` (`--border_beam`) in [MotionShowcasePrimitives.tsx](../templates/MotionShowcasePrimitives.tsx).
 
 ### 2.18 Multi-Detent Bottom Sheet (`subframe.com/motion/snap-sheet` + `60fps.design` #2126)
 - **Frame Kinematics**: Steps cleanly across `["peek", "half", "full"]` height detents using `spring({ damping: 22, stiffness: 175, mass: 0.9 })` synchronized with background blur/dim (`rgba(2, 6, 23, dim * 0.52)`) and centered drag handle (`38x4px`).
@@ -126,26 +126,29 @@ Every animation executed inside Remotion MUST be strictly frame-deterministic (`
 
 ## 3. Pattern-to-Flag & Template Mapping
 
-| Motion Reference Pattern | Recommended `--flags` | Primary Template / Component |
+| Motion Reference Pattern | Dedicated `--mode_name` & Companion Flags | Primary Template / Component |
 | :--- | :--- | :--- |
-| Macro Close-Up Dive + Popup / Bottom Sheet (`Parapet`, `Plasma Duo`) | `--portrait / --landscape --camera_movement=frog-to-front --camera_zoom=macro-tight --lens_focus=f/1.8 --highlight-popup` | `MacroZoomPopupStage` (`MotionShowcasePrimitives.tsx`) & `FocusCard3D` (`UnifiedPageCamera.tsx`) |
-| Progressive Optical Edge Blur (`A softer edge`) | `--portrait --context --caption` | `ProgressiveEdgeBlur` (`MotionShowcasePrimitives.tsx`) |
-| Stacked Toast / Audit Deck (`Notification deck`) | `--explainer --highlight-popup` | `StackedPopupDeck` (`MotionShowcasePrimitives.tsx`) |
-| Liquid-Fill Metric Cards (`Slosh Pots`) | `--promo --explainer --number_animation` | `LiquidMetricCard` (`MotionShowcasePrimitives.tsx`) |
-| Orbiting Perimeter Beam (`border-beam`) | `--promo --highlight-popup --touch_mode_effect` | `BorderBeamCard` (`MotionShowcasePrimitives.tsx`) |
-| Multi-Detent Bottom Sheet (`snap-sheet`, `#2126`) | `--portrait --highlight-popup --touch_mode_effect` | `DetentBottomSheet` (`MotionShowcasePrimitives.tsx`) |
-| Refractive Liquid Tabs (`Glass Tabs`, `fluid-tab-rail`) | `--tutorial --cursor_spot --touch_mode_effect` | `RefractiveGlassTabs` (`MotionShowcasePrimitives.tsx`) |
-| Scrubbed Chart Crosshair (`chart-crosshair`) | `--explainer --chart_animation --number_animation` | `ChartCrosshairLens` (`MotionShowcasePrimitives.tsx`) |
-| Proximity Magnifying Dock (`magnifying-dock`) | `--tutorial --cursor_spot --promo` | `TactileGravityDock` (`MotionShowcasePrimitives.tsx`) |
-| `CarouselRing` / `CircularSlider` / `Orbit` | `--promo --stacking_content` | `Carousel3DRing` (`MotionShowcasePrimitives.tsx`) |
-| `ArcCarousel` / `FanDeck` / `Airbnb Card Split` | `--promo --stacking_content` | `ArcFanShowcase` (`MotionShowcasePrimitives.tsx`) & `StackingProductDeck` (`SlideAndStackChoreography.tsx`) |
-| `Text Scramble` / `3D Text Roll` / `Diff` | `--explainer --extream_mode --context` | `KineticTextFX` (`MotionShowcasePrimitives.tsx`) & `CinematicKineticText` (`CinematicKineticText.tsx`) |
-| `GlowRingButton` / `60fps CTA Morph` | `--tutorial --touch_mode_effect --cursor_spot` | `MorphStateButton` (`MotionShowcasePrimitives.tsx`) & `TouchEffectSurface` (`TouchEffectSurface.tsx`) |
-| `ParticleGlobe` / Ambient Depth Backdrop | `--explainer --3D_galery_motion --node_animation` | `ParticleGlobeStage` (`MotionShowcasePrimitives.tsx`) & `Gallery3DMotion` (`Gallery3DMotion.tsx`) |
+| 50mm Oblique Macro + Tilt-Shift DOF (`Nijat 3D Camera`) | `--tilt_shift_macro` *(alias `--tilt_zoom`)* + `--smooth_camera --camera_movement=macro-oblique-drift --lens_focus=f/2.0` | `UnifiedPageCamera` (`tiltShiftDof`, `UnifiedPageCamera.tsx`) |
+| Macro Close-Up Dive + Popup / Bottom Sheet (`Parapet`, `Plasma Duo`) | `--macro_popup=center-card\|bottom-sheet --camera_movement=frog-to-front --camera_zoom=macro-tight --lens_focus=f/1.8` | `MacroZoomPopupStage` (`MotionShowcasePrimitives.tsx`) & `FocusCard3D` (`UnifiedPageCamera.tsx`) |
+| Progressive Optical Edge Blur (`A softer edge`) | `--edge_blur` *(opt-in for scrolling feeds only)* | `ProgressiveEdgeBlur` (`MotionShowcasePrimitives.tsx`) |
+| Stacked Toast / Audit Deck (`Notification deck`) | `--stacked_notifications --explainer --highlight-popup` | `StackedPopupDeck` (`MotionShowcasePrimitives.tsx`) |
+| Liquid-Fill Metric Cards (`Slosh Pots`) | `--liquid_card --promo --explainer --number_animation` | `LiquidMetricCard` (`MotionShowcasePrimitives.tsx`) |
+| Orbiting Perimeter Beam (`border-beam`) | `--border_beam --outline_beam --highlight-popup --touch_mode_effect` | `BorderBeamCard` (`MotionShowcasePrimitives.tsx`) |
+| Multi-Detent Bottom Sheet (`snap-sheet`, `#2126`) | `--bottom_sheet=peek\|half\|full --portrait --touch_mode_effect` | `DetentBottomSheet` (`MotionShowcasePrimitives.tsx`) |
+| Refractive Liquid Tabs (`Glass Tabs`, `fluid-tab-rail`) | `--glass_tabs --tutorial --cursor_spot --touch_mode_effect` | `RefractiveGlassTabs` (`MotionShowcasePrimitives.tsx`) |
+| Scrubbed Chart Crosshair (`chart-crosshair`) | `--chart_crosshair --explainer --chart_animation --number_animation` | `ChartCrosshairLens` (`MotionShowcasePrimitives.tsx`) |
+| Proximity Magnifying Dock (`magnifying-dock`) | `--dock_magnify --tutorial --cursor_spot --promo` | `TactileGravityDock` (`MotionShowcasePrimitives.tsx`) |
+| `CarouselRing` / `CircularSlider` / `Orbit` | `--carousel_3d --promo --stacking_content` | `Carousel3DRing` (`MotionShowcasePrimitives.tsx`) |
+| `ArcCarousel` / `FanDeck` / `Airbnb Card Split` | `--arc_fan=fan\|arc --promo --stacking_content` | `ArcFanShowcase` (`MotionShowcasePrimitives.tsx`) & `StackingProductDeck` (`SlideAndStackChoreography.tsx`) |
+| `Text Scramble` / `3D Text Roll` / `Diff` | `--kinetic_text_fx=scramble\|roll3d\|diff --kinetic_scrim --context` | `KineticTextFX` (`MotionShowcasePrimitives.tsx`) & `CinematicKineticText` (`CinematicKineticText.tsx`) |
+| `GlowRingButton` / `60fps CTA Morph` | `--morph_button --outline_beam --tutorial --touch_mode_effect --cursor_spot` | `MorphStateButton` (`MotionShowcasePrimitives.tsx`) & `TouchEffectSurface` (`TouchEffectSurface.tsx`) |
+| `ParticleGlobe` / Ambient Depth Backdrop | `--particle_globe --explainer --3D_galery_motion --node_animation` | `ParticleGlobeStage` (`MotionShowcasePrimitives.tsx`) & `Gallery3DMotion` (`Gallery3DMotion.tsx`) |
 | `ScrollKey` / Tumbled Hardware Centerpiece | `--portrait / --landscape --swipe_action --swipe_use_button` | `Mobile3DMockup` (`Mobile3DMockup.tsx`) & `MobileContextSwitcher` (`MobileContextSwitcher.tsx`) |
 | `Subframe SVG Workflow Diagram` | `--explainer --node_animation --chart_animation` | `SynergyNodeGraph` & `CinematicChart` (`DataAndSynergyMotion.tsx`) |
+| Sensitive Field Privacy Shield | `--data=mock \| censored \| mock+censored \| real` *(alias `--privacy_blur`)* | `PrivacyBlurMask` (`PrivacyBlurMask.tsx`) |
 
 ### Deep Dissection Catalogs & Token-Efficient Query CLI
+- List every selectable `--mode_name` flag cleanly: `uv run scripts/motion_catalog_lookup.py --list-modes`
 - Full 309-component MIT code, easing curve, shadow, and 10-topic guidance dissection: [subframe-motion-deep-dissection.md](subframe-motion-deep-dissection.md)
 - Live public/free audit across `scrolltide.co`, `vanta.supply`, `60fps.design`, `reelfolio.io`, and `motionin.design`: [six-site-styling-and-motion-dissection.md](six-site-styling-and-motion-dissection.md)
 - Structured pattern & styling token lookup CLI (`uv run scripts/motion_catalog_lookup.py --query "..." --styling-tokens` over [motion-pattern-index.json](motion-pattern-index.json))

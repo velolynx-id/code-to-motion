@@ -56,6 +56,13 @@ Complete strategy guide explaining **all modes**, **when each tempo and transiti
 - **`--number_animation`** (`AnimatedNumber`): Animates static KPI metrics, percentages, and Rupiah/currency amounts with `tabular-nums` alignment and spring settle pop.
 - **`--cut_scene=<mode>`** (`resolveCutScene`): Choose `--cut_scene=mix` (tempo-aware rotation across `stinger`, `whip_pan`, `zoom_through`, `match_cut`, `light_leak`, `fade`) or lock a specific cut (`fade`, `ease_in`, `ease_out`, `stinger`/`stringer`, `whip_pan`, `zoom_through`, `iris`, `light_leak`, `match_cut`, `glitch_flash`, `glide`).
 
+### 2.4 Enriched Camera & 6-Site Showcase `--mode_name` Quick Selector
+Every recent revision and curated 6-site component is selectable directly as a `--mode_name` flag (`uv run scripts/motion_catalog_lookup.py --list-modes`):
+- **Camera & Optics Defaults**: `--tilt_shift_macro` (aliases `--tilt_zoom`, `--tilt_shift`, `--macro_tilt`; opt-out `--flat_focus`) enables 50mm full-bleed macro framing + 2-layer oblique focal-plane DoF; `--smooth_camera` locks `smooth-cinematic` C1 curves; `--macro_popup=center-card|bottom-sheet` triggers a two-beat macro dive into an elevated 3D pop-up or bottom sheet (`MacroZoomPopupStage`).
+- **Showcase Cards & Carousels**: `--carousel_3d` (`Carousel3DRing`), `--arc_fan=fan|arc` (`ArcFanShowcase`), `--border_beam` (`BorderBeamCard` with strict outline-only conic mask), `--liquid_card` (`LiquidMetricCard`), `--stacked_notifications` (`StackedPopupDeck`), `--bottom_sheet` (`DetentBottomSheet`).
+- **Controls, Charts & Backdrops**: `--morph_button` (`MorphStateButton` with outline-only SVG beam & C1 spring click), `--kinetic_text_fx=scramble|roll3d|diff` (`KineticTextFX`), `--glass_tabs` (`RefractiveGlassTabs`), `--chart_crosshair` (`ChartCrosshairLens`), `--dock_magnify` (`TactileGravityDock`), `--particle_globe` (`ParticleGlobeStage`), and `--edge_blur` (`ProgressiveEdgeBlur` for scrolling feeds only, never over 3D phones/popups).
+- **Typography & Runtime Defaults**: `--kinetic_scrim` (proportional sizing + 3-layer scrim + `clipPath` reveal), `--outline_beam`, `--nvidia_gpu`, `--reuse_remotion`, and `--auto_cleanup`.
+
 ---
 
 ## 3. Multi-Provider Voiceover & Commercial Compliance Matrix

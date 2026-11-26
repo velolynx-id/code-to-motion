@@ -33,13 +33,13 @@ Pass explicit flags to configure any video, or omit them to pick interactively v
 
 ```text
 Create a high-energy CTA promo motion video using code-to-motion:
---promo --extream_mode --context --portrait --data=mock --highlight-popup --touch_mode_effect=tactile_touch,water_ripple,highlighted_animated_prismatic_line --cursor_spot --cut_scene=mix --number_animation --duration=15s
+--promo --extream_mode --context --portrait --data=mock --tilt_shift_macro --macro_popup=center-card --border_beam --morph_button --liquid_card --highlight-popup --touch_mode_effect=tactile_touch,water_ripple,highlighted_animated_prismatic_line --cursor_spot --cut_scene=mix --number_animation --duration=15s
 
 Voice, Privacy & Render Preferences:
 - Data Mode: [mock | censored | mock+censored | real]
 - Voice Provider: elevenlabs (or openai / local / opt-in gemini with --accept-gemini-tos)
 - Voice Persona: female, energetic cheerful delivery
-- Render Target: local GPU/CPU (--mode auto)
+- Render Target: local GPU/CPU (--mode auto --nvidia_gpu --reuse_remotion --auto_cleanup)
 - Audit Route: `[ROUTE_PATH]` (extract exact JSX components + Tailwind/CSS styling, never CSS-only mockup)
 ```
 
@@ -47,12 +47,12 @@ Voice, Privacy & Render Preferences:
 
 ```text
 Create an interactive feature & synergy explainer using code-to-motion:
---explainer --regular_mode --context --landscape --data=mock+censored --highlight-annotated --node_animation --chart_animation --scroll_pop_up --3D_galery_motion --motion_curve=ease-bicubic --camera_angle=isometric --lens_focus=f/2.2 --cut_scene=mix --duration=45s
+--explainer --regular_mode --context --landscape --data=mock+censored --tilt_shift_macro --carousel_3d --arc_fan=fan --kinetic_text_fx=scramble --stacked_notifications --chart_crosshair --particle_globe --highlight-annotated --node_animation --chart_animation --scroll_pop_up --3D_galery_motion --motion_curve=smooth-cinematic --camera_angle=isometric --lens_focus=f/2.0 --cut_scene=mix --duration=45s
 
 Voice, Privacy & Source Fidelity:
 - Data Mode: [mock | censored | mock+censored | real]
 - Audit `[ROUTE_PATH]` TSX structure + styling tokens verbatim without bloating context reads.
-- Show connected feature synergy (`SynergyNodeGraph` with Bezier pulses + optical f/2.2 focus), animated metrics (`CinematicChart`), dropdown filter rack focus (`ScrollPopupSelect`), and adaptive 3D feature summary (`Gallery3DMotion`).
+- Show connected feature synergy (`SynergyNodeGraph` with Bezier pulses + optical f/2.0 focus), scrubbed telemetry (`ChartCrosshairLens`), animated metrics (`CinematicChart`), dropdown filter rack focus (`ScrollPopupSelect`), and 3D carousel/feature summary (`Carousel3DRing` / `Gallery3DMotion`).
 - Voice Provider: [elevenlabs | openai | local | custom-wav | gemini], Gender: [male|female], Tone: [calm|warm|cheerful].
 ```
 
@@ -60,12 +60,12 @@ Voice, Privacy & Source Fidelity:
 
 ```text
 Create a step-by-step usage tutorial using code-to-motion:
---tutorial --slow_mode --caption --portrait --data=censored --highlight-inplace --cursor_spot --swipe_action --swipe_use_button --slide_animation --touch_mode_effect=codebase,back_glow --lens_focus=f/4.5 --duration=60s
+--tutorial --slow_mode --caption --portrait --data=censored --tilt_shift_macro --bottom_sheet=half --glass_tabs --dock_magnify --morph_button --highlight-inplace --cursor_spot --swipe_action --swipe_use_button --slide_animation --touch_mode_effect=codebase,back_glow --lens_focus=f/2.8 --duration=60s
 
 Required Click-by-Click Flow from `[START_ROUTE]`:
 1. Hook + real workspace entry screen (reproduce actual JSX buttons & navigation)
 2. Desktop form / filter walkthrough with `--cursor_spot` + codebase tactile press
-3. Mobile action inside WebGL `Mobile3DMockup` (`--swipe_action` + `--swipe_use_button`)
+3. Mobile action inside WebGL `Mobile3DMockup` (`--bottom_sheet` / `--swipe_action` + `--swipe_use_button`)
 4. Success confirmation & clear outro
 - Data Mode: [mock | censored | mock+censored | real]
 - Voice Provider: [provider], Gender: [female|male], Tone: [calm, clear instructional].

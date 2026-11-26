@@ -21,7 +21,7 @@ Zero generic top scene badges, zero robotic TTS, zero CSS-only hallucinated mock
 
 ## Selectable Modes & Antigravity-Safe `--flag` Syntax
 
-> **Antigravity (`agy`) / IDE Note**: Do NOT use leading `/` before mode names (such as `/context` or `/promo`) when prompting in Antigravity, because `/` opens the IDE slash-command menu. Always pass **`--flags`** (`--promo --regular_mode --context --landscape`), or omit flags to choose interactively via `ask_question`. Typo aliases (`--camera_angel`, `--tacticle_touch`, `--3D_gallery_motion`, `--extreme_mode`, `--stringer`) are accepted cleanly.
+> **Antigravity (`agy`) / IDE Note**: Do NOT use leading `/` before mode names (such as `/context` or `/promo`) when prompting in Antigravity, because `/` opens the IDE slash-command menu. Always pass **`--flags`** (`--promo --regular_mode --tilt_shift_macro --data=mock --landscape`), inspect all switches via `uv run scripts/motion_catalog_lookup.py --list-modes`, or omit flags to choose interactively via `ask_question`. Typo/shorthand aliases (`--camera_angel`, `--tacticle_touch`, `--3D_gallery_motion`, `--extreme_mode`, `--stringer`, `--tilt_zoom`, `--privacy_blur`) are accepted cleanly.
 
 ### A. Story, Pacing & Text Modes
 | Dimension | Flag Switch | Effectiveness & Best Use Case | Engine / Reference |
@@ -66,6 +66,33 @@ Zero generic top scene badges, zero robotic TTS, zero CSS-only hallucinated mock
 | **`--camera_zoom=<preset>`** | `macro-tight`, `medium-punch`, `subtle-breathe`, `custom(start,peak)` | Logarithmic `perceptualZoom` (`true` by default) paired cleanly with active `--motion_curve`. | `UnifiedPageCamera` (`perceptualZoom`) |
 | **`--duration=<sec>`** | `15s`, `30s`, `45s`, `60s`, `90s`, `<N>s` | Runs `audio_studio.py budget --duration <N>s --tempo <preset>` for exact frame & word budgeting. | `budget` in [scripts/audio_studio.py](scripts/audio_studio.py) |
 
+### D. Enriched Camera, 6-Site Showcase & Runtime Modes (`--mode_name`)
+All skill revisions and 6-site reference primitives are directly selectable as `--mode_name` flags (inspect full catalog via `uv run scripts/motion_catalog_lookup.py --list-modes`):
+
+| Flag (`--mode_name`) | Aliases / Values | Default | Behavior & Component / Script |
+| :--- | :--- | :--- | :--- |
+| **`--tilt_shift_macro`** | `--tilt_zoom`, `--tilt_shift`, `--macro_tilt` (opt-out: `--flat_focus`) | **On** | 50mm edge-to-edge macro framing (`fullBleedMacro`) + diagonal 2-layer `tiltShiftDof` bokeh in `UnifiedPageCamera`. |
+| **`--macro_popup`** | `--popup_macro` (`center-card` \| `bottom-sheet`) | Opt-in | Two-beat macro dive -> shallow-DoF background dim -> elevated 3D pop-up card or sheet (`MacroZoomPopupStage`). |
+| **`--smooth_camera`** | `--smooth_cinematic` | **On** | Forces `smooth-cinematic` C1 Hermite splines and logarithmic `perceptualZoom` (`UnifiedPageCamera`). |
+| **`--carousel_3d`** | `--3d_carousel`, `--orbit_ring` | Opt-in | 3D cylindrical rotating showcase ring with spotlight scaling (`Carousel3DRing`). |
+| **`--arc_fan`** | `--fan_deck`, `--arc_carousel` (`fan` \| `arc`) | Opt-in | Radial arc carousel or fanned 3D deck with dot indicators (`ArcFanShowcase`). |
+| **`--kinetic_text_fx`** | `--kinetic_fx`, `--text_scramble` (`scramble` \| `roll3d` \| `diff`) | Opt-in | Deterministic hash scramble, 3D char roll, or animated diff strikethrough (`KineticTextFX`). |
+| **`--morph_button`** | `--glow_button`, `--state_button` | Opt-in | Idle -> press -> spinner -> check state pill with outline-only SVG beam (`MorphStateButton`). |
+| **`--border_beam`** | `--beam_card` | Opt-in | Orbiting conic perimeter beam isolated strictly to card border outline (`BorderBeamCard`). |
+| **`--liquid_card`** | `--slosh_card`, `--liquid_metric` | Opt-in | KPI metric card filled by dual-frequency animated SVG waves (`LiquidMetricCard`). |
+| **`--stacked_notifications`** | `--notification_deck`, `--stacked_toasts` | Opt-in | Stacked toast/audit deck springing open into spaced rows (`StackedPopupDeck`). |
+| **`--bottom_sheet`** | `--snap_sheet`, `--detent_sheet` (`peek` \| `half` \| `full`) | Opt-in | Multi-detent mobile sheet with blurred backdrop (`DetentBottomSheet`). |
+| **`--glass_tabs`** | `--fluid_tabs`, `--refractive_tabs` | Opt-in | Velocity-squashing refractive glass tab capsule with rim glint (`RefractiveGlassTabs`). |
+| **`--chart_crosshair`** | `--scrub_chart` | Opt-in | Interactive-style scrubbed telemetry chart with dashed guide (`ChartCrosshairLens`). |
+| **`--dock_magnify`** | `--magnifying_dock`, `--gravity_dock` | Opt-in | Proximity-magnifying horizontal icon dock (`TactileGravityDock`). |
+| **`--particle_globe`** | `--point_globe` | Opt-in | Fibonacci sphere point-cloud 3D SVG ambient backdrop (`ParticleGlobeStage`). |
+| **`--edge_blur`** | `--soft_edge_blur` | Opt-in | Multi-layer edge blur for scrolling lists (`ProgressiveEdgeBlur`; avoid over 3D phones/popups). |
+| **`--kinetic_scrim`** | `--visibility_scrim`, `--clipped_kinetic` | **On** | Aspect-proportional kinetic sizing, 3-layer scrim, and baseline-only `clipPath` (`CinematicKineticText`). |
+| **`--outline_beam`** | `--outline_only_beam` | **On** | Isolates beams strictly to outlines with C1 spring click physics (`MorphStateButton`/`BorderBeamCard`/`TouchEffectSurface`). |
+| **`--nvidia_gpu`** | `--force_nvidia` | **On (Win)** | Forces Windows hybrid NVIDIA dGPU via `force_high_performance_gpu` + `UserGpuPreferences` (`render_director.py`). |
+| **`--reuse_remotion`** | `--no_reinstall` | **On** | Reuses existing workspace Remotion install and cached Chromium without reinstalling (`render_director.py`). |
+| **`--auto_cleanup`** | `--zero_bloat` (opt-out: `--no_auto_cleanup`) | **On** | Auto-purges temp Chrome profiles/build caches and defaults proof extraction to compact JPG (`render_director.py`). |
+
 For full effectiveness pairings, transition rules, and token extraction playbooks, see [references/mode-effectiveness-and-styling-guide.md](references/mode-effectiveness-and-styling-guide.md).
 
 ---
@@ -75,7 +102,7 @@ For full effectiveness pairings, transition rules, and token extraction playbook
 Before writing a single line of scene TSX or generating audio/renders, inspect what the user already provided and **call `ask_question`** to lock every unspecified preference across ALL 6 gates:
 
 1. **Purpose & Tempo**: `--promo` | `--explainer` | `--tutorial` paired with `--extream_mode` (fast CTA ad) | `--regular_mode` (compact marketing) | `--slow_mode` (narrative tutorial).
-2. **Presentation, Layout & Highlight Modes**: `--context` vs `--caption`, `--portrait` (`9:16`) vs `--landscape` (`16:9`) vs both, `--highlight-*`, plus active motion extensions (`--touch_mode_effect`, `--cursor_spot`, `--3D_galery_motion`, `--cut_scene`, `--chart_animation`, `--node_animation`, `--number_animation`, `--swipe_action`/`--swipe_use_button`).
+2. **Presentation, Layout, Highlight & Enriched Showcase Modes**: `--context` vs `--caption`, `--portrait` (`9:16`) vs `--landscape` (`16:9`) vs both, `--highlight-*` / `--tilt_shift_macro` / `--macro_popup`, plus active motion extensions (`--touch_mode_effect`, `--cursor_spot`, `--3D_galery_motion`, `--cut_scene`, `--chart_animation`, `--node_animation`, `--number_animation`, `--swipe_action`/`--swipe_use_button`, and 6-site showcase flags `--morph_button`, `--border_beam`, `--liquid_card`, `--carousel_3d`, `--arc_fan`, `--kinetic_text_fx`, `--stacked_notifications`, `--bottom_sheet`, `--glass_tabs`, `--chart_crosshair`, `--dock_magnify`, `--particle_globe`).
 3. **Data Display & Privacy Mode (NEVER assume!)**:
    Ask explicitly what the user wants displayed inside rendered application screens:
    - `mock` *(Recommended default for public marketing)*: Neutral, realistic synthetic labels/metrics preserving 1:1 layout and CSS styling.

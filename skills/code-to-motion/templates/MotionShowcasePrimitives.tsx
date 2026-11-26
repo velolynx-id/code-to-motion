@@ -2143,5 +2143,240 @@ export const PrivacyBlurMask: React.FC<{
   );
 };
 
+export type MotionShowcaseModeFlag =
+  | "--tilt_shift_macro"
+  | "--macro_popup"
+  | "--smooth_camera"
+  | "--carousel_3d"
+  | "--arc_fan"
+  | "--kinetic_text_fx"
+  | "--morph_button"
+  | "--border_beam"
+  | "--liquid_card"
+  | "--stacked_notifications"
+  | "--bottom_sheet"
+  | "--glass_tabs"
+  | "--chart_crosshair"
+  | "--dock_magnify"
+  | "--particle_globe"
+  | "--edge_blur"
+  | "--kinetic_scrim"
+  | "--outline_beam"
+  | "--data"
+  | "--nvidia_gpu"
+  | "--reuse_remotion"
+  | "--auto_cleanup";
+
+export interface MotionShowcaseModeSpec {
+  flag: MotionShowcaseModeFlag;
+  aliases: string[];
+  group: "camera" | "showcase" | "typography" | "runtime";
+  component: string;
+  defaultEnabled: boolean;
+  values?: string[];
+  summary: string;
+}
+
+/**
+ * Selectable `--mode_name` registry mapping every camera, 6-site showcase, typography,
+ * privacy, and runtime hygiene revision to its concrete Remotion component or script.
+ */
+export const MOTION_SHOWCASE_MODES: readonly MotionShowcaseModeSpec[] = [
+  {
+    flag: "--tilt_shift_macro",
+    aliases: ["--tilt_zoom", "--tilt_shift", "--macro_tilt", "--flat_focus"],
+    group: "camera",
+    component: "UnifiedPageCamera",
+    defaultEnabled: true,
+    summary: "50mm edge-to-edge macro framing with oblique drift and 2-layer diagonal tilt-shift DoF.",
+  },
+  {
+    flag: "--macro_popup",
+    aliases: ["--popup_macro"],
+    group: "camera",
+    component: "MacroZoomPopupStage",
+    defaultEnabled: false,
+    values: ["center-card", "bottom-sheet"],
+    summary: "Two-beat macro dive -> shallow-DoF background blur -> elevated 3D center card or bottom sheet.",
+  },
+  {
+    flag: "--smooth_camera",
+    aliases: ["--smooth_cinematic"],
+    group: "camera",
+    component: "UnifiedPageCamera",
+    defaultEnabled: true,
+    summary: "Continuous C1 log-space Hermite curves with logarithmic perceptualZoom.",
+  },
+  {
+    flag: "--carousel_3d",
+    aliases: ["--3d_carousel", "--orbit_ring"],
+    group: "showcase",
+    component: "Carousel3DRing",
+    defaultEnabled: false,
+    summary: "3D cylindrical orbital carousel with front spotlight scaling and rear aperture bokeh.",
+  },
+  {
+    flag: "--arc_fan",
+    aliases: ["--fan_deck", "--arc_carousel"],
+    group: "showcase",
+    component: "ArcFanShowcase",
+    defaultEnabled: false,
+    values: ["fan", "arc"],
+    summary: "Radial semicircular arc carousel or fanned 3D deck with dot indicators.",
+  },
+  {
+    flag: "--kinetic_text_fx",
+    aliases: ["--kinetic_fx", "--text_scramble", "--text_roll", "--text_diff"],
+    group: "showcase",
+    component: "KineticTextFX",
+    defaultEnabled: false,
+    values: ["scramble", "roll3d", "diff"],
+    summary: "Deterministic text scramble, 3D char roll, or strikethrough diff revision.",
+  },
+  {
+    flag: "--morph_button",
+    aliases: ["--glow_button", "--state_button"],
+    group: "showcase",
+    component: "MorphStateButton",
+    defaultEnabled: false,
+    summary: "Idle -> press -> spinner -> verified CTA pill with outline-only SVG comet beam.",
+  },
+  {
+    flag: "--border_beam",
+    aliases: ["--beam_card"],
+    group: "showcase",
+    component: "BorderBeamCard",
+    defaultEnabled: false,
+    summary: "Dark hairline card framed by an outline-only orbiting conic border beam.",
+  },
+  {
+    flag: "--liquid_card",
+    aliases: ["--slosh_card", "--liquid_metric"],
+    group: "showcase",
+    component: "LiquidMetricCard",
+    defaultEnabled: false,
+    summary: "KPI metric card animated with dual-frequency SVG wave liquid fill.",
+  },
+  {
+    flag: "--stacked_notifications",
+    aliases: ["--notification_deck", "--stacked_toasts"],
+    group: "showcase",
+    component: "StackedPopupDeck",
+    defaultEnabled: false,
+    summary: "Stacked notification/audit deck expanding smoothly from pill pile to rows.",
+  },
+  {
+    flag: "--bottom_sheet",
+    aliases: ["--snap_sheet", "--detent_sheet"],
+    group: "showcase",
+    component: "DetentBottomSheet",
+    defaultEnabled: false,
+    values: ["peek", "half", "full"],
+    summary: "Multi-detent spring bottom sheet with blurred backdrop and drag handle.",
+  },
+  {
+    flag: "--glass_tabs",
+    aliases: ["--fluid_tabs", "--refractive_tabs"],
+    group: "showcase",
+    component: "RefractiveGlassTabs",
+    defaultEnabled: false,
+    summary: "Velocity-squashing liquid-glass active tab lens with rotating rim glint.",
+  },
+  {
+    flag: "--chart_crosshair",
+    aliases: ["--scrub_chart"],
+    group: "showcase",
+    component: "ChartCrosshairLens",
+    defaultEnabled: false,
+    summary: "Scrubbed telemetry line chart with dashed crosshair guide and tabular HUD.",
+  },
+  {
+    flag: "--dock_magnify",
+    aliases: ["--magnifying_dock", "--gravity_dock"],
+    group: "showcase",
+    component: "TactileGravityDock",
+    defaultEnabled: false,
+    summary: "Proximity-magnifying horizontal dock with dynamic sibling packing.",
+  },
+  {
+    flag: "--particle_globe",
+    aliases: ["--point_globe"],
+    group: "showcase",
+    component: "ParticleGlobeStage",
+    defaultEnabled: false,
+    summary: "Deterministic Fibonacci point-cloud 3D SVG globe ambient backdrop.",
+  },
+  {
+    flag: "--edge_blur",
+    aliases: ["--soft_edge_blur"],
+    group: "showcase",
+    component: "ProgressiveEdgeBlur",
+    defaultEnabled: false,
+    summary: "Multi-layer gradient edge blur for scrolling lists (avoid over 3D phones/popups).",
+  },
+  {
+    flag: "--kinetic_scrim",
+    aliases: ["--visibility_scrim", "--clipped_kinetic"],
+    group: "typography",
+    component: "CinematicKineticText",
+    defaultEnabled: true,
+    summary: "Aspect-proportional typography, 3-layer visibility scrim, baseline-only clipPath reveal.",
+  },
+  {
+    flag: "--outline_beam",
+    aliases: ["--outline_only_beam"],
+    group: "typography",
+    component: "MorphStateButton + BorderBeamCard + TouchEffectSurface",
+    defaultEnabled: true,
+    summary: "Isolates conic/SVG beams strictly to outlines with C1 spring click physics.",
+  },
+  {
+    flag: "--data",
+    aliases: ["--real_data", "--mock_data", "--privacy_blur", "--censored"],
+    group: "runtime",
+    component: "PrivacyBlurMask",
+    defaultEnabled: true,
+    values: ["real", "mock", "censored", "mock+censored"],
+    summary: "Pre-flight Gate 3 control for real, synthetic mock, or optical-blur data masking.",
+  },
+  {
+    flag: "--nvidia_gpu",
+    aliases: ["--force_nvidia"],
+    group: "runtime",
+    component: "render_director.py",
+    defaultEnabled: true,
+    summary: "Forces Windows hybrid laptops onto NVIDIA dGPU via force_high_performance_gpu and UserGpuPreferences.",
+  },
+  {
+    flag: "--reuse_remotion",
+    aliases: ["--no_reinstall"],
+    group: "runtime",
+    component: "render_director.py",
+    defaultEnabled: true,
+    summary: "Reuses existing workspace Remotion installs and cached Chromium without reinstalling.",
+  },
+  {
+    flag: "--auto_cleanup",
+    aliases: ["--zero_bloat", "--no_auto_cleanup"],
+    group: "runtime",
+    component: "render_director.py",
+    defaultEnabled: true,
+    summary: "Auto-purges spawned OS temp Chrome profiles, build caches, and shrinks probe frames to JPG.",
+  },
+] as const;
+
+export function resolveMotionShowcaseMode(rawFlag: string): MotionShowcaseModeSpec | null {
+  const base = rawFlag.trim().split("=")[0].toLowerCase().replace(/^--?/, "").replace(/-/g, "_");
+  if (!base) return null;
+  for (const spec of MOTION_SHOWCASE_MODES) {
+    const canon = spec.flag.replace(/^--/, "").replace(/-/g, "_");
+    if (canon === base) return spec;
+    if (spec.aliases.some((alias) => alias.replace(/^--/, "").replace(/-/g, "_").toLowerCase() === base)) {
+      return spec;
+    }
+  }
+  return null;
+}
+
 
 
