@@ -1,52 +1,76 @@
 {
-  "totalSec": 30.0,
-  "provider": "elevenlabs",
+  "fps": 30,
+  "tightPack": true,
+  "autoTransitionSfx": true,
+  "leadInSec": 0.25,
+  "defaultBreathSec": 0.30,
+  "outroTailSec": 1.50,
+  "provider": "edge",
   "acceptGeminiTos": false,
-  "voice": "your_voice_id_or_name",
+  "voice": "en-US-AriaNeural",
   "voiceGender": "female",
   "voiceTone": "cheerful",
+  "edgeRate": "+8%",
+  "edgePitch": "+1Hz",
   "tempo": "regular_mode",
   "audioPublicPath": "audio/master_demo.wav",
   "bpm": 120,
-  "musicGain": 0.30,
-  "duckGain": 0.16,
-  "directorPrompt": "Speak naturally with warm, confident, upbeat product presenter energy at a crisp steady human pace, never robotic. Speak ONLY the following line with zero extra words:",
-  "transitions": [6.5, 14.0, 22.0, 26.8],
+  "bpmSegments": [
+    { "startScene": "01", "endScene": "02", "bpm": 116 },
+    { "startScene": "03", "endScene": "04", "bpm": 126 },
+    { "startScene": "05", "endScene": "05", "bpm": 118 }
+  ],
+  "musicGain": 0.14,
+  "duckGain": 0.08,
+  "directorPrompt": "Speak naturally with warm, confident, upbeat product presenter energy at a crisp steady pace.",
   "sfxCues": [
-    { "type": "click", "sec": 4.2, "gain": 0.22 },
-    { "type": "chime", "sec": 10.8, "freqs": [880.0, 1318.5], "gain": 0.22 },
-    { "type": "chime", "sec": 19.2, "freqs": [880.0, 1174.7, 1568.0], "gain": 0.24 },
-    { "type": "chime", "sec": 27.3, "freqs": [523.25, 659.25, 1046.5], "gain": 0.24 }
+    { "type": "click", "sec": 4.2, "gain": 0.18 },
+    { "type": "chime", "sec": 10.8, "freqs": [880.0, 1318.5], "gain": 0.16 }
   ],
   "scenes": [
     {
       "id": "01",
-      "startSec": 0.30,
-      "maxEndSec": 6.35,
+      "sceneKey": "S01_HookAndWorkspace",
+      "stage": "obsidian-grid",
+      "modes": ["--promo", "--kinetic_scrim", "--data"],
+      "cueWords": ["spreadsheets", "workspace"],
+      "breathAfterSec": 0.30,
       "text": "Still juggling spreadsheets for team setup? Watch your entire workspace go live in minutes."
     },
     {
       "id": "02",
-      "startSec": 6.80,
-      "maxEndSec": 13.85,
+      "sceneKey": "S02_ProvisioningMacro",
+      "stage": "/setup",
+      "modes": ["--tilt_shift_macro", "--border_beam", "--outline_beam"],
+      "cueWords": ["plan", "account", "automatically"],
+      "breathAfterSec": 0.30,
       "text": "Pick your plan, verify your account, and your isolated workspace provisions automatically."
     },
     {
       "id": "03",
-      "startSec": 14.30,
-      "maxEndSec": 21.85,
+      "sceneKey": "S03_OnboardingExplain",
+      "stage": "editorial-spotlight",
+      "modes": ["--explain", "--node_animation", "--chart_crosshair"],
+      "cueWords": ["onboarding", "costing", "shifts"],
+      "breathAfterSec": 0.30,
       "text": "Follow four guided onboarding steps to connect your store, configure costing, and set shifts."
     },
     {
       "id": "04",
-      "startSec": 22.25,
-      "maxEndSec": 26.65,
+      "sceneKey": "S04_MobileSync3D",
+      "stage": "daylight-neu",
+      "modes": ["--portrait", "--glass_tabs", "--dock_magnify"],
+      "cueWords": ["desktop", "mobile"],
+      "breathAfterSec": 0.28,
       "text": "Everything syncs cleanly across desktop web and mobile right away."
     },
     {
       "id": "05",
-      "startSec": 27.05,
-      "maxEndSec": 29.85,
+      "sceneKey": "S05_OutroCta",
+      "stage": "obsidian-grid",
+      "modes": ["--motion_curve", "--auto_cleanup"],
+      "cueWords": ["yourproduct"],
+      "breathAfterSec": 1.40,
       "text": "Try it now at yourproduct dot com!"
     }
   ]

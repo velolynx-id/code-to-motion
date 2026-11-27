@@ -4,15 +4,15 @@ description: >-
   Motion From Your Code: transforms any React, Next.js, Tailwind CSS, CSS, or mobile codebase into
   studio-grade product marketing videos, interactive feature explainers, and step-by-step usage
   tutorial motion videos using Remotion, real WebGL 3D mobile mockups, tactile/interaction/chart/node/3D
-  gallery motion templates, multi-provider TTS voiceover (ElevenLabs, OpenAI, Local, or opt-in Gemini),
+  gallery motion templates, multi-provider TTS voiceover (Edge Neural, ElevenLabs, OpenAI, Local, or opt-in Gemini),
   and local GPU/CPU or explicitly consented cloud rendering.
 ---
 
-# Code-to-Motion (Motion From Your Code · v0.9.0-beta)
+# Code-to-Motion (Enterprise Motion Director · v1.0.0-beta)
 
-> **Public Beta (`v0.9.0-beta`)**: Actively iterating with community PRs, issues, and motion templates welcome at [github.com/velolynx-id/code-to-motion](https://github.com/velolynx-id/code-to-motion).
+> **Public Beta (`v1.0.0-beta`)**: Actively iterating with community PRs, issues, and motion templates welcome at [github.com/velolynx-id/code-to-motion](https://github.com/velolynx-id/code-to-motion).
 
-Turn live application codebases (`React`, `Next.js`, `Tailwind CSS`, `Vanilla CSS`) into authentic 1:1 motion videos across three core purposes (`--promo`, `--explainer`, `--tutorial`), adaptive BPM tempos (`--slow_mode` 96 BPM, `--regular_mode` 120 BPM, `--extream_mode` 142 BPM, or multi-segment `bpmSegments`), and 55 selectable `--mode_name` flags.
+Turn live application codebases (`React`, `Next.js`, `Tailwind CSS`, `Vanilla CSS`) into authentic 1:1 motion videos across three core archetypes (`--promo` / `--promotion`, `--explainer` / `--explain`, `--tutorial`), adaptive BPM tempos (`--slow_mode` 96 BPM, `--regular_mode` 120 BPM, `--extream_mode` 142 BPM, or scene-locked `bpmSegments`), and 55 selectable `--mode_name` flags.
 
 Zero generic UI boxes, zero robotic TTS, zero CSS-only hallucinated mockups, zero unnecessary Remotion or skill re-downloads, and zero token-wasting full-repo scans.
 
@@ -43,8 +43,8 @@ uv run scripts/render_director.py detect --repo-dir . --output-json hardware_pro
 > **Antigravity (`agy`) Note**: Use `--flags` (`--promo --regular_mode --tilt_shift_macro --data=mock+censored --landscape`), never leading `/`. Inspect all 55 switches via `uv run scripts/motion_catalog_lookup.py --list-modes`. Aliases (`--camera_angel`, `--tacticle_touch`, `--3D_gallery_motion`, `--extreme_mode`, `--stringer`, `--tilt_zoom`, `--privacy_blur`) resolve cleanly.
 
 ### A. Story, Tempo, Voice, Aspect & Data Privacy (10 Switches)
-- **`--promo`** *(default)* / **`--explainer`** / **`--tutorial`**: Pain hook -> live payoff -> CTA (`--promo`), system node synergy + charts (`--explainer`), click-by-click walkthrough + `Mobile3DMockup` (`--tutorial`).
-- **`--extream_mode`** (`142 BPM` / `155 WPM` / `10f` cuts) | **`--regular_mode`** *(default, `120 BPM` / `130 WPM` / `16f` cuts)* | **`--slow_mode`** (`96 BPM` / `108 WPM` / `22f` dissolves). Multi-tempo videos can pass `storyboard.bpmSegments` (`[{ startSec, endSec, bpm }]`) for seamless crossfaded Adaptive BPM shifts!
+- **`--promo`** *(alias `--promotion`, default)* / **`--explainer`** *(alias `--explain`)* / **`--tutorial`**: Pain hook -> live feature payoff -> CTA (`--promo` / `--promotion`), multi-node architecture synergy + scrubbed telemetry (`--explainer` / `--explain`), guided step-by-step live route + cursor spotlight + caption walkthrough (`--tutorial`).
+- **`--extream_mode`** (`142 BPM` / `155 WPM` / `10f` cuts) | **`--regular_mode`** *(default, `120 BPM` / `130 WPM` / `16f` cuts)* | **`--slow_mode`** (`96 BPM` / `108 WPM` / `22f` dissolves). Multi-tempo videos can pass `storyboard.bpmSegments` (`[{ startSec, endSec, bpm }]` or `startScene`/`endScene`) for seamless crossfaded Adaptive BPM shifts!
 - **`--context`** *(default)* vs **`--caption`**: Aspect-proportional headline lockups vs word-by-word `SyncedCaptionOverlay`.
 - **`--portrait`** (`1080x1920`) vs **`--landscape`** (`1920x1080`).
 
@@ -73,7 +73,7 @@ Before writing scene TSX or generating audio, lock every unspecified choice via 
 1. **Purpose & Tempo**: `--promo` | `--explainer` | `--tutorial` + `--extream_mode` | `--regular_mode` | `--slow_mode` (or adaptive `bpmSegments`).
 2. **Presentation, Aspect & `--mode_name` Extensions**: `--context` vs `--caption`, `--portrait` (`9:16`) vs `--landscape` (`16:9`) vs both, plus desired interaction/showcase flags and whether to apply findings from `ui-ux-preflight-audit.md`.
 3. **Data Display & Privacy (`--data`)**: `mock` *(recommended default)* | `censored` (`PrivacyBlurMask` over SKUs, product photos, names, NIK, GPS, financial IDs) | `mock+censored` | `real` (always excluding secrets/keys).
-4. **Voiceover Source & ToS Gate**: `elevenlabs` | `openai` | `local` (`--local-tts-cmd`) | `custom-wav` | `gemini` *(opt-in only with `--accept-gemini-tos`; note unpaid AI Studio tier allows human review/training and is restricted in EEA/UK/CH)*.
+4. **Voiceover Source & ToS Gate**: `edge` *(Neural online TTS, zero API key required, emits exact `WordBoundary` millisecond timestamps)* | `elevenlabs` | `openai` | `local` (`--local-tts-cmd`) | `custom-wav` | `gemini` *(opt-in only with `--accept-gemini-tos`; note unpaid AI Studio tier allows human review/training and is restricted in EEA/UK/CH)*.
 5. **Voiceover Gender & Delivery Tone**: `female` | `male` | `neutral` + `cheerful` | `energetic` | `calm` | `serious` | `warm`.
 6. **Render Target**: Local GPU/CPU (`render_director.py render --mode auto`) by default; [templates/github-render-workflow.yml](templates/github-render-workflow.yml) only on explicit user opt-in (`--mode github --confirm-github-tos`) noting GitHub Actions AUP rules (`self-hosted` recommended for heavy recurring jobs).
 
@@ -85,13 +85,18 @@ Before writing scene TSX or generating audio, lock every unspecified choice via 
    - Strictly FORBIDDEN to invent generic floating cards/boxes over a blurred approximate screen or simplify away signature product layout.
    - Read the bounded AppShell, logo SVG, navigation/sub-navigation, mobile bottom dock, signature charts/widgets, tables, modals, and route blueprints indexed in `brain.json` (`uiArchitecture`). Clone the exact shell polarity, CSS surface elevation (flat, glass, Neumorphic, brutalist, Material), typography, button copy, and component hierarchy of the user's source code.
    - Bind `--mode_name` animations directly onto authentic UI elements from the user's app (`--glass_tabs` onto real tab/sub-nav strips, `--dock_magnify` onto real mobile/desktop docks, `--scroll_pop_up` onto real app dropdowns, `--highlight-*`/`--border_beam`/`--outline_beam` onto real KPI cards and action buttons, `--chart_*` onto real data visualizations).
-   - **Platform Chrome Isolation**: External IDE, terminal, or OS frames (such as Antigravity 2.0) MUST preserve their own native look and palette — NEVER restyle IDE or OS frames with the target user app's theme colors or shadows.
+   - **Platform Chrome Isolation**: External IDE, terminal, or OS frames (such as Antigravity 2.0) MUST preserve their own native look and palette: NEVER restyle IDE or OS frames with the target user app's theme colors or shadows.
    - **6-Point 1:1 Parity Gate (Verify on Stills Before MP4)**: Confirm (1) AppShell & Nav Parity, (2) Brand Mark & Font Parity, (3) Theme Polarity & Surface Elevation Parity, (4) Signature Widget/Chart Parity, (5) Interactive Control & Copy Parity, and (6) Native Mode Binding + Platform Chrome Isolation.
    - Never inspect `node_modules/`, lockfiles, `.next/`, or `dist/`.
-2. **Outline-Only Beams & Smooth C1 Click Physics**: Perimeter beams stay strictly on borders (`fill="none"` / `maskComposite: "exclude"`). Clicks blend anticipation, spring rebound, and continuous shadow interpolation.
-3. **Studio Audio (`scripts/audio_studio.py`)**: `budget` -> `audition` -> `build` (supports multi-segment `bpmSegments`, auto-strips C2PA trailing WAV chunks, zero `atempo` speedup, enforces `1.000x` headroom) -> `probe` (default `--frame-format jpg`).
-4. **Windows Hybrid NVIDIA dGPU (`scripts/render_director.py`)**: `set-gpu-pref` + `render --mode auto` force `--gl=angle`, `--chromium-flags={"force_high_performance_gpu":true}`, and `HKCU\Software\Microsoft\DirectX\UserGpuPreferences` (`GpuPreference=2;`) on `chrome-headless-shell.exe` + `ffmpeg.exe`. Confirm with `check-gpu --project-dir <remotion-dir>`.
-5. **Zero-Bloat Disk Hygiene**: `render_director.py render` auto-purges OS temp Chrome profiles & bundler caches (`--no_auto_cleanup` to disable). Overwrite fixed filenames (`out/final-16x9.mp4`, `out/final-9x16.mp4`), pass `--image-format=jpeg --jpeg-quality=86` for stills, and run `render_director.py cleanup --project-dir <dir> --keep-outputs <list> --purge-unused-public-wavs --scratch-dir <scratch>` (add `--purge-browser-cache` only when finished to reclaim ~303 MB).
+2. **Enterprise Motion Director Standards (`--tight-pack`, Layered Macro & Anti-Wallpaper Rules)**:
+   - **Audio-First Beat-Locked Narrative (`audio_studio.py build --tight-pack`)**: Keep each beat crisp (`4-7s`), choose Neural TTS (`--provider edge` with `WordBoundary` timestamps or flagship `elevenlabs`/`openai`/`gemini`), preserve Indonesian/tech director instructions without reading them aloud, master vocals with EQ + soft-knee compression + warm 2100 Hz low-passed Rhodes bed, and import `SCENE_WINDOWS`, `cueFrames`, and `wordTimings` directly from `voiceoverManifest.generated.ts` so visual cuts and word highlights lock directly to speech with ZERO >0.75s dead air.
+   - **Layered Multi-Mode Choreography inside Deep Macro (`1.62x - 2.35x`)**: Pair `--tilt_shift_macro`, `--lens_focus` rack pulls (`f/1.4 -> f/4.5`), `--camera_zoom`, `--highlight-inplace`, `--border_beam`, `--number_animation`, and `--chart_animation` together inside cohesive cinematic sequences rather than sterile single-mode flashcards.
+   - **Stage Polarity & Anti-Wallpaper Diversity**: NEVER repeat the same blurred app dashboard backdrop behind standalone 3D widgets. Alternate clean dark obsidian architectural grids, editorial spotlights, light-mode Neumorphic contrast stages, isolated native IDE chrome, and deep-macro live app screens.
+   - **Zero-Full-Beam & Precision Cursor Halo**: Perimeter beams on buttons/cards are strictly `<= 110 deg` traveling stroke comets (`fill="none"` / `maskComposite: "exclude"`, opaque interior, zero gradient fill wash or muddy glow behind text); `KineticVisibilityScrim` stays at `zIndex: 1` behind foreground headlines (`zIndex: 20`); `CursorSpotOverlay` keeps a soft halo (`spotRadius <= 92px`, `opacity <= 0.22`) landing mathematically on target coordinates.
+   - **Mandatory 100%-Scene Contact-Sheet Self-Evaluation Gate**: After rendering BOTH `16:9` and `9:16` MP4s, extract 2 frames per scene across 100% of the timeline into labeled contact sheets plus full-res closeups (kinetic scrim, outline beam, morph button, precision cursor, deep macro zoom), inspect EVERY sheet with `read_file`, and fix any visual or audio issue before delivery.
+3. **Studio Audio (`audio_studio.py`) & GPU Pipeline (`render_director.py`)**:
+   - **Windows Hybrid NVIDIA dGPU**: `set-gpu-pref` + `render --mode auto` force `--gl=angle`, `--chromium-flags={"force_high_performance_gpu":true}`, and `HKCU\Software\Microsoft\DirectX\UserGpuPreferences` (`GpuPreference=2;`) on `chrome-headless-shell.exe` + `ffmpeg.exe`. Confirm with `check-gpu --project-dir <remotion-dir>`.
+   - **Zero-Bloat Disk Hygiene**: Overwrite fixed filenames (`out/final-16x9.mp4`, `out/final-9x16.mp4`), pass `--image-format=jpeg --jpeg-quality=86` for stills, and run `render_director.py cleanup --project-dir <dir> --keep-outputs <list> --purge-unused-public-wavs --keep-public-wavs audio/<master>.wav --scratch-dir <scratch>`.
 
 ---
 

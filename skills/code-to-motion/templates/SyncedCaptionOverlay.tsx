@@ -7,12 +7,19 @@ import {
   useVideoConfig,
 } from "remotion";
 
+export interface VoiceoverWordTiming {
+  word: string;
+  startSec: number;
+  endSec: number;
+}
+
 export interface VoiceoverSceneClip {
   id: string;
   file?: string;
   startSec: number;
   durationSec: number;
   text: string;
+  wordTimings?: VoiceoverWordTiming[];
 }
 
 interface WordSpan {
@@ -31,29 +38,41 @@ function buildPhraseChunks(clips: VoiceoverSceneClip[], fps: number): PhraseChun
   const chunks: PhraseChunk[] = [];
 
   for (const clip of clips) {
-    const rawWords = clip.text.trim().split(/\s+/).filter(Boolean);
-    if (rawWords.length === 0) continue;
+    const exactWords = (clip.wordTimings || []).filter((w) => w.word && w.word.trim().length > 0);
+    let spans: WordSpan[] = [];
 
-    const totalWeight = rawWords.reduce((acc, w) => acc + Math.max(2, w.length), 0);
-    const clipStartFrame = clip.startSec * fps;
-    const clipFrames = Math.max(8, clip.durationSec * fps);
+    if (exactWords.length > 0) {
+      spans = exactWords.map((w) => {
+        const startFrame = w.startSec * fps;
+        const endFrame = Math.max(startFrame + 2, w.endSec * fps);
+        return { word: w.word.trim(), startFrame, endFrame };
+      });
+    } else {
+      const rawWords = clip.text.trim().split(/\s+/).filter(Boolean);
+      if (rawWords.length === 0) continue;
 
-    const spans: WordSpan[] = [];
-    let cursor = clipStartFrame;
-    for (let i = 0; i < rawWords.length; i++) {
-      const w = rawWords[i];
-      const weight = Math.max(2, w.length);
-      const dur = (weight / totalWeight) * clipFrames;
-      const startFrame = cursor;
-      const endFrame = i === rawWords.length - 1 ? clipStartFrame + clipFrames : cursor + dur;
-      spans.push({ word: w, startFrame, endFrame });
-      cursor = endFrame;
+      const totalWeight = rawWords.reduce((acc, w) => acc + Math.max(2, w.length), 0);
+      const clipStartFrame = clip.startSec * fps;
+      const clipFrames = Math.max(8, clip.durationSec * fps);
+
+      let cursor = clipStartFrame;
+      for (let i = 0; i < rawWords.length; i++) {
+        const w = rawWords[i];
+        const weight = Math.max(2, w.length);
+        const dur = (weight / totalWeight) * clipFrames;
+        const startFrame = cursor;
+        const endFrame = i === rawWords.length - 1 ? clipStartFrame + clipFrames : cursor + dur;
+        spans.push({ word: w, startFrame, endFrame });
+        cursor = endFrame;
+      }
     }
 
+    if (spans.length === 0) continue;
+
     // Group into natural 3-to-5 word readable phrase chunks
-    const chunkSize = rawWords.length <= 5 ? rawWords.length : 4;
+    const chunkSize = spans.length <= 5 ? spans.length : 4;
     for (let i = 0; i < spans.length; i += chunkSize) {
-      let group = spans.slice(i, i + chunkSize);
+      const group = spans.slice(i, i + chunkSize);
       // Avoid 1-word orphan at end of clip
       if (group.length === 1 && chunks.length > 0 && i > 0) {
         const prev = chunks[chunks.length - 1];
@@ -74,18 +93,21 @@ function buildPhraseChunks(clips: VoiceoverSceneClip[], fps: number): PhraseChun
 
 /**
  * For /caption mode: Renders clean spoken-word synchronized captions directly from
- * audioManifest VOICEOVER_CLIPS without boxy rectangle cards or UI HUD overlap.
+ * audioManifest VOICEOVER_CLIPS (using exact WordBoundary timestamps when available)
+ * without boxy rectangle cards or UI HUD overlap.
  */
 export const SyncedCaptionOverlay: React.FC<{
   clips: VoiceoverSceneClip[];
   show?: boolean;
   fontSans?: string;
   accentColor?: string;
+  bottomOffset?: number;
 }> = ({
   clips,
   show = true,
   fontSans = "Inter, system-ui, sans-serif",
   accentColor = "#60a5fa",
+  bottomOffset,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -110,6 +132,7 @@ export const SyncedCaptionOverlay: React.FC<{
   const opacity = enterOpacity * exitOpacity;
 
   const fontSize = isPortrait ? 46 : 36;
+  const resolvedBottom = bottomOffset ?? (isPortrait ? 284 : 52);
 
   return (
     <AbsoluteFill style={{ pointerEvents: "none", zIndex: 49 }}>
@@ -119,7 +142,7 @@ export const SyncedCaptionOverlay: React.FC<{
           left: 0,
           right: 0,
           bottom: 0,
-          height: isPortrait ? 540 : 220,
+          height: Math.max(isPortrait ? 540 : 220, resolvedBottom + 170),
           background:
             "linear-gradient(0deg, rgba(3,5,10,0.88) 0%, rgba(3,5,10,0.52) 56%, rgba(3,5,10,0) 100%)",
           opacity: opacity * 0.94,
@@ -131,7 +154,7 @@ export const SyncedCaptionOverlay: React.FC<{
           position: "absolute",
           left: isPortrait ? 64 : 160,
           right: isPortrait ? 64 : 160,
-          bottom: isPortrait ? 284 : 52,
+          bottom: resolvedBottom,
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",

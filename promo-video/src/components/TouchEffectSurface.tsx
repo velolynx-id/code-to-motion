@@ -205,7 +205,7 @@ export const TouchEffectSurface: React.FC<{
           </div>
         ) : null}
 
-        {/* Strict outline-only conic prismatic border beam (masked to border stroke only) */}
+        {/* Strict outline-only traveling conic comet beam (<= 85 deg arc masked strictly to border stroke) */}
         {hasPrismatic && active ? (
           <div
             style={{
@@ -213,7 +213,7 @@ export const TouchEffectSurface: React.FC<{
               inset: 0,
               borderRadius: "inherit",
               padding: borderWidth,
-              backgroundImage: `conic-gradient(from ${prismAngle.toFixed(1)}deg at 50% 50%, #38bdf8 0deg, #818cf8 90deg, #f472b6 180deg, #34d399 270deg, #38bdf8 360deg)`,
+              backgroundImage: `conic-gradient(from ${prismAngle.toFixed(1)}deg at 50% 50%, transparent 0deg, transparent 275deg, #38bdf8 312deg, #a78bfa 340deg, #ffffff 352deg, transparent 360deg)`,
               WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
               mask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
               WebkitMaskComposite: "xor",

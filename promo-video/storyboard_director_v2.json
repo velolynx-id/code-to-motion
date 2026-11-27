@@ -1,0 +1,153 @@
+{
+  "fps": 30,
+  "tightPack": true,
+  "autoTransitionSfx": true,
+  "leadInSec": 0.25,
+  "defaultBreathSec": 0.30,
+  "outroTailSec": 1.60,
+  "provider": "edge",
+  "acceptGeminiTos": false,
+  "voice": "id-ID-GadisNeural",
+  "voiceGender": "female",
+  "voiceTone": "warm, energetic, articulate",
+  "edgeRate": "+10%",
+  "edgePitch": "+1Hz",
+  "tempo": "regular_mode",
+  "audioPublicPath": "audio/director_showcase.wav",
+  "bpm": 120,
+  "bpmSegments": [
+    { "startScene": "01", "endScene": "02", "bpm": 114 },
+    { "startScene": "03", "endScene": "03", "bpm": 142 },
+    { "startScene": "04", "endScene": "04", "bpm": 120 },
+    { "startScene": "05", "endScene": "05", "bpm": 96 },
+    { "startScene": "06", "endScene": "07", "bpm": 124 },
+    { "startScene": "08", "endScene": "09", "bpm": 118 },
+    { "startScene": "10", "endScene": "11", "bpm": 128 },
+    { "startScene": "12", "endScene": "13", "bpm": 120 }
+  ],
+  "musicGain": 0.14,
+  "duckGain": 0.08,
+  "directorPrompt": "Speak in clear, energetic, conversational Jakarta Indonesian broadcast presenter style with crisp articulation. Pronounce English technical terms naturally (Antigravity, source code, Session Brain, promo, promotion, explain, tutorial, tilt-zoom, morph button, liquid, carousel, portrait, landscape, bottom sheet, dock, GPU, cache, Beta, GitHub).",
+  "sfxCues": [
+    { "type": "chime", "sec": 6.5, "freqs": [784.0, 1174.7], "gain": 0.16 }
+  ],
+  "scenes": [
+    {
+      "id": "01",
+      "sceneKey": "S01_HookAndPrivacy",
+      "stage": "obsidian-grid",
+      "modes": ["--context", "--kinetic_scrim", "--data"],
+      "cueWords": ["promo", "manual", "data"],
+      "breathAfterSec": 0.30,
+      "text": "Video promo sering beda dari aplikasi aslinya. Rekam layar manual bikin data pelanggan ikut bocor."
+    },
+    {
+      "id": "02",
+      "sceneKey": "S02_AntigravityWorkbench",
+      "stage": "antigravity-graphite",
+      "modes": ["--preflight_ui_audit", "--session_brain", "--reuse_skills", "--reuse_remotion", "--duration"],
+      "cueWords": ["Antigravity", "bug", "Session", "ulang"],
+      "breathAfterSec": 0.34,
+      "text": "Langsung di Antigravity: bug antarmuka langsung ketemu, struktur source code disimpan ringan di Session Brain, skill siap pakai ulang."
+    },
+    {
+      "id": "03",
+      "sceneKey": "S03_ModePromotionExtreme",
+      "stage": "editorial-spotlight",
+      "modes": ["--promo", "--promotion", "--extream_mode", "--kinetic_text_fx", "--outline_beam"],
+      "cueWords": ["promotion", "BPM", "kinetik", "tepi"],
+      "breathAfterSec": 0.30,
+      "text": "Butuh iklan cepat? Mode promo dan promotion memacu tempo seratus empat puluh dua BPM dengan teks kinetik dan cahaya rapi di tepi tombol."
+    },
+    {
+      "id": "04",
+      "sceneKey": "S04_ModeExplainArchitecture",
+      "stage": "obsidian-grid",
+      "modes": ["--explainer", "--explain", "--regular_mode", "--node_animation", "--chart_crosshair"],
+      "cueWords": ["explain", "arsitektur", "grafik"],
+      "breathAfterSec": 0.30,
+      "text": "Masuk mode explain di seratus dua puluh BPM. Alur arsitektur, relasi modul, dan grafik telemetri dibedah langsung dari source code."
+    },
+    {
+      "id": "05",
+      "sceneKey": "S05_ModeTutorialGuided",
+      "stage": "/inventory",
+      "modes": ["--tutorial", "--slow_mode", "--scroll_pop_up", "--cursor_spot", "--caption"],
+      "cueWords": ["tutorial", "filter", "kursor", "subtitle"],
+      "breathAfterSec": 0.34,
+      "text": "Untuk panduan, mode tutorial melambat ke sembilan puluh enam BPM. Pilihan filter bergulir, kursor klik presisi, lengkap dengan subtitle aktif."
+    },
+    {
+      "id": "06",
+      "sceneKey": "S06_DeepMacroDashboardCinema",
+      "stage": "/dashboard (deep-macro)",
+      "modes": ["--tilt_shift_macro", "--lens_focus", "--camera_zoom", "--smooth_camera", "--highlight-inplace", "--border_beam", "--number_animation", "--chart_animation"],
+      "cueWords": ["tilt-zoom", "dashboard", "omzet", "grafik"],
+      "breathAfterSec": 0.30,
+      "text": "Kamera tilt-zoom menyelam jauh ke dashboard asli. Fokus lensa mengunci kartu omzet, angka Rupiah, sampai grafik penjualan bergerak serentak."
+    },
+    {
+      "id": "07",
+      "sceneKey": "S07_MultiRouteCameraChoreo",
+      "stage": "/inventory + /mapping",
+      "modes": ["--cut_scene", "--camera_angle", "--camera_movement", "--motion_curve", "--highlight-annotated", "--macro_popup", "--highlight-popup"],
+      "cueWords": ["lintas", "stok", "laba"],
+      "breathAfterSec": 0.32,
+      "text": "Transisi menyapu mulus lintas halaman. Sudut tiga dimensi berputar menyorot stok kritis dan mengangkat kartu laba ke depan lensa."
+    },
+    {
+      "id": "08",
+      "sceneKey": "S08_DaylightNeumorphicTouch",
+      "stage": "daylight-neu",
+      "modes": ["--touch_mode_effect", "--morph_button", "--liquid_card"],
+      "cueWords": ["terang", "taktil", "morph", "liquid"],
+      "breathAfterSec": 0.28,
+      "text": "Beralih ke tema terang. Setiap tombol terasa taktil, morph button berpindah status tanpa bias cahaya, ditemani kartu liquid yang dinamis."
+    },
+    {
+      "id": "09",
+      "sceneKey": "S09_LightNotificationsAndScroll",
+      "stage": "daylight-neu",
+      "modes": ["--stacked_notifications", "--edge_blur", "--slide_animation", "--stacking_content"],
+      "cueWords": ["Notifikasi", "gulir", "SKU"],
+      "breathAfterSec": 0.32,
+      "text": "Notifikasi audit mekar berurutan, tepi daftar gulir memburam lembut, sementara tumpukan kartu SKU bergantian maju ke depan fokus."
+    },
+    {
+      "id": "10",
+      "sceneKey": "S10_CarouselFanAndGlobe",
+      "stage": "deep-space",
+      "modes": ["--carousel_3d", "--arc_fan", "--3D_galery_motion", "--particle_globe"],
+      "cueWords": ["carousel", "kipas", "orbit", "globe"],
+      "breathAfterSec": 0.30,
+      "text": "Di panggung ruang tiga dimensi, carousel, kipas kartu, dan orbit modul berputar mengelilingi globe partikel di ruang gelap."
+    },
+    {
+      "id": "11",
+      "sceneKey": "S11_NavigationAndMobile3D",
+      "stage": "editorial-spotlight",
+      "modes": ["--portrait", "--landscape", "--swipe_action", "--bottom_sheet", "--glass_tabs", "--dock_magnify"],
+      "cueWords": ["portrait", "ponsel", "sheet", "dock"],
+      "breathAfterSec": 0.32,
+      "text": "Siap untuk format portrait dan landscape. Tampilan ponsel tiga dimensi lengkap dengan usap layar, bottom sheet, tab kaca, hingga dock adaptif."
+    },
+    {
+      "id": "12",
+      "sceneKey": "S12_GpuCleanupAndProTip",
+      "stage": "antigravity-graphite",
+      "modes": ["--hardware_gpu", "--auto_cleanup"],
+      "cueWords": ["GPU", "cache", "kanan"],
+      "breathAfterSec": 0.30,
+      "text": "Render lokal memakai akselerasi GPU otomatis serta langsung membersihkan cache. Gunakan model rata kanan agar hasilnya paling tajam."
+    },
+    {
+      "id": "13",
+      "sceneKey": "S13_BetaOutroAndCta",
+      "stage": "obsidian-grid",
+      "modes": ["v1.0-beta", "github", "open-source"],
+      "cueWords": ["Beta", "GitHub", "cendol"],
+      "breathAfterSec": 1.50,
+      "text": "Code to Motion masih versi Beta dan terbuka untuk kontribusi. Jika bermanfaat, beri bintang di GitHub dan traktir segelas cendol."
+    }
+  ]
+}

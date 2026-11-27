@@ -13,8 +13,8 @@ from typing import Any
 DEFAULT_INDEX = pathlib.Path(__file__).resolve().parent.parent / "references" / "motion-pattern-index.json"
 
 SELECTABLE_MODES: list[dict[str, Any]] = [
-    {"group": "story", "flag": "--promo", "aliases": [], "values": "default", "component": "Storyboard", "summary": "Pain hook -> live feature payoff -> CTA outro"},
-    {"group": "story", "flag": "--explainer", "aliases": [], "values": "opt-in", "component": "SynergyNodeGraph + CinematicChart", "summary": "Visualizes architecture, connected synergy, and verified KPIs"},
+    {"group": "story", "flag": "--promo", "aliases": ["--promotion"], "values": "default", "component": "Storyboard", "summary": "Pain hook -> live feature payoff -> CTA outro"},
+    {"group": "story", "flag": "--explainer", "aliases": ["--explain"], "values": "opt-in", "component": "SynergyNodeGraph + CinematicChart", "summary": "Visualizes architecture, connected synergy, and verified KPIs"},
     {"group": "story", "flag": "--tutorial", "aliases": [], "values": "opt-in", "component": "CursorSpotOverlay + Mobile3DMockup", "summary": "Step-by-step live route and mobile flow walkthrough"},
     {"group": "story", "flag": "--extream_mode", "aliases": ["--extreme_mode"], "values": "142 BPM", "component": "resolveTempoPreset", "summary": "Fast kinetic CTA ads with 10f cuts (~155 WPM)"},
     {"group": "story", "flag": "--regular_mode", "aliases": [], "values": "default (120 BPM)", "component": "resolveTempoPreset", "summary": "Balanced marketing pacing with 16f cuts (~130 WPM)"},

@@ -1,14 +1,14 @@
 # `code-to-motion` (Motion From Your Code)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Version: v0.9.0-beta](https://img.shields.io/badge/Version-v0.9.0--beta-f59e0b?style=flat-square)](#contributing)
+[![Version: v1.0.0-beta](https://img.shields.io/badge/Version-v1.0.0--beta-f59e0b?style=flat-square)](#contributing)
 [![Remotion 4.x](https://img.shields.io/badge/Remotion-4.x-0ea5e9?style=flat-square)](https://www.remotion.dev/)
 [![Node 20+](https://img.shields.io/badge/Node.js-20%2B-10b981?style=flat-square)](https://nodejs.org/)
 [![Support on Trakteer](https://img.shields.io/badge/Support-Trakteer-be1e2d?style=flat-square)](https://teer.id/velolynx)
 
-> **Public Beta (`v0.9.0-beta`) — Open for Contributions**: `code-to-motion` is actively evolving across its motion templates, preflight UI/UX audit rules, and session optimization tools. Pull requests, bug reports, and new template ideas are warmly welcomed. See [Contributing](#10-contributing).
+> **Public Beta (`v1.0.0-beta`) - Open for Contributions**: `code-to-motion` runs at Enterprise Motion Director standard across its beat-locked audio studio (`--tight-pack`), deep macro 3D camera rigs, zero-full-beam outline primitives, preflight UI/UX audit rules, and session optimization tools. Pull requests, bug reports, and new template ideas are warmly welcomed. See [Contributing](#10-contributing).
 
-Turn live **React, Next.js, Tailwind CSS, Vanilla CSS, and mobile codebases** into studio-grade MP4 videos for **product launches (`--promo`)**, **interactive feature explainers (`--explainer`)**, and **step-by-step usage tutorials (`--tutorial`)**, powered by Remotion 4.x, WebGL 3D mobile mockups (`Mobile3DMockup`), tactile/chart/node/3D gallery motion templates, multi-provider `1.000x` voiceover, and safe **local GPU/CPU rendering** (with strictly opt-in cloud workflow templates).
+Turn live **React, Next.js, Tailwind CSS, Vanilla CSS, and mobile codebases** into studio-grade MP4 videos for **product launches (`--promo` / `--promotion`)**, **interactive feature explainers (`--explainer` / `--explain`)**, and **step-by-step usage tutorials (`--tutorial`)**, powered by Remotion 4.x, WebGL 3D mobile mockups (`Mobile3DMockup`), tactile/chart/node/3D gallery motion templates, broadcast-mastered `1.000x` voiceover, and safe **local GPU/CPU rendering** (with strictly opt-in cloud workflow templates).
 
 Instead of recording fragile screen captures or inventing generic CSS-only boxes, `code-to-motion` executes a **token-efficient 4-step exact-source audit** over your real JSX/TSX trees, design tokens, modals, tables, and workflows, compiling deterministic TSX scenes with genuine UI parity.
 
@@ -21,8 +21,8 @@ Use **`--flags`** directly in Antigravity (`agy`) or any AI coding CLI (`Use cod
 ### A. Story, Tempo, Voice, Aspect & Data Privacy Modes
 | Switch | Behavior & Config | Best Use Case |
 | :--- | :--- | :--- |
-| **`--promo`** *(Default)* | `Pain hook -> live feature payoff -> CTA outro` | Launch promos, reels, social conversion campaigns. |
-| **`--explainer`** | Architecture walkthrough, node synergy, animated charts, and verified KPIs | Clarifying multi-step logic and system integrations. |
+| **`--promo`** *(alias `--promotion`, Default)* | `Pain hook -> live feature payoff -> CTA outro` | Launch promos, reels, social conversion campaigns. |
+| **`--explainer`** *(alias `--explain`)* | Architecture walkthrough, node synergy, animated charts, and verified KPIs | Clarifying multi-step logic and system integrations. |
 | **`--tutorial`** | Click-by-click live app guidance (`CursorSpotOverlay`, `ScrollPopupSelect`, `Mobile3DMockup`) | Customer onboarding SOPs and support-ticket reduction. |
 | **`--extream_mode`** *(alias `--extreme_mode`)* | **142 BPM / ~155 WPM / 10f tight cuts** / `expo-snap` / CTA-first kinetic punch | Tight paid ad slots requiring rapid hook-to-CTA velocity. |
 | **`--regular_mode`** *(Default)* | **120 BPM / ~130 WPM / 16f cuts** / `smooth-cinematic` | Compact marketing videos balancing hooks, UI proof, and CTA. |
@@ -81,12 +81,13 @@ List all 55 switches quickly with `uv run scripts/motion_catalog_lookup.py --lis
 Every workflow locks voiceover backend, vocal delivery, data privacy mode, and compute target interactively before generating assets:
 
 1. **Selectable TTS Providers ([audio_studio.py](skills/code-to-motion/scripts/audio_studio.py))**:
+   - `--provider edge` (Microsoft Edge Neural TTS with exact `WordBoundary` timestamps for beat-locked `cueFrames` & `SyncedCaptionOverlay`, zero API key required)
    - `--provider elevenlabs` (`ELEVENLABS_API_KEY`)
    - `--provider openai` (`OPENAI_API_KEY`, `gpt-4o-mini-tts` with tone instructions)
    - `--provider local` (`--local-tts-cmd` for offline Piper, Kokoro, Coqui, or local speech CLIs)
    - `--provider custom-wav` (mix pre-recorded human audio with adaptive chord backing, SFX, and vocal ducking)
    - `--provider gemini --accept-gemini-tos` (strictly opt-in; unpaid Google AI Studio free tier allows human review/model training and is restricted in EEA, UK, and Switzerland, so paid Cloud Billing or alternate providers are recommended for commercial work; strips WAV/C2PA trailing chunks automatically)
-   - **Studio CLI Subcommands**: `budget` (`--duration`, `--tempo`), `audition`, `build` (`--cleanup-cache`), and `probe` (`ffprobe` / compact `--frame-format jpg` default proof extraction).
+   - **Studio CLI Subcommands**: `budget` (`--duration`, `--tempo`), `audition`, `build` (`--tight-pack`, `--cleanup-cache`), and `probe` (`ffprobe` / compact `--frame-format jpg` default proof extraction).
 2. **Voice Persona Flags**: Configure `--gender female|male|neutral` and `--tone cheerful|energetic|calm|serious|warm` cleanly without leaking prompt text into spoken audio.
 3. **Local-First Rendering, Windows Hybrid NVIDIA dGPU & Strictly Opt-In Cloud Template ([render_director.py](skills/code-to-motion/scripts/render_director.py))**:
    - Auto-detection discovers existing Remotion projects (`--reuse_remotion`), enforces NVIDIA dGPU on Windows hybrid laptops (`--gl=angle` + `--chromium-flags={"force_high_performance_gpu":true}` + `HKCU UserGpuPreferences`), or falls back safely to **Local CPU SwANGLE**, plus runs automatic zero-bloat cleanup (`--auto_cleanup`).
@@ -147,7 +148,7 @@ Use code-to-motion --tutorial --slow_mode --caption --data=censored --bottom_she
 ### Prerequisites
 - Node.js 20+ (`npx remotion`)
 - [`uv`](https://docs.astral.sh/uv/) + `ffmpeg` / `ffprobe`
-- Voiceover backend of choice (`ELEVENLABS_API_KEY`, `OPENAI_API_KEY`, local TTS binary such as Piper/Kokoro, pre-recorded `.wav` files, or opt-in `GEMINI_API_KEY`)
+- Voiceover backend of choice (`--provider edge` with zero API key required, `ELEVENLABS_API_KEY`, `OPENAI_API_KEY`, local TTS binary such as Piper/Kokoro, pre-recorded `.wav` files, or opt-in `GEMINI_API_KEY`)
 
 ---
 
@@ -179,7 +180,7 @@ Released under the [MIT License](LICENSE).
 
 ## 10. Contributing
 
-`code-to-motion` is currently in **Public Beta (`v0.9.0-beta`)**. Contributions of all sizes are welcome:
+`code-to-motion` is currently in **Public Beta (`v1.0.0-beta`)**. Contributions of all sizes are welcome:
 1. Fork the repository and create a topic branch (`feat/...` or `fix/...`).
 2. Keep custom UI/motion showcase components grounded in real source-code parity, zero emojis, and clean TypeScript (`npx tsc --noEmit`).
 3. Verify visual changes on both `1920x1080` (`--landscape`) and `1080x1920` (`--portrait`), then open a Pull Request or Issue with screenshots.

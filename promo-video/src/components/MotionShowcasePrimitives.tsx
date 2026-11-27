@@ -533,7 +533,6 @@ export const MorphStateButton: React.FC<{
   const successFrame = pressFrame + loadingFrames;
   const hoverEase = Easing.bezier(0.22, 1, 0.36, 1);
   const sinkEase = Easing.bezier(0.32, 0, 0.22, 1);
-  const rippleEase = Easing.bezier(0.16, 1, 0.3, 1);
 
   let pressTy = 0;
   let pressScale = 1;
@@ -582,29 +581,28 @@ export const MorphStateButton: React.FC<{
     shakeX = 9 * Math.exp(-3.6 * dt) * Math.sin(dt * Math.PI * 5);
   }
 
-  const loadingIn = interpolate(frame, [pressFrame + 2, pressFrame + 10], [0, 1], {
+  const loadingIn = interpolate(frame, [pressFrame + 5, pressFrame + 9], [0, 1], {
     ...CLAMP,
     easing: hoverEase,
   });
-  const successIn = interpolate(frame, [successFrame, successFrame + 10], [0, 1], {
+  const loadingOut = interpolate(frame, [successFrame - 4, successFrame], [1, 0], {
     ...CLAMP,
     easing: hoverEase,
   });
-  const idleOpacity = 1 - loadingIn;
-  const loadingOpacity = loadingIn * (1 - successIn);
+  const successIn = interpolate(frame, [successFrame + 1, successFrame + 7], [0, 1], {
+    ...CLAMP,
+    easing: hoverEase,
+  });
+  const idleOpacity = interpolate(frame, [pressFrame + 1, pressFrame + 5], [1, 0], {
+    ...CLAMP,
+    easing: hoverEase,
+  });
+  const loadingOpacity = loadingIn * loadingOut;
   const successOpacity = successIn;
 
-  const idleY = -6 * loadingIn;
-  const loadingY = (1 - loadingIn) * 7 - successIn * 6;
-  const successY = (1 - successIn) * 7;
-
-  const pressRipple =
-    frame >= pressFrame && frame <= pressFrame + 18
-      ? interpolate(frame, [pressFrame, pressFrame + 18], [0, 1], {
-          ...CLAMP,
-          easing: rippleEase,
-        })
-      : 0;
+  const idleY = -6 * (1 - idleOpacity);
+  const loadingY = (1 - loadingIn) * 6 - (1 - loadingOut) * 6;
+  const successY = (1 - successIn) * 6;
 
   // Smooth C2-continuous perimeter comet travel (gentle loading boost via exact raised-cosine integral)
   const boostU = interpolate(frame, [pressFrame, successFrame], [0, 1], CLAMP);
@@ -631,14 +629,10 @@ export const MorphStateButton: React.FC<{
   const pillRx = Math.max(1, Math.min(rectW, rectH) / 2);
 
   const dropY = 12 - 7 * pressDepth;
-  const dropBlur = 30 - 16 * pressDepth;
-  const dropAlpha = 0.55 - 0.1 * pressDepth;
+  const dropBlur = 28 - 14 * pressDepth;
+  const dropAlpha = 0.52 - 0.1 * pressDepth;
   const insetDark = 0.72 * pressDepth;
   const insetTopHighlight = 0.09 * (1 - pressDepth * 0.7);
-  const haloHex = Math.round(Math.max(12, Math.min(72, (0.14 + clampedSucc * 0.14 - pressDepth * 0.06) * 255)))
-    .toString(16)
-    .padStart(2, "0");
-  const activeAccent = successIn >= 0.5 ? successColor : accentColor;
 
   const renderBeamStrokeGroup = (strokeColor: string, opacityScale: number) => (
     <g opacity={opacityScale}>
@@ -652,12 +646,12 @@ export const MorphStateButton: React.FC<{
         pathLength={100}
         fill="none"
         stroke={strokeColor}
-        strokeWidth={bw + 2.0}
+        strokeWidth={bw + 1.4}
         strokeOpacity={0.28}
-        strokeDasharray="24 76"
+        strokeDasharray="18 82"
         strokeDashoffset={-beamOffset}
         strokeLinecap="round"
-        style={{ filter: "blur(1.2px)" }}
+        style={{ filter: "blur(0.8px)" }}
       />
       <rect
         x={bw / 2}
@@ -670,9 +664,9 @@ export const MorphStateButton: React.FC<{
         fill="none"
         stroke={strokeColor}
         strokeWidth={bw + 0.35}
-        strokeOpacity={0.76}
-        strokeDasharray="15 85"
-        strokeDashoffset={-((beamOffset + 6) % 100)}
+        strokeOpacity={0.82}
+        strokeDasharray="13 87"
+        strokeDashoffset={-((beamOffset + 4) % 100)}
         strokeLinecap="round"
       />
       <rect
@@ -686,9 +680,9 @@ export const MorphStateButton: React.FC<{
         fill="none"
         stroke="#ffffff"
         strokeWidth={Math.max(1.2, bw - 0.2)}
-        strokeOpacity={0.85}
-        strokeDasharray="4.5 95.5"
-        strokeDashoffset={-((beamOffset + 15) % 100)}
+        strokeOpacity={0.88}
+        strokeDasharray="4 96"
+        strokeDashoffset={-((beamOffset + 12) % 100)}
         strokeLinecap="round"
       />
     </g>
@@ -703,49 +697,14 @@ export const MorphStateButton: React.FC<{
         borderRadius: 9999,
         backgroundColor: surfaceBg,
         transform: `translate3d(${shakeX.toFixed(2)}px, ${pressTy.toFixed(2)}px, 0) scale(${totalScale.toFixed(4)})`,
-        boxShadow: `0 ${dropY.toFixed(1)}px ${dropBlur.toFixed(1)}px rgba(0, 0, 0, ${dropAlpha.toFixed(3)}), 0 0 ${(20 + 6 * clampedSucc).toFixed(1)}px ${activeAccent}${haloHex}, inset 0 ${(1 + 2 * pressDepth).toFixed(1)}px ${(1 + 5 * pressDepth).toFixed(1)}px rgba(0, 0, 0, ${insetDark.toFixed(3)}), inset 0 1px 0 rgba(255, 255, 255, ${insetTopHighlight.toFixed(3)})`,
+        boxShadow: `0 ${dropY.toFixed(1)}px ${dropBlur.toFixed(1)}px rgba(0, 0, 0, ${dropAlpha.toFixed(3)}), inset 0 ${(1 + 2 * pressDepth).toFixed(1)}px ${(1 + 5 * pressDepth).toFixed(1)}px rgba(0, 0, 0, ${insetDark.toFixed(3)}), inset 0 1px 0 rgba(255, 255, 255, ${insetTopHighlight.toFixed(3)})`,
         fontFamily,
         boxSizing: "border-box",
         overflow: "visible",
         ...style,
       }}
     >
-      {/* Inner Clipped Fill: opaque surfaceBg on parent prevents outline beam bleed */}
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          borderRadius: 9999,
-          overflow: "hidden",
-          pointerEvents: "none",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            backgroundColor: successColor,
-            opacity: Number((0.14 * clampedSucc).toFixed(3)),
-          }}
-        />
-        {pressRipple > 0.001 && pressRipple < 0.999 ? (
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              top: "50%",
-              width: Math.max(width, 160),
-              height: Math.max(width, 160),
-              marginLeft: -Math.max(width, 160) / 2,
-              marginTop: -Math.max(width, 160) / 2,
-              borderRadius: 9999,
-              background: `radial-gradient(circle, ${accentColor}55 0%, ${accentColor}18 55%, transparent 74%)`,
-              transform: `scale(${(0.18 + pressRipple * 1.15).toFixed(4)})`,
-              opacity: Number((Math.pow(1 - pressRipple, 1.8) * 0.24).toFixed(3)),
-            }}
-          />
-        ) : null}
-      </div>
+      {/* Solid opaque interior: strict outline-only perimeter beam with zero interior fill wash or halo bleed */}
 
       {/* Crossfading Button Content States */}
       <div

@@ -35,7 +35,7 @@ export const CursorSpotOverlay: React.FC<{
   effect = "water_ripple",
   spotColor = "rgba(59, 130, 246, 0.24)",
   accentColor = "#60a5fa",
-  spotRadius = 110,
+  spotRadius = 58,
   cursorSize = 30,
   show = true,
   zIndex = 65,
@@ -43,6 +43,9 @@ export const CursorSpotOverlay: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   if (!show || waypoints.length === 0) return null;
+  const safeRadius = Math.min(92, Math.max(36, spotRadius));
+  const tipX = (4.5 * cursorSize) / 28;
+  const tipY = (3.2 * cursorSize) / 28;
 
   const sorted = [...waypoints].sort((a, b) => a.frame - b.frame);
   let curX = sorted[0].x;
@@ -139,17 +142,29 @@ export const CursorSpotOverlay: React.FC<{
       <div
         style={{
           position: "absolute",
-          left: curX - spotRadius,
-          top: curY - spotRadius,
-          width: spotRadius * 2,
-          height: spotRadius * 2,
+          left: curX - safeRadius,
+          top: curY - safeRadius,
+          width: safeRadius * 2,
+          height: safeRadius * 2,
           borderRadius: 9999,
-          background:
-            effect === "back_glow"
-              ? `radial-gradient(circle, ${accentColor}55 0%, ${spotColor} 45%, transparent 74%)`
-              : `radial-gradient(circle, ${spotColor} 0%, transparent 72%)`,
-          filter: "blur(10px)",
+          background: `radial-gradient(circle, ${spotColor} 0%, transparent 65%)`,
+          opacity: effect === "back_glow" ? 0.28 : 0.18,
+          filter: "blur(14px)",
           transform: `scale(${spotScaleX.toFixed(3)}, ${spotScaleY.toFixed(3)})`,
+        }}
+      />
+
+      <div
+        style={{
+          position: "absolute",
+          left: curX - 12,
+          top: curY - 12,
+          width: 24,
+          height: 24,
+          borderRadius: 9999,
+          border: `1.5px solid ${accentColor}`,
+          opacity: 0.48,
+          transform: `scale(${clickDip.toFixed(3)})`,
         }}
       />
 
@@ -158,15 +173,15 @@ export const CursorSpotOverlay: React.FC<{
           <div
             style={{
               position: "absolute",
-              left: curX - 58,
-              top: curY - 58,
-              width: 116,
-              height: 116,
+              left: curX - 42,
+              top: curY - 42,
+              width: 84,
+              height: 84,
               borderRadius: 9999,
               border:
                 effect === "highlighted_animated_prismatic_line"
                   ? "3px solid transparent"
-                  : `2.4px solid ${accentColor}`,
+                  : `2.2px solid ${accentColor}`,
               background:
                 effect === "highlighted_animated_prismatic_line"
                   ? `conic-gradient(from ${prismSpin}deg, #38bdf8, #818cf8, #f472b6, #34d399, #38bdf8)`
@@ -178,21 +193,21 @@ export const CursorSpotOverlay: React.FC<{
                   ? "radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px))"
                   : undefined,
               opacity: Math.pow(1 - rippleT, 1.65) * 0.9,
-              transform: `scale(${(0.18 + rippleT * 1.15).toFixed(4)})`,
+              transform: `scale(${(0.22 + rippleT * 1.05).toFixed(4)})`,
             }}
           />
           {effect === "water_ripple" && nearestClickDt >= 4 ? (
             <div
               style={{
                 position: "absolute",
-                left: curX - 58,
-                top: curY - 58,
-                width: 116,
-                height: 116,
+                left: curX - 42,
+                top: curY - 42,
+                width: 84,
+                height: 84,
                 borderRadius: 9999,
                 border: "1.6px solid rgba(255, 255, 255, 0.55)",
                 opacity: Math.pow(1 - secondaryRippleT, 1.65) * 0.65,
-                transform: `scale(${(0.14 + secondaryRippleT * 0.96).toFixed(4)})`,
+                transform: `scale(${(0.18 + secondaryRippleT * 0.9).toFixed(4)})`,
               }}
             />
           ) : null}
@@ -202,10 +217,10 @@ export const CursorSpotOverlay: React.FC<{
       <div
         style={{
           position: "absolute",
-          left: curX - 3,
-          top: curY - 2,
+          left: curX - tipX,
+          top: curY - tipY,
           transform: `scale(${clickDip.toFixed(3)})`,
-          transformOrigin: "3px 2px",
+          transformOrigin: `${tipX.toFixed(1)}px ${tipY.toFixed(1)}px`,
           filter: "drop-shadow(0 6px 12px rgba(0, 0, 0, 0.72))",
         }}
       >

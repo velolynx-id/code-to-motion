@@ -4,6 +4,7 @@
 #   "numpy>=1.26.0",
 #   "scipy>=1.11.0",
 #   "requests>=2.31.0",
+#   "edge-tts>=7.0.0",
 # ]
 # ///
 """
@@ -13,7 +14,7 @@ Subcommands:
   budget    Compute dynamic per-scene frame budgets, transition overlaps, and WPM
             spoken-word limits for --duration + --tempo (extreme|regular|slow).
   audition  Sample 1.000x voiceover candidates across selectable TTS providers
-            (elevenlabs, openai, local, gemini opt-in) with gender & tone control.
+            (edge, elevenlabs, openai, local, gemini opt-in) with gender & tone control.
   build     Synthesize or import all storyboard beats, strip WAV/C2PA noise chunks,
             level vocal RMS, mix procedural ambient score + sidechain + SFX, and
             write a 44.1 kHz Stereo WAV master + Remotion manifest (.ts or .json).
@@ -24,6 +25,7 @@ Subcommands:
 from __future__ import annotations
 
 import argparse
+import asyncio
 import base64
 import io
 import json
@@ -46,14 +48,15 @@ from scipy import signal
 
 SR = 44100
 GEMINI_SR = 24000
-MIN_REQUEST_INTERVAL_SEC = 2.2
+MIN_REQUEST_INTERVAL_SEC = 6.2
 DEFAULT_GEMINI_MODELS = [
-    "gemini-3.1-flash-tts-preview",
-    "gemini-3.8-flash-tts",
+    "gemini-2.5-pro-preview-tts",
     "gemini-2.5-flash-preview-tts",
-    "gemini-3.8-flash-lite-tts",
+    "gemini-3.8-flash-tts",
+    "gemini-3.1-flash-tts-preview",
 ]
 LOCK_PATH = Path(tempfile.gettempdir()) / "cinematic_motion_gemini_tts.lock"
+_EXHAUSTED_GEMINI_MODELS: set[str] = set()
 
 TEMPO_PRESETS: dict[str, dict[str, Any]] = {
     "extreme": {"name": "extream_mode", "bpm": 142, "wpm": 155.0, "transition_frames": 10},
@@ -66,6 +69,12 @@ DEFAULT_OPENAI_VOICE_BY_GENDER = {
     "female": "nova",
     "male": "onyx",
     "neutral": "alloy",
+}
+
+DEFAULT_EDGE_VOICE_BY_GENDER = {
+    "female": "id-ID-GadisNeural",
+    "male": "id-ID-ArdiNeural",
+    "neutral": "id-ID-GadisNeural",
 }
 
 
@@ -206,18 +215,21 @@ def normalize_gemini_director_prompt(
     gender: str = "neutral",
     tone: str = "cheerful",
 ) -> str:
-    """Prevents lite/preview Gemini TTS models from reading long director instructions aloud."""
+    """Preserves full language/accent direction on pro/flash Gemini TTS without prompt leak."""
     tone_clean = (tone or "cheerful").strip()
     if "lite" in model.lower():
         return ""
-    if model.startswith("gemini-2.5"):
-        return f"Say in a {tone_clean}, smiling voice:"
     base = (director_prompt or "").strip()
     if not base:
-        return build_tone_instruction(tone_clean, gender)
-    if tone_clean and tone_clean.lower() not in base.lower():
-        return f"{build_tone_instruction(tone_clean, gender)} {base}"
-    return base
+        clean_dir = build_tone_instruction(tone_clean, gender).rstrip(":").strip()
+    elif tone_clean and tone_clean.lower() not in base.lower():
+        clean_dir = f"{build_tone_instruction(tone_clean, gender)} {base}"
+    else:
+        clean_dir = base
+    return (
+        f"Director note (do not read aloud): {clean_dir}\n"
+        "Read ONLY the transcript below naturally:"
+    )
 
 
 def require_gemini_tos_consent(accepted: bool) -> None:
@@ -241,29 +253,36 @@ def synthesize_gemini_clip(
     gender: str = "neutral",
     tone: str = "cheerful",
 ) -> np.ndarray:
-    """Synthesizes a Gemini TTS clip, caches clean native-rate PCM, and returns 44.1 kHz audio (1.000x)."""
-    active_models = models or DEFAULT_GEMINI_MODELS
+    """Synthesizes a Gemini TTS clip, checks for prompt-leak duration anomalies, and returns 44.1 kHz audio (1.000x)."""
+    active_models = [m for m in (models or DEFAULT_GEMINI_MODELS) if m not in _EXHAUSTED_GEMINI_MODELS]
+    if not active_models:
+        active_models = list(models or DEFAULT_GEMINI_MODELS)
     last_error = ""
+    words = max(1, len(text.split()))
+    max_reasonable_sec = max(4.5, words * 0.72 + 2.0)
 
-    for model in active_models:
+    for m_idx, model in enumerate(active_models):
         active_prompt = normalize_gemini_director_prompt(director_prompt, model, gender, tone)
-        full_prompt = (
-            (active_prompt.rstrip() + "\n\n" + text.strip())
-            if active_prompt.strip()
-            else text.strip()
-        )
-        payload = {
-            "contents": [{"parts": [{"text": full_prompt}]}],
-            "generationConfig": {
-                "responseModalities": ["AUDIO"],
-                "speechConfig": {
-                    "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}
-                },
-            },
-        }
+        minimal_prompt_override = False
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
         for attempt in range(1, 5):
+            if minimal_prompt_override:
+                full_prompt = f"Read ONLY this line naturally in Indonesian:\n\n{text.strip()}"
+            elif active_prompt.strip():
+                full_prompt = active_prompt.rstrip() + "\n\n" + text.strip()
+            else:
+                full_prompt = text.strip()
+            payload = {
+                "contents": [{"parts": [{"text": full_prompt}]}],
+                "generationConfig": {
+                    "responseModalities": ["AUDIO"],
+                    "speechConfig": {
+                        "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}
+                    },
+                },
+            }
+
             acquire_rate_limit_slot()
             try:
                 resp = requests.post(url, params={"key": api_key}, json=payload, timeout=90)
@@ -289,6 +308,29 @@ def synthesize_gemini_clip(
                 print(f"  [tts] model={model} format={fmt_tag} mime={mime or 'unspecified'}", file=sys.stderr)
 
                 pcm, src_sr = decode_tts_payload(raw_bytes, mime)
+                nz = np.where(np.abs(pcm) > 0.012)[0]
+                active_dur = ((nz[-1] - nz[0]) / src_sr) if nz.size > 0 else (pcm.size / src_sr)
+                if active_dur > max_reasonable_sec:
+                    if not minimal_prompt_override:
+                        print(
+                            f"  [warn] Gemini prompt-leak check triggered on {model} ({active_dur:.2f}s > {max_reasonable_sec:.2f}s for {words} words); retrying minimal instruction...",
+                            file=sys.stderr,
+                        )
+                        minimal_prompt_override = True
+                        last_error = f"Duration anomaly {active_dur:.2f}s on {model}"
+                        continue
+                    if m_idx < len(active_models) - 1:
+                        print(
+                            f"  [warn] Repeated duration anomaly ({active_dur:.2f}s) on {model}; trying fallback model...",
+                            file=sys.stderr,
+                        )
+                        last_error = f"Duration anomaly {active_dur:.2f}s on {model}"
+                        break
+                    print(
+                        f"  [warn] Last fallback model {model} returned {active_dur:.2f}s for {words} words; keeping best clip.",
+                        file=sys.stderr,
+                    )
+
                 write_mono_wav(out_wav_raw, pcm, src_sr)
                 return resample_to_master(pcm, src_sr)
 
@@ -297,12 +339,13 @@ def synthesize_gemini_clip(
                 lower = body_snippet.lower()
                 if "perday" in lower or "per day" in lower or "limit: 0" in lower:
                     print(
-                        f"[rate-limit] {model} daily quota reached, switching fallback model...",
+                        f"[rate-limit] {model} daily quota reached, caching exhaustion & switching fallback model...",
                         file=sys.stderr,
                     )
+                    _EXHAUSTED_GEMINI_MODELS.add(model)
                     last_error = f"HTTP 429 from {url}: {body_snippet}"
                     break
-                wait = min(20, 4 * attempt)
+                wait = min(35, 10 * attempt)
                 print(f"[retry {attempt}/4] {model} HTTP 429, waiting {wait}s...", file=sys.stderr)
                 time.sleep(wait)
                 last_error = body_snippet
@@ -432,6 +475,98 @@ def synthesize_local_clip(
     return resample_to_master(pcm, src_sr)
 
 
+def synthesize_edge_clip(
+    text: str,
+    voice: str,
+    out_wav_raw: Path,
+    rate: str = "+10%",
+    pitch: str = "+1Hz",
+    gender: str = "neutral",
+) -> tuple[np.ndarray, list[dict[str, Any]]]:
+    """Synthesizes neural speech via Microsoft Edge TTS with exact WordBoundary telemetry."""
+    import edge_tts
+
+    chosen_voice = voice.strip() if ("Neural" in voice or "-" in voice) else DEFAULT_EDGE_VOICE_BY_GENDER.get(gender, "id-ID-GadisNeural")
+    words_cache = out_wav_raw.with_suffix(".words.json")
+    out_wav_raw.parent.mkdir(parents=True, exist_ok=True)
+    tmp_mp3 = out_wav_raw.with_suffix(".tmp.mp3")
+
+    async def _run() -> tuple[bytes, list[dict[str, Any]]]:
+        communicate = edge_tts.Communicate(
+            text,
+            chosen_voice,
+            rate=rate,
+            pitch=pitch,
+            boundary="WordBoundary",
+        )
+        audio_chunks: list[bytes] = []
+        boundaries: list[dict[str, Any]] = []
+        async for chunk in communicate.stream():
+            ctype = chunk.get("type")
+            if ctype == "audio":
+                data = chunk.get("data")
+                if data:
+                    audio_chunks.append(data)
+            elif ctype == "WordBoundary":
+                offset_s = float(chunk.get("offset", 0)) / 10_000_000.0
+                dur_s = float(chunk.get("duration", 0)) / 10_000_000.0
+                boundaries.append(
+                    {
+                        "word": str(chunk.get("text", "")).strip(),
+                        "startSec": round(offset_s, 4),
+                        "endSec": round(offset_s + dur_s, 4),
+                    }
+                )
+        return b"".join(audio_chunks), boundaries
+
+    try:
+        mp3_bytes, word_timings = asyncio.run(_run())
+        if not mp3_bytes:
+            raise RuntimeError(f"Edge TTS returned empty audio stream for voice {chosen_voice}")
+        tmp_mp3.write_bytes(mp3_bytes)
+        _, ffmpeg_bin = find_ffmpeg_tools()
+        res = subprocess.run(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-v",
+                "error",
+                "-i",
+                str(tmp_mp3),
+                "-ar",
+                str(SR),
+                "-ac",
+                "1",
+                "-c:a",
+                "pcm_s16le",
+                str(out_wav_raw),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if res.returncode != 0 or not out_wav_raw.exists():
+            raise RuntimeError(f"ffmpeg MP3->WAV decode failed ({res.returncode}): {res.stderr}")
+        words_cache.write_text(json.dumps(word_timings, indent=2), encoding="utf-8")
+    finally:
+        tmp_mp3.unlink(missing_ok=True)
+
+    pcm, src_sr = decode_tts_payload(out_wav_raw.read_bytes(), "audio/wav")
+    write_mono_wav(out_wav_raw, pcm, src_sr)
+    return resample_to_master(pcm, src_sr), word_timings
+
+
+def load_cached_word_timings(cache_wav: Path) -> list[dict[str, Any]]:
+    words_cache = cache_wav.with_suffix(".words.json")
+    if words_cache.exists():
+        try:
+            data = json.loads(words_cache.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                return data
+        except Exception:
+            return []
+    return []
+
+
 def load_cached_44k(cache_wav: Path) -> np.ndarray:
     """Loads a cached TTS clip at 44.1 kHz, healing caches that wrap RIFF/WAVE + C2PA metadata."""
     with wave.open(str(cache_wav), "rb") as wf:
@@ -446,29 +581,76 @@ def load_cached_44k(cache_wav: Path) -> np.ndarray:
     return resample_to_master(pcm, sr)
 
 
-def trim_and_polish_vocal(sig: np.ndarray, thresh: float = 0.010) -> np.ndarray:
-    """Applies clean 85 Hz HPF, silence trim, 15 ms edge fades, and uniform RMS leveling."""
-    b, a = signal.butter(2, 85.0 / (SR / 2.0), btype="high")
-    sig = signal.lfilter(b, a, sig)
+def _peaking_eq_sos(center_hz: float, gain_db: float, q: float, fs: float = SR) -> np.ndarray:
+    """Computes a stable biquad peaking EQ filter in second-order section format."""
+    if abs(gain_db) < 1e-3:
+        return np.array([[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], dtype=np.float64)
+    a_lin = 10.0 ** (gain_db / 40.0)
+    w0 = 2.0 * math.pi * center_hz / fs
+    alpha = math.sin(w0) / (2.0 * max(0.1, q))
+    cos_w0 = math.cos(w0)
+    b0 = 1.0 + alpha * a_lin
+    b1 = -2.0 * cos_w0
+    b2 = 1.0 - alpha * a_lin
+    a0 = 1.0 + alpha / a_lin
+    a1 = -2.0 * cos_w0
+    a2 = 1.0 - alpha / a_lin
+    return np.array([[b0 / a0, b1 / a0, b2 / a0, 1.0, a1 / a0, a2 / a0]], dtype=np.float64)
+
+
+def trim_and_polish_vocal_with_offset(sig: np.ndarray, thresh: float = 0.012) -> tuple[np.ndarray, float]:
+    """Broadcast vocal mastering chain returning (mastered_pcm, leading_trim_seconds)."""
+    b_hp, a_hp = signal.butter(2, 80.0 / (SR / 2.0), btype="high")
+    sig = signal.lfilter(b_hp, a_hp, sig)
+
+    sig = signal.sosfilt(_peaking_eq_sos(260.0, -1.5, 1.1, SR), sig)
+    sig = signal.sosfilt(_peaking_eq_sos(3000.0, 2.4, 1.0, SR), sig)
+
+    b_lp, a_lp = signal.butter(2, 13500.0 / (SR / 2.0), btype="low")
+    sig = signal.lfilter(b_lp, a_lp, sig)
+
+    # Smooth RMS envelope soft-knee compressor (15 ms attack window, 120 ms release, 2.6:1 above 0.16)
+    win = max(16, int(0.015 * SR))
+    rms_sq = np.convolve(sig**2, np.ones(win, dtype=np.float64) / win, mode="same")
+    env = np.sqrt(np.maximum(rms_sq, 1e-12))
+    rel_coeff = math.exp(-1.0 / (0.120 * SR))
+    env_smooth = signal.lfilter([1.0 - rel_coeff], [1.0, -rel_coeff], env)
+    comp_thr = 0.16
+    ratio = 2.6
+    over = env_smooth > comp_thr
+    gain_env = np.ones_like(env_smooth)
+    gain_env[over] = (comp_thr + (env_smooth[over] - comp_thr) / ratio) / np.maximum(env_smooth[over], 1e-9)
+    sig = sig * gain_env
 
     idx = np.where(np.abs(sig) > thresh)[0]
     if idx.size == 0:
-        return sig
-    s = max(0, int(idx[0]) - int(0.025 * SR))
-    e = min(sig.size, int(idx[-1]) + int(0.065 * SR))
+        return sig, 0.0
+    s = max(0, int(idx[0]) - int(0.020 * SR))
+    e = min(sig.size, int(idx[-1]) + int(0.050 * SR))
     clip = sig[s:e].copy()
+    lead_trim_s = s / SR
 
-    fade_n = min(int(0.015 * SR), clip.size // 4)
-    if fade_n > 0:
-        clip[:fade_n] *= np.linspace(0.0, 1.0, fade_n)
-        clip[-fade_n:] *= np.linspace(1.0, 0.0, fade_n)
+    fade_in_n = min(int(0.012 * SR), clip.size // 4)
+    fade_out_n = min(int(0.018 * SR), clip.size // 4)
+    if fade_in_n > 1:
+        u = np.linspace(0.0, 1.0, fade_in_n)
+        clip[:fade_in_n] *= 0.5 - 0.5 * np.cos(np.pi * u)
+    if fade_out_n > 1:
+        u = np.linspace(0.0, 1.0, fade_out_n)
+        clip[-fade_out_n:] *= 0.5 + 0.5 * np.cos(np.pi * u)
 
     rms = float(np.sqrt(np.mean(clip**2)) + 1e-9)
-    target_rms = 0.175
+    target_rms = 0.195
     clip = clip * (target_rms / rms)
     pk = float(np.max(np.abs(clip)))
-    if pk > 0.89:
-        clip = clip * (0.89 / pk)
+    if pk > 0.90:
+        clip = clip * (0.90 / pk)
+    return clip, lead_trim_s
+
+
+def trim_and_polish_vocal(sig: np.ndarray, thresh: float = 0.012) -> np.ndarray:
+    """Broadcast vocal mastering chain: 80 Hz HPF, de-box +3 kHz presence EQ, soft-knee compressor, tight trim, RMS leveling."""
+    clip, _ = trim_and_polish_vocal_with_offset(sig, thresh=thresh)
     return clip
 
 
@@ -494,35 +676,48 @@ def _synthesize_bpm_pad(
         if s_i >= seg_samples:
             break
         lt = np.arange(e_i - s_i, dtype=np.float64) / SR
-        env = np.minimum(lt / 0.16, 1.0) * np.minimum(((e_i - s_i) / SR - lt) / 0.22, 1.0)
+        dur_bar = max(0.05, (e_i - s_i) / SR)
+        env = np.minimum(lt / 0.24, 1.0) * np.minimum((dur_bar - lt) / 0.30, 1.0)
         chord = chords[b_idx % len(chords)]
         seg_l = np.zeros_like(lt)
         seg_r = np.zeros_like(lt)
         for ci, f in enumerate(chord):
-            det = 1.0022 if ci % 2 == 0 else 0.9978
-            seg_l += 0.14 * np.sin(2 * np.pi * f * lt) + 0.04 * np.sin(2 * np.pi * f * 2 * lt)
-            seg_r += 0.14 * np.sin(2 * np.pi * f * det * lt) + 0.04 * np.sin(2 * np.pi * f * 2 * det * lt)
+            det = 1.0018 if ci % 2 == 0 else 0.9982
+            seg_l += 0.13 * np.sin(2 * np.pi * f * lt) + 0.035 * np.sin(2 * np.pi * f * 2 * lt) + 0.012 * np.sin(2 * np.pi * f * 3 * lt)
+            seg_r += 0.13 * np.sin(2 * np.pi * f * det * lt) + 0.035 * np.sin(2 * np.pi * f * 2 * det * lt) + 0.012 * np.sin(2 * np.pi * f * 3 * det * lt)
         root = float(chord[0]) / 2.0
         beat_phase = lt % beat_sec
-        # 10 ms attack ramp prevents sub-150 Hz click/thump on each beat reset.
-        bass_pulse = 0.55 + 0.45 * np.exp(-beat_phase * 6.0) * np.minimum(beat_phase / 0.010, 1.0)
-        bass = 0.20 * np.sin(2 * np.pi * root * lt) * bass_pulse
+        # Soft warm quarter-note sub pulse with 20 ms ramp so chords breathe smoothly under voiceover.
+        bass_pulse = 0.62 + 0.38 * np.exp(-beat_phase * 4.5) * np.minimum(beat_phase / 0.020, 1.0)
+        bass = 0.14 * np.sin(2 * np.pi * root * lt) * bass_pulse
         seg_pad_l[s_i:e_i] += (seg_l + bass) * env
         seg_pad_r[s_i:e_i] += (seg_r + bass) * env
 
+    # Gentle warm Rhodes shimmer accents + subtle micro-shaker instead of piercing sine beeps
     eighth = beat_sec / 2.0
     n_steps = int(seg_sec / eighth)
+    shaker_rng = np.random.default_rng(1337)
+    b_shk, a_shk = signal.butter(2, [4200.0 / (SR / 2.0), 7800.0 / (SR / 2.0)], btype="band")
     for k in range(n_steps):
         if global_start_sec + k * eighth > pluck_stop:
             break
         s_i = int(k * eighth * SR)
-        e_i = min(seg_samples, s_i + int(0.16 * SR))
+        e_i = min(seg_samples, s_i + int(0.22 * SR))
+        if e_i <= s_i:
+            continue
         lt = np.arange(e_i - s_i, dtype=np.float64) / SR
-        freq = float(arp_notes[k % len(arp_notes)])
-        pluck = 0.075 * np.sin(2 * np.pi * freq * lt) * np.exp(-lt * 22.0)
-        pan_l = 0.65 if k % 2 == 0 else 0.35
-        seg_pad_l[s_i:e_i] += pluck * pan_l
-        seg_pad_r[s_i:e_i] += pluck * (1.0 - pan_l)
+        freq = float(arp_notes[k % len(arp_notes)]) * 0.5
+        warm_bell = (
+            0.032 * np.sin(2 * np.pi * freq * lt) + 0.008 * np.sin(2 * np.pi * freq * 2.0 * lt)
+        ) * np.minimum(lt / 0.014, 1.0) * np.exp(-lt * 11.0)
+        pan_l = 0.62 if k % 2 == 0 else 0.38
+        seg_pad_l[s_i:e_i] += warm_bell * pan_l
+        seg_pad_r[s_i:e_i] += warm_bell * (1.0 - pan_l)
+        if k % 2 == 1:
+            n_shk = e_i - s_i
+            shk = signal.lfilter(b_shk, a_shk, shaker_rng.standard_normal(n_shk)) * 0.018 * np.exp(-lt * 65.0)
+            seg_pad_l[s_i:e_i] += shk * 0.55
+            seg_pad_r[s_i:e_i] += shk * 0.45
 
     return seg_pad_l, seg_pad_r
 
@@ -586,7 +781,7 @@ def generate_music_and_sfx(storyboard: dict[str, Any]) -> tuple[np.ndarray, np.n
     else:
         pad_l, pad_r = _synthesize_bpm_pad(total_sec, bpm, chords, arp_notes, 0.0, pluck_stop)
 
-    b_lp, a_lp = signal.butter(2, 3200.0 / (SR / 2.0), btype="low")
+    b_lp, a_lp = signal.butter(2, 2100.0 / (SR / 2.0), btype="low")
     pad_l = signal.lfilter(b_lp, a_lp, pad_l)
     pad_r = signal.lfilter(b_lp, a_lp, pad_r)
 
@@ -683,11 +878,11 @@ def find_ffmpeg_tools() -> tuple[str, str]:
 
 def resolve_provider_choice(raw: str | None) -> str:
     val = (raw or "").strip().lower()
-    if val in ("elevenlabs", "openai", "local", "custom-wav", "gemini"):
+    if val in ("edge", "elevenlabs", "openai", "local", "custom-wav", "gemini"):
         return val
     if not val:
         raise RuntimeError(
-            "Voice provider not specified. Choose --provider elevenlabs | openai | local | custom-wav | gemini "
+            "Voice provider not specified. Choose --provider edge | elevenlabs | openai | local | custom-wav | gemini "
             "(note: gemini requires explicit --accept-gemini-tos)."
         )
     raise RuntimeError(f"Unsupported TTS provider: {val}")
@@ -700,7 +895,21 @@ def cmd_audition(args: argparse.Namespace) -> None:
     voices = [v.strip() for v in args.voices.split(",") if v.strip()]
     results = []
 
-    if provider == "gemini":
+    if provider == "edge":
+        rate = getattr(args, "edge_rate", "+10%") or "+10%"
+        pitch = getattr(args, "edge_pitch", "+1Hz") or "+1Hz"
+        for v in voices:
+            out_path = out_dir / f"audition_{v}.wav"
+            resampled, _ = synthesize_edge_clip(
+                text=args.text,
+                voice=v,
+                out_wav_raw=out_path,
+                rate=rate,
+                pitch=pitch,
+                gender=args.gender,
+            )
+            results.append({"voice": v, "path": str(out_path), "durationSec": round(resampled.size / SR, 3)})
+    elif provider == "gemini":
         require_gemini_tos_consent(args.accept_gemini_tos)
         key = load_secret(("GEMINI_API_KEY", "GOOGLE_API_KEY"))
         for v in voices:
@@ -744,14 +953,67 @@ def cmd_audition(args: argparse.Namespace) -> None:
         print(f"  - {item['voice']}: {item['durationSec']:.2f}s -> {item['path']}")
 
 
+def _norm_tok(token: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", token.lower())
+
+
+def _compute_cue_frames(
+    text: str,
+    cue_words: list[str] | None,
+    vo_start_frame: int,
+    vo_end_frame: int,
+    word_timings: list[dict[str, Any]] | None = None,
+    fps: int = 30,
+) -> dict[str, int]:
+    """Maps cue keywords to exact WordBoundary frame timestamps when available, else proportional text frames."""
+    out: dict[str, int] = {}
+    if not cue_words:
+        return out
+    lower_text = text.lower()
+    span = max(1, vo_end_frame - vo_start_frame)
+    t_len = max(1, len(text))
+    wt_norm = [_norm_tok(str(w.get("word", ""))) for w in (word_timings or [])]
+
+    for kw in cue_words:
+        kw_s = str(kw).strip()
+        if not kw_s:
+            continue
+        matched_f: int | None = None
+        if word_timings:
+            kw_toks = [_norm_tok(t) for t in kw_s.split() if _norm_tok(t)]
+            if kw_toks:
+                kw_joined = "".join(kw_toks)
+                n_k = len(kw_toks)
+                # 1) Exact contiguous multi-word or hyphen-joined phrase match
+                for i in range(len(wt_norm)):
+                    window_slice = wt_norm[i : min(len(wt_norm), i + n_k + 1)]
+                    if wt_norm[i : i + n_k] == kw_toks or (len(kw_joined) >= 4 and kw_joined in "".join(window_slice)):
+                        matched_f = int(round(float(word_timings[i]["startSec"]) * fps))
+                        break
+                # 2) Fallback to primary token match inside word boundaries
+                if matched_f is None:
+                    first_tok = kw_toks[0]
+                    for i, wn in enumerate(wt_norm):
+                        if wn == first_tok or (len(first_tok) >= 4 and first_tok in wn):
+                            matched_f = int(round(float(word_timings[i]["startSec"]) * fps))
+                            break
+        if matched_f is not None:
+            out[kw_s] = max(vo_start_frame, min(max(vo_start_frame, vo_end_frame - 1), matched_f))
+        else:
+            pos = lower_text.find(kw_s.lower())
+            frac = 0.0 if pos < 0 else min(0.95, max(0.0, pos / t_len))
+            out[kw_s] = int(round(vo_start_frame + frac * span))
+    return out
+
+
 def cmd_build(args: argparse.Namespace) -> None:
     sb_path = Path(args.storyboard).resolve()
     if not sb_path.exists():
         raise FileNotFoundError(f"Storyboard not found: {sb_path}")
     storyboard = json.loads(sb_path.read_text(encoding="utf-8"))
 
-    total_sec = float(storyboard["totalSec"])
-    total_samples = int(SR * total_sec)
+    fps = int(storyboard.get("fps", 30))
+    tight_pack = bool(getattr(args, "tight_pack", False) or storyboard.get("tightPack", False))
     voice = str(storyboard.get("voice", "Zephyr"))
     gender = str(args.gender or storyboard.get("voiceGender", "neutral")).lower()
     tone = str(args.tone or storyboard.get("voiceTone", "cheerful"))
@@ -767,24 +1029,21 @@ def cmd_build(args: argparse.Namespace) -> None:
     out_manifest.parent.mkdir(parents=True, exist_ok=True)
 
     raw_provider = args.provider or str(storyboard.get("provider", ""))
-    music_l, music_r, sfx_l, sfx_r = generate_music_and_sfx(storyboard)
-
-    vo_track = np.zeros(total_samples, dtype=np.float64)
-    vo_activity = np.zeros(total_samples, dtype=np.float64)
-    clips_meta: list[dict[str, Any]] = []
-    overruns: list[str] = []
-    prev_end = 0.0
+    edge_rate = str(getattr(args, "edge_rate", "") or storyboard.get("edgeRate", "+10%"))
+    edge_pitch = str(getattr(args, "edge_pitch", "") or storyboard.get("edgePitch", "+1Hz"))
     api_key: str | None = None
+    synthesized: list[dict[str, Any]] = []
 
+    # Pass 1: Load or synthesize every scene clip at native 1.000x speed and polish vocals.
     for sc in scenes:
         sid = str(sc["id"])
-        start_s = float(sc["startSec"])
-        max_end_s = float(sc["maxEndSec"])
         text = str(sc["text"])
         clip_raw = cache_dir / f"{voice}_{sid}.wav"
+        raw_words: list[dict[str, Any]] = []
 
         if args.reuse_cached and clip_raw.exists():
             raw_44k = load_cached_44k(clip_raw)
+            raw_words = load_cached_word_timings(clip_raw)
         elif raw_provider == "custom-wav":
             custom_src = sc.get("audioFile")
             src_path = (sb_path.parent / custom_src).resolve() if custom_src else (cache_dir / f"{sid}.wav")
@@ -793,9 +1052,19 @@ def cmd_build(args: argparse.Namespace) -> None:
             if not src_path.exists():
                 raise FileNotFoundError(f"Missing custom WAV for scene {sid}: {src_path}")
             raw_44k = load_cached_44k(src_path)
+            raw_words = load_cached_word_timings(src_path)
         else:
             provider = resolve_provider_choice(raw_provider)
-            if provider == "gemini":
+            if provider == "edge":
+                raw_44k, raw_words = synthesize_edge_clip(
+                    text=text,
+                    voice=voice,
+                    out_wav_raw=clip_raw,
+                    rate=str(sc.get("edgeRate") or edge_rate),
+                    pitch=str(sc.get("edgePitch") or edge_pitch),
+                    gender=gender,
+                )
+            elif provider == "gemini":
                 require_gemini_tos_consent(args.accept_gemini_tos or bool(storyboard.get("acceptGeminiTos", False)))
                 if api_key is None:
                     api_key = load_secret(("GEMINI_API_KEY", "GOOGLE_API_KEY"))
@@ -838,35 +1107,220 @@ def cmd_build(args: argparse.Namespace) -> None:
             else:
                 raise RuntimeError(f"Unsupported TTS provider: {provider}")
 
-        clip = trim_and_polish_vocal(raw_44k)
-        dur = clip.size / SR
-        end_s = start_s + dur
+        clip, lead_trim_s = trim_and_polish_vocal_with_offset(raw_44k)
+        synthesized.append(
+            {
+                "sc": sc,
+                "clip": clip,
+                "dur": clip.size / SR,
+                "raw_words": raw_words,
+                "lead_trim_s": lead_trim_s,
+            }
+        )
+
+    # Pass 2: Audio-First Tight Packing (deterministic integer-frame scene windows + zero dead air).
+    placements: list[dict[str, Any]] = []
+    auto_cut_secs: list[float] = []
+    scene_bounds_sec: dict[str, tuple[float, float]] = {}
+
+    if tight_pack:
+        lead_in_s = float(storyboard.get("leadInSec", 0.25))
+        default_breath = float(storyboard.get("defaultBreathSec", 0.30))
+        outro_tail_s = float(storyboard.get("outroTailSec", 1.50))
+        cursor_s = lead_in_s
+        prev_cut_f = 0
+
+        for i, item in enumerate(synthesized):
+            sc = item["sc"]
+            dur = float(item["dur"])
+            sid = str(sc["id"])
+            scene_key = str(sc.get("sceneKey") or f"S{sid}")
+            is_last = i == len(synthesized) - 1
+
+            vo_start_s = cursor_s
+            vo_end_s = vo_start_s + dur
+            scene_start_f = prev_cut_f
+
+            if is_last:
+                total_frames = int(math.ceil((vo_end_s + outro_tail_s) * fps))
+                total_sec = total_frames / fps
+                scene_end_f = total_frames
+                max_end_s = total_sec
+            else:
+                breath_after = float(sc.get("breathAfterSec", default_breath))
+                if breath_after > 0.80 and not sc.get("allowLongPause", False):
+                    raise RuntimeError(
+                        f"Dead-air gap too wide after scene {sid} ({breath_after:.2f}s > 0.80s); reduce breathAfterSec or set allowLongPause=true."
+                    )
+                pre_cut_s = min(0.16, max(0.06, breath_after * 0.45))
+                cut_f = max(prev_cut_f + 24, int(math.ceil(vo_end_s * fps)), int(round((vo_end_s + pre_cut_s) * fps)))
+                scene_end_f = cut_f
+                max_end_s = cut_f / fps
+                next_vo_start = max(vo_end_s + breath_after, (cut_f + 4) / fps)
+                if next_vo_start - vo_end_s > 0.80 and not sc.get("allowLongPause", False):
+                    next_vo_start = min(vo_end_s + 0.72, next_vo_start)
+                cursor_s = next_vo_start
+                prev_cut_f = cut_f
+                auto_cut_secs.append(round(cut_f / fps, 3))
+
+            s_win_start = scene_start_f / fps
+            s_win_end = scene_end_f / fps
+            scene_bounds_sec[sid] = (s_win_start, s_win_end)
+            scene_bounds_sec[scene_key] = (s_win_start, s_win_end)
+            placements.append(
+                {
+                    **item,
+                    "start_s": vo_start_s,
+                    "end_s": vo_end_s,
+                    "max_end_s": max_end_s,
+                    "scene_start_f": scene_start_f,
+                    "scene_dur_f": scene_end_f - scene_start_f,
+                    "scene_end_f": scene_end_f,
+                    "scene_key": scene_key,
+                }
+            )
+
+        storyboard["totalSec"] = total_sec
+        if storyboard.get("autoTransitionSfx", False) and auto_cut_secs:
+            existing_ts = [float(t) for t in storyboard.get("transitions", [])]
+            for ct in auto_cut_secs:
+                if not any(abs(ct - et) < 0.30 for et in existing_ts):
+                    existing_ts.append(ct)
+            storyboard["transitions"] = sorted(existing_ts)
+
+        raw_bpm_segs = storyboard.get("bpmSegments") or []
+        resolved_bpm_segs = []
+        for seg in raw_bpm_segs:
+            seg_copy = dict(seg)
+            if "startScene" in seg_copy and str(seg_copy["startScene"]) in scene_bounds_sec:
+                seg_copy["startSec"] = scene_bounds_sec[str(seg_copy["startScene"])][0]
+            if "endScene" in seg_copy and str(seg_copy["endScene"]) in scene_bounds_sec:
+                seg_copy["endSec"] = scene_bounds_sec[str(seg_copy["endScene"])][1]
+            resolved_bpm_segs.append(seg_copy)
+        if resolved_bpm_segs:
+            storyboard["bpmSegments"] = resolved_bpm_segs
+    else:
+        total_sec = float(storyboard["totalSec"])
+        total_frames = int(round(total_sec * fps))
+        for item in synthesized:
+            sc = item["sc"]
+            dur = float(item["dur"])
+            sid = str(sc["id"])
+            scene_key = str(sc.get("sceneKey") or f"S{sid}")
+            start_s = float(sc["startSec"])
+            max_end_s = float(sc["maxEndSec"])
+            s_f = int(round(start_s * fps))
+            e_f = int(round(max_end_s * fps))
+            placements.append(
+                {
+                    **item,
+                    "start_s": start_s,
+                    "end_s": start_s + dur,
+                    "max_end_s": max_end_s,
+                    "scene_start_f": s_f,
+                    "scene_dur_f": max(1, e_f - s_f),
+                    "scene_end_f": e_f,
+                    "scene_key": scene_key,
+                }
+            )
+
+    total_samples = int(round(total_sec * SR))
+    music_l, music_r, sfx_l, sfx_r = generate_music_and_sfx(storyboard)
+
+    vo_track = np.zeros(total_samples, dtype=np.float64)
+    vo_activity = np.zeros(total_samples, dtype=np.float64)
+    clips_meta: list[dict[str, Any]] = []
+    scene_windows: dict[str, dict[str, Any]] = {}
+    overruns: list[str] = []
+    prev_end = 0.0
+
+    for pl in placements:
+        sc = pl["sc"]
+        clip = pl["clip"]
+        dur = float(pl["dur"])
+        sid = str(sc["id"])
+        scene_key = str(pl["scene_key"])
+        text = str(sc["text"])
+        start_s = float(pl["start_s"])
+        end_s = float(pl["end_s"])
+        max_end_s = float(pl["max_end_s"])
         breath = start_s - prev_end if prev_end > 0 else start_s
 
-        if end_s > max_end_s:
-            overruns.append(f"Scene {sid}: {end_s:.2f}s > {max_end_s:.2f}s (dur={dur:.2f}s)")
+        if end_s > max_end_s + 1e-4:
+            overruns.append(f"Scene {sid} ({scene_key}): {end_s:.2f}s > {max_end_s:.2f}s (dur={dur:.2f}s)")
 
-        s_idx = int(start_s * SR)
+        s_idx = int(round(start_s * SR))
         e_idx = min(total_samples, s_idx + clip.size)
         if e_idx > s_idx:
             vo_track[s_idx:e_idx] += clip[: e_idx - s_idx]
-            d_s = max(0, s_idx - int(0.15 * SR))
-            d_e = min(total_samples, e_idx + int(0.22 * SR))
+            d_s = max(0, s_idx - int(0.14 * SR))
+            d_e = min(total_samples, e_idx + int(0.18 * SR))
             vo_activity[d_s:d_e] = 1.0
 
+        vo_start_f = int(round(start_s * fps))
+        vo_end_f = int(round(end_s * fps))
+        lead_trim_s = float(pl.get("lead_trim_s", 0.0))
+        shifted_words: list[dict[str, Any]] = []
+        for wt in (pl.get("raw_words") or []):
+            w_text = str(wt.get("word", "")).strip()
+            if not w_text:
+                continue
+            w_s = max(start_s, min(end_s, start_s + float(wt.get("startSec", 0.0)) - lead_trim_s))
+            w_e = max(w_s + 0.04, min(end_s, start_s + float(wt.get("endSec", 0.0)) - lead_trim_s))
+            shifted_words.append(
+                {
+                    "word": w_text,
+                    "startSec": round(w_s, 3),
+                    "endSec": round(w_e, 3),
+                }
+            )
+        modes = [str(m) for m in (sc.get("modes") or [])]
+        stage = str(sc.get("stage") or "")
+        cue_frames = _compute_cue_frames(
+            text,
+            sc.get("cueWords"),
+            vo_start_f,
+            vo_end_f,
+            word_timings=shifted_words or None,
+            fps=fps,
+        )
+
         print(
-            f"  S{sid}: {start_s:5.2f}s -> {end_s:5.2f}s | dur={dur:4.2f}s | "
-            f"breath={breath:4.2f}s | headroom={max_end_s - end_s:+.2f}s | 1.000x"
+            f"  S{sid} [{scene_key}]: win={pl['scene_start_f']}..{pl['scene_end_f']}f ({pl['scene_dur_f']}f) | "
+            f"VO {start_s:5.2f}s -> {end_s:5.2f}s | dur={dur:4.2f}s | "
+            f"breath={breath:4.2f}s | headroom={max_end_s - end_s:+.2f}s | words={len(shifted_words)} | 1.000x"
         )
         prev_end = end_s
         clips_meta.append(
             {
                 "id": sid,
+                "sceneKey": scene_key,
                 "startSec": round(start_s, 3),
+                "endSec": round(end_s, 3),
                 "durationSec": round(dur, 3),
+                "startFrame": vo_start_f,
+                "endFrame": vo_end_f,
+                "durationFrames": max(1, vo_end_f - vo_start_f),
+                "modes": modes,
+                "stage": stage,
                 "text": text,
+                "cueFrames": cue_frames,
+                "wordTimings": shifted_words,
             }
         )
+        scene_windows[scene_key] = {
+            "id": sid,
+            "sceneKey": scene_key,
+            "from": int(pl["scene_start_f"]),
+            "durationInFrames": int(pl["scene_dur_f"]),
+            "startSec": round(pl["scene_start_f"] / fps, 3),
+            "endSec": round(pl["scene_end_f"] / fps, 3),
+            "voStartFrame": vo_start_f,
+            "voEndFrame": vo_end_f,
+            "modes": modes,
+            "stage": stage,
+            "cueFrames": cue_frames,
+        }
 
     if overruns:
         raise RuntimeError(
@@ -875,15 +1329,15 @@ def cmd_build(args: argparse.Namespace) -> None:
 
     win = int(0.14 * SR)
     smooth_act = np.convolve(vo_activity, np.ones(win) / win, mode="same")
-    base_bed = float(storyboard.get("musicGain", 0.30))
-    duck_amt = float(storyboard.get("duckGain", 0.16))
+    base_bed = float(storyboard.get("musicGain", 0.15))
+    duck_amt = float(storyboard.get("duckGain", 0.09))
     music_gain = base_bed - duck_amt * np.clip(smooth_act, 0.0, 1.0)
 
-    mix_l = vo_track * 0.96 + music_l * music_gain + sfx_l * 0.38
-    mix_r = vo_track * 0.96 + music_r * music_gain + sfx_r * 0.38
+    mix_l = vo_track * 0.98 + music_l * music_gain + sfx_l * 0.34
+    mix_r = vo_track * 0.98 + music_r * music_gain + sfx_r * 0.34
 
-    mix_l = np.tanh(mix_l * 1.03) * 0.95
-    mix_r = np.tanh(mix_r * 1.03) * 0.95
+    mix_l = np.tanh(mix_l * 1.02) * 0.96
+    mix_r = np.tanh(mix_r * 1.02) * 0.96
     tail = int(0.55 * SR)
     fade = np.linspace(1.0, 0.0, tail) ** 1.6
     mix_l[-tail:] *= fade
@@ -899,17 +1353,62 @@ def cmd_build(args: argparse.Namespace) -> None:
         wf.writeframes(interleaved.tobytes())
 
     if out_manifest.suffix.lower() == ".json":
-        out_manifest.write_text(json.dumps(clips_meta, indent=2), encoding="utf-8")
+        out_manifest.write_text(
+            json.dumps(
+                {
+                    "fps": fps,
+                    "totalFrames": total_frames,
+                    "totalSec": round(total_sec, 3),
+                    "clips": clips_meta,
+                    "sceneWindows": scene_windows,
+                },
+                indent=2,
+            ),
+            encoding="utf-8",
+        )
     else:
         rel_audio = storyboard.get("audioPublicPath", f"audio/{out_wav.name}")
         ts_lines = [
-            "// Auto-generated 1.000x Studio Audio Manifest",
+            "// Auto-generated 1.000x Beat-Locked Studio Audio Manifest",
+            f"export const MASTER_FPS = {fps};",
+            f"export const MASTER_TOTAL_FRAMES = {total_frames};",
+            f"export const MASTER_TOTAL_SEC = {round(total_sec, 3)};",
+            "",
+            "export interface VoiceoverWordTiming {",
+            "  word: string;",
+            "  startSec: number;",
+            "  endSec: number;",
+            "}",
+            "",
             "export interface VoiceoverSceneClip {",
             "  id: string;",
+            "  sceneKey: string;",
             "  file: string;",
             "  startSec: number;",
+            "  endSec: number;",
             "  durationSec: number;",
+            "  startFrame: number;",
+            "  endFrame: number;",
+            "  durationFrames: number;",
+            "  modes: string[];",
+            "  stage: string;",
             "  text: string;",
+            "  cueFrames: Record<string, number>;",
+            "  wordTimings?: VoiceoverWordTiming[];",
+            "}",
+            "",
+            "export interface SceneWindowSpec {",
+            "  id: string;",
+            "  sceneKey: string;",
+            "  from: number;",
+            "  durationInFrames: number;",
+            "  startSec: number;",
+            "  endSec: number;",
+            "  voStartFrame: number;",
+            "  voEndFrame: number;",
+            "  modes: string[];",
+            "  stage: string;",
+            "  cueFrames: Record<string, number>;",
             "}",
             "",
         ]
@@ -917,9 +1416,13 @@ def cmd_build(args: argparse.Namespace) -> None:
         ts_lines.append(
             f"export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = {json.dumps(enr, indent=2)};"
         )
+        ts_lines.append("")
+        ts_lines.append(
+            f"export const SCENE_WINDOWS: Record<string, SceneWindowSpec> = {json.dumps(scene_windows, indent=2)};"
+        )
         out_manifest.write_text("\n".join(ts_lines) + "\n", encoding="utf-8")
 
-    print(f"Success! Wrote studio master WAV ({total_sec:.2f}s) to: {out_wav}")
+    print(f"Success! Wrote studio master WAV ({total_sec:.2f}s / {total_frames}f @ {fps}fps) to: {out_wav}")
     print(f"Success! Wrote timing manifest to: {out_manifest}")
 
     if getattr(args, "cleanup_cache", False) and cache_dir.exists():
@@ -927,6 +1430,8 @@ def cmd_build(args: argparse.Namespace) -> None:
         for cached_wav in cache_dir.glob("*.wav"):
             cached_wav.unlink(missing_ok=True)
             removed_wavs += 1
+        for cached_words in cache_dir.glob("*.words.json"):
+            cached_words.unlink(missing_ok=True)
         if not any(cache_dir.iterdir()):
             cache_dir.rmdir()
         if removed_wavs > 0:
@@ -1128,7 +1633,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_aud.add_argument(
         "--provider",
         required=True,
-        choices=["elevenlabs", "openai", "local", "gemini"],
+        choices=["edge", "elevenlabs", "openai", "local", "gemini"],
         help="TTS backend to synthesize sample voices with.",
     )
     p_aud.add_argument("--text", required=True, help="Sample sentence to speak.")
@@ -1137,6 +1642,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_aud.add_argument("--tone", default="cheerful", help="Vocal tone (cheerful, energetic, calm, serious, warm).")
     p_aud.add_argument("--director-prompt", default="", help="Optional additional vocal acting direction.")
     p_aud.add_argument("--local-tts-cmd", default="", help="Command template when --provider local.")
+    p_aud.add_argument("--edge-rate", default="+10%", help="Edge TTS speaking rate offset (default +10%%).")
+    p_aud.add_argument("--edge-pitch", default="+1Hz", help="Edge TTS pitch offset (default +1Hz).")
     p_aud.add_argument(
         "--accept-gemini-tos",
         action="store_true",
@@ -1151,13 +1658,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_bld.add_argument("--storyboard", required=True, help="Path to storyboard JSON.")
     p_bld.add_argument(
         "--provider",
-        choices=["elevenlabs", "openai", "local", "custom-wav", "gemini"],
+        choices=["edge", "elevenlabs", "openai", "local", "custom-wav", "gemini"],
         default="",
         help="Override TTS backend defined in storyboard.json.",
     )
     p_bld.add_argument("--gender", choices=["female", "male", "neutral"], default="", help="Override voice gender.")
     p_bld.add_argument("--tone", default="", help="Override vocal tone (cheerful, energetic, calm, serious).")
     p_bld.add_argument("--local-tts-cmd", default="", help="Command template for --provider local.")
+    p_bld.add_argument("--edge-rate", default="", help="Override Edge TTS rate offset (e.g. +10%%).")
+    p_bld.add_argument("--edge-pitch", default="", help="Override Edge TTS pitch offset (e.g. +1Hz).")
     p_bld.add_argument(
         "--accept-gemini-tos",
         action="store_true",
@@ -1170,6 +1679,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--reuse-cached",
         action="store_true",
         help="Reuse existing cached per-scene WAV files instead of calling upstream APIs.",
+    )
+    p_bld.add_argument(
+        "--tight-pack",
+        action="store_true",
+        help="Measure actual 1.000x TTS clip lengths and pack scene windows tightly without dead air, exporting SCENE_WINDOWS + cueFrames.",
     )
     p_bld.add_argument(
         "--cleanup-cache",

@@ -13,103 +13,260 @@ import { clamp, DISPLAY, MONO, SANS, type ShowcaseAspect, T } from "./theme";
 
 export type VelolynxScreenKind = "dashboard" | "inventory" | "mapping";
 
+export type StudioStageVariant =
+  | "obsidian-grid"
+  | "editorial-spotlight"
+  | "daylight-neu"
+  | "deep-space"
+  | "antigravity-graphite";
+
 /**
- * Crisp single-mode floating HUD docked at the bottom edge so upper/center real-case UI
- * stays 100% unobstructed and top kinetic chapter headers never collide.
+ * High-contrast, non-repetitive studio backdrops breaking dashboard wallpaper fatigue
+ * across dark architectural grids, editorial spotlights, Antigravity graphite, and
+ * authentic Velolynx Light Mode Neumorphic (#e9eef5) stages.
  */
-export const RealCaseModeHud: React.FC<{
-  index: number;
-  total?: number;
+export const StudioStageBackdrop: React.FC<{
+  variant: StudioStageVariant;
+  accent?: string;
+}> = ({ variant, accent = T.cyan }) => {
+  const frame = useCurrentFrame();
+  const drift = Math.sin(frame * 0.012) * 14;
+
+  if (variant === "daylight-neu") {
+    return (
+      <AbsoluteFill
+        style={{
+          background:
+            "radial-gradient(ellipse 85% 70% at 50% 24%, #f5f8fc 0%, #e9eef5 54%, #d6e0ee 100%)",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage: "radial-gradient(rgba(15, 23, 42, 0.075) 1px, transparent 1px)",
+            backgroundSize: "26px 26px",
+            opacity: 0.72,
+          }}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  if (variant === "antigravity-graphite") {
+    return (
+      <AbsoluteFill
+        style={{
+          background:
+            "radial-gradient(ellipse 78% 64% at 50% 34%, #202228 0%, #151619 58%, #0f1013 100%)",
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            backgroundImage:
+              "linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  if (variant === "deep-space") {
+    return (
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(circle at ${(42 + drift * 0.3).toFixed(1)}% 32%, rgba(167, 139, 250, 0.14) 0%, transparent 48%), radial-gradient(circle at ${(64 - drift * 0.25).toFixed(1)}% 64%, rgba(34, 211, 238, 0.12) 0%, transparent 46%), linear-gradient(180deg, #04060d 0%, #070b16 100%)`,
+        }}
+      />
+    );
+  }
+
+  if (variant === "editorial-spotlight") {
+    return (
+      <AbsoluteFill
+        style={{
+          background: `radial-gradient(ellipse 68% 54% at ${(50 + drift * 0.18).toFixed(1)}% 36%, ${accent}22 0%, rgba(15, 23, 42, 0.92) 48%, #04070e 100%)`,
+        }}
+      >
+        <div
+          style={{
+            position: "absolute",
+            left: "12%",
+            right: "12%",
+            bottom: 0,
+            height: 220,
+            background:
+              "linear-gradient(180deg, rgba(148,163,184,0.06) 0%, rgba(15,23,42,0.02) 38%, transparent 100%)",
+            borderTop: "1px solid rgba(148, 163, 184, 0.12)",
+          }}
+        />
+      </AbsoluteFill>
+    );
+  }
+
+  // obsidian-grid
+  return (
+    <AbsoluteFill
+      style={{
+        background: `radial-gradient(ellipse 75% 58% at ${(50 + drift * 0.16).toFixed(1)}% 26%, ${accent}1a 0%, #070b14 62%, #04060c 100%)`,
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          backgroundImage: "radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px)",
+          backgroundSize: "28px 28px",
+          opacity: 0.65,
+        }}
+      />
+    </AbsoluteFill>
+  );
+};
+
+export interface LayeredModeChip {
   flag: string;
-  subtitle: string;
+  activeFrom?: number;
+}
+
+/**
+ * Director telemetry bar docked at the bottom viewport edge showing the scene chapter
+ * plus actively firing layered `--mode_name` switches without blocking center stage.
+ */
+export const DirectorModeStrip: React.FC<{
+  sceneId: string;
+  totalScenes?: number;
+  title: string;
+  modes: Array<string | LayeredModeChip>;
   accent?: string;
   durationFrames: number;
   aspect: ShowcaseAspect;
-}> = ({ index, total = 55, flag, subtitle, accent = T.cyan, durationFrames, aspect }) => {
+  lightSurface?: boolean;
+}> = ({
+  sceneId,
+  totalScenes = 13,
+  title,
+  modes,
+  accent = T.cyan,
+  durationFrames,
+  aspect,
+  lightSurface = false,
+}) => {
   const frame = useCurrentFrame();
   const isPortrait = aspect === "portrait";
-  const enter = interpolate(frame, [0, 6], [0, 1], clamp);
-  const exit = interpolate(frame, [durationFrames - 5, durationFrames], [1, 0], clamp);
+  const enter = interpolate(frame, [0, 7], [0, 1], clamp);
+  const exit = interpolate(frame, [Math.max(8, durationFrames - 6), durationFrames], [1, 0], clamp);
   const opacity = Math.min(enter, exit);
   const progressPct = Math.min(100, Math.max(0, (frame / Math.max(1, durationFrames)) * 100));
+
+  const bg = lightSurface ? "rgba(255, 255, 255, 0.92)" : "rgba(13, 18, 30, 0.92)";
+  const border = lightSurface ? "rgba(15, 23, 42, 0.12)" : `${accent}55`;
+  const titleColor = lightSurface ? "#0f172a" : T.text;
+  const mutedColor = lightSurface ? "#475569" : T.textMuted;
+  const chipBg = lightSurface ? "#e2e8f0" : T.surfaceInset;
+  const activeFlagColor = lightSurface ? "#1d4ed8" : accent;
+  const activeBg = lightSurface ? "rgba(37, 99, 235, 0.14)" : `${accent}22`;
 
   return (
     <div
       style={{
         position: "absolute",
-        bottom: isPortrait ? 44 : 26,
-        left: isPortrait ? "50%" : undefined,
-        right: isPortrait ? undefined : 36,
-        transform: isPortrait
-          ? `translate3d(-50%, ${((1 - opacity) * 14).toFixed(2)}px, 0)`
-          : `translate3d(0, ${((1 - opacity) * 14).toFixed(2)}px, 0)`,
+        bottom: isPortrait ? 38 : 22,
+        left: "50%",
+        transform: `translate3d(-50%, ${((1 - opacity) * 14).toFixed(2)}px, 0)`,
         opacity,
-        width: isPortrait ? "min(860px, 90%)" : 540,
-        padding: isPortrait ? "13px 18px" : "11px 16px",
+        width: isPortrait ? "min(920px, 92%)" : "min(1340px, 90%)",
+        padding: isPortrait ? "12px 16px" : "10px 18px",
         borderRadius: 16,
-        backgroundColor: "rgba(17, 22, 34, 0.94)",
-        border: `1.5px solid ${accent}66`,
-        boxShadow: T.shadowFloating,
+        backgroundColor: bg,
+        border: `1.5px solid ${border}`,
+        boxShadow: lightSurface
+          ? "0 12px 32px rgba(15, 23, 42, 0.14)"
+          : "0 16px 40px rgba(0, 0, 0, 0.72)",
         backdropFilter: "blur(10px)",
         display: "flex",
         flexDirection: "column",
-        gap: 8,
+        gap: 7,
         zIndex: 90,
         pointerEvents: "none",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+          flexWrap: isPortrait ? "wrap" : "nowrap",
+        }}
+      >
         <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
           <span
             style={{
               fontFamily: MONO,
               fontSize: 11.5,
               fontWeight: 700,
-              color: T.textMuted,
-              backgroundColor: T.surfaceInset,
+              color: mutedColor,
+              backgroundColor: chipBg,
               padding: "3px 8px",
-              borderRadius: 8,
-              border: `1px solid ${T.borderSoft}`,
+              borderRadius: 7,
               flexShrink: 0,
             }}
           >
-            {String(index).padStart(2, "0")}/{total}
+            SCENE {sceneId}/{String(totalScenes).padStart(2, "0")}
           </span>
           <span
             style={{
-              fontFamily: MONO,
-              fontSize: isPortrait ? 16 : 15,
+              fontFamily: SANS,
+              fontSize: isPortrait ? 14 : 13.5,
               fontWeight: 700,
-              color: accent,
+              color: titleColor,
               whiteSpace: "nowrap",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
             }}
           >
-            {flag}
+            {title}
           </span>
         </div>
-        <span
-          style={{
-            fontFamily: SANS,
-            fontSize: isPortrait ? 14 : 13,
-            fontWeight: 600,
-            color: T.text,
-            textAlign: "right",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-          }}
-        >
-          {subtitle}
-        </span>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", justifyContent: isPortrait ? "flex-start" : "flex-end" }}>
+          {modes.map((m) => {
+            const flag = typeof m === "string" ? m : m.flag;
+            const activeFrom = typeof m === "string" ? 0 : (m.activeFrom ?? 0);
+            const isLit = frame >= activeFrom;
+            return (
+              <span
+                key={flag}
+                style={{
+                  fontFamily: MONO,
+                  fontSize: isPortrait ? 11.5 : 12,
+                  fontWeight: 700,
+                  padding: "3px 8px",
+                  borderRadius: 7,
+                  backgroundColor: isLit ? activeBg : chipBg,
+                  color: isLit ? activeFlagColor : mutedColor,
+                  border: `1px solid ${isLit ? `${activeFlagColor}66` : "transparent"}`,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {flag}
+              </span>
+            );
+          })}
+        </div>
       </div>
 
-      <div style={{ height: 3.5, borderRadius: 9999, backgroundColor: T.surfaceInset, overflow: "hidden" }}>
+      <div style={{ height: 3, borderRadius: 9999, backgroundColor: chipBg, overflow: "hidden" }}>
         <div
           style={{
             width: `${progressPct.toFixed(1)}%`,
             height: "100%",
             borderRadius: 9999,
-            background: `linear-gradient(90deg, ${T.primary}, ${accent})`,
+            background: `linear-gradient(90deg, ${T.primary}, ${activeFlagColor})`,
           }}
         />
       </div>
@@ -118,7 +275,7 @@ export const RealCaseModeHud: React.FC<{
 };
 
 /**
- * Full-bleed studio-grade 1:1 Velolynx App canvas inside UnifiedPageCamera (50mm oblique + tilt-shift DoF).
+ * Full-bleed studio-grade 1:1 Velolynx App canvas inside UnifiedPageCamera (50mm oblique + deep macro DoF).
  * Supports real /dashboard, /inventory, and /marketplace/mapping views with live in-DOM mode triggers.
  */
 export const FullBleedAppBackdrop: React.FC<{
@@ -128,11 +285,12 @@ export const FullBleedAppBackdrop: React.FC<{
   movement?: CameraMovementPreset;
   anglePreset?: CameraAnglePreset;
   fStop?: number;
+  focalBandPct?: number;
   baseScaleOverride?: number;
   peakScaleOverride?: number;
   focusX?: number;
   focusY?: number;
-  dimAndBlur?: number; // 0..1 when a foreground subject sits above it
+  dimAndBlur?: number;
   privacyMode?: PrivacyMode;
   animateNumbersFrom?: number;
   chartProgress?: number;
@@ -151,7 +309,8 @@ export const FullBleedAppBackdrop: React.FC<{
   screen = "dashboard",
   movement = "macro-oblique-drift",
   anglePreset,
-  fStop = 2.0,
+  fStop = 1.8,
+  focalBandPct = 34,
   baseScaleOverride,
   peakScaleOverride,
   focusX = 0,
@@ -175,8 +334,8 @@ export const FullBleedAppBackdrop: React.FC<{
     movement,
     anglePreset,
     durationFrames,
-    baseScale: baseScaleOverride ?? (isPortrait ? 1.56 : 1.14),
-    peakScale: peakScaleOverride ?? (isPortrait ? 1.72 : 1.25),
+    baseScale: baseScaleOverride ?? (isPortrait ? 1.78 : 1.38),
+    peakScale: peakScaleOverride ?? (isPortrait ? 2.15 : 1.72),
     panDistanceX: isPortrait ? 45 : 32,
     focusX,
     focusY,
@@ -226,7 +385,7 @@ export const FullBleedAppBackdrop: React.FC<{
         perceptualZoom
         fStop={fStop}
         fullBleedMacro
-        tiltShiftDof={{ enabled: true, focalCenterY: 50, focalBandPct: 40 }}
+        tiltShiftDof={{ enabled: true, focalCenterY: 50, focalBandPct }}
       >
         {screenNode}
       </UnifiedPageCamera>
@@ -234,13 +393,14 @@ export const FullBleedAppBackdrop: React.FC<{
   );
 };
 
-/** Centered frame for authentic foreground overlays when a 3D focus card lifts above the app. */
+/** Centered foreground container strictly above visibility scrims (default zIndex 20). */
 export const FloatingHeroFrame: React.FC<{
   aspect: ShowcaseAspect;
   topOffsetPortrait?: number;
   topOffsetLandscape?: number;
   maxWidthPortrait?: number;
   maxWidthLandscape?: number;
+  zIndex?: number;
   children: React.ReactNode;
 }> = ({
   aspect,
@@ -248,6 +408,7 @@ export const FloatingHeroFrame: React.FC<{
   topOffsetLandscape = 190,
   maxWidthPortrait = 900,
   maxWidthLandscape = 1140,
+  zIndex = 20,
   children,
 }) => {
   const isPortrait = aspect === "portrait";
@@ -262,6 +423,7 @@ export const FloatingHeroFrame: React.FC<{
         paddingRight: isPortrait ? 40 : 64,
         color: T.text,
         pointerEvents: "none",
+        zIndex,
       }}
     >
       <div

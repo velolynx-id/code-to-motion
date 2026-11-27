@@ -1,86 +1,84 @@
 import React from "react";
-import { AbsoluteFill, Html5Audio, Sequence, staticFile, useCurrentFrame } from "remotion";
-import { CinematicKineticText, type KineticBeat } from "../components/CinematicKineticText";
-import { SceneA1PainMismatchAndPrivacy, SceneA2FlowTempoAndStaticUi, SceneA3AntigravityWorkspacePrompt, SceneA4PreflightUiUxAudit } from "./Act1StoryAndAntigravity";
-import { Act2PartA_Shot } from "./Act2PartA_RuntimeAndTempo";
-import { Act2PartB_Shot } from "./Act2PartB_CameraAndInteractions";
-import { Act2PartC_Shot } from "./Act2PartC_DataAndShowcases";
-import { SceneC1ModelRataKananTip, SceneC2LogoAndCtaOutro } from "./Act3ModelTipAndOutro";
-import { ACT1_SHOTS, ACT3_SHOTS, ALL_55_MODE_SHOTS, DISPLAY, SANS, type ShowcaseAspect, T } from "./theme";
-
-const ACT1_BEATS: KineticBeat[] = [
-  {
-    id: "a1-hook",
-    startFrame: 6,
-    endFrame: 202,
-    line1: "Promo Sering Beda?",
-    line2Accent: "Data Sensitif Rawan Bocor.",
-    accent: "danger",
-    portraitZone: "top-hook",
-    landscapeZone: "top-left",
-  },
-];
-
-const VelolynxStageBackdrop: React.FC = () => {
-  const frame = useCurrentFrame();
-  const shift = Math.sin(frame * 0.008) * 18;
-  return (
-    <AbsoluteFill
-      style={{
-        background: `radial-gradient(ellipse 74% 64% at ${(50 + shift * 0.2).toFixed(2)}% 36%, #111c36 0%, ${T.surfaceBase} 58%, #04070e 100%)`,
-      }}
-    />
-  );
-};
+import { AbsoluteFill, Html5Audio, Sequence, staticFile } from "remotion";
+import {
+  S01_HookAndPrivacy,
+  S02_AntigravityWorkbench,
+  S03_ModePromotionExtreme,
+  S04_ModeExplainArchitecture,
+  S05_ModeTutorialGuided,
+} from "./DirectorScenesAct1";
+import {
+  S06_DeepMacroDashboardCinema,
+  S07_MultiRouteCameraChoreo,
+  S08_DaylightNeumorphicTouch,
+  S09_LightNotificationsAndScroll,
+} from "./DirectorScenesAct2";
+import {
+  S10_CarouselFanAndGlobe,
+  S11_NavigationAndMobile3D,
+  S12_GpuCleanupAndProTip,
+  S13_BetaOutroAndCta,
+} from "./DirectorScenesAct3";
+import { SANS, SCENE_WINDOWS, type ShowcaseAspect, T } from "./theme";
 
 export const ShowcaseVideo: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+  const W01 = SCENE_WINDOWS["S01_HookAndPrivacy"];
+  const W02 = SCENE_WINDOWS["S02_AntigravityWorkbench"];
+  const W03 = SCENE_WINDOWS["S03_ModePromotionExtreme"];
+  const W04 = SCENE_WINDOWS["S04_ModeExplainArchitecture"];
+  const W05 = SCENE_WINDOWS["S05_ModeTutorialGuided"];
+  const W06 = SCENE_WINDOWS["S06_DeepMacroDashboardCinema"];
+  const W07 = SCENE_WINDOWS["S07_MultiRouteCameraChoreo"];
+  const W08 = SCENE_WINDOWS["S08_DaylightNeumorphicTouch"];
+  const W09 = SCENE_WINDOWS["S09_LightNotificationsAndScroll"];
+  const W10 = SCENE_WINDOWS["S10_CarouselFanAndGlobe"];
+  const W11 = SCENE_WINDOWS["S11_NavigationAndMobile3D"];
+  const W12 = SCENE_WINDOWS["S12_GpuCleanupAndProTip"];
+  const W13 = SCENE_WINDOWS["S13_BetaOutroAndCta"];
+
   return (
     <AbsoluteFill style={{ backgroundColor: T.surfaceBase, color: T.text, fontFamily: SANS }}>
-      <VelolynxStageBackdrop />
+      <Sequence from={W01.from} durationInFrames={W01.durationInFrames}>
+        <S01_HookAndPrivacy aspect={aspect} />
+      </Sequence>
+      <Sequence from={W02.from} durationInFrames={W02.durationInFrames}>
+        <S02_AntigravityWorkbench aspect={aspect} />
+      </Sequence>
+      <Sequence from={W03.from} durationInFrames={W03.durationInFrames}>
+        <S03_ModePromotionExtreme aspect={aspect} />
+      </Sequence>
+      <Sequence from={W04.from} durationInFrames={W04.durationInFrames}>
+        <S04_ModeExplainArchitecture aspect={aspect} />
+      </Sequence>
+      <Sequence from={W05.from} durationInFrames={W05.durationInFrames}>
+        <S05_ModeTutorialGuided aspect={aspect} />
+      </Sequence>
+      <Sequence from={W06.from} durationInFrames={W06.durationInFrames}>
+        <S06_DeepMacroDashboardCinema aspect={aspect} />
+      </Sequence>
+      <Sequence from={W07.from} durationInFrames={W07.durationInFrames}>
+        <S07_MultiRouteCameraChoreo aspect={aspect} />
+      </Sequence>
+      <Sequence from={W08.from} durationInFrames={W08.durationInFrames}>
+        <S08_DaylightNeumorphicTouch aspect={aspect} />
+      </Sequence>
+      <Sequence from={W09.from} durationInFrames={W09.durationInFrames}>
+        <S09_LightNotificationsAndScroll aspect={aspect} />
+      </Sequence>
+      <Sequence from={W10.from} durationInFrames={W10.durationInFrames}>
+        <S10_CarouselFanAndGlobe aspect={aspect} />
+      </Sequence>
+      <Sequence from={W11.from} durationInFrames={W11.durationInFrames}>
+        <S11_NavigationAndMobile3D aspect={aspect} />
+      </Sequence>
+      <Sequence from={W12.from} durationInFrames={W12.durationInFrames}>
+        <S12_GpuCleanupAndProTip aspect={aspect} />
+      </Sequence>
+      <Sequence from={W13.from} durationInFrames={W13.durationInFrames}>
+        <S13_BetaOutroAndCta aspect={aspect} />
+      </Sequence>
 
-      {/* ACT 1: Pain Hooks + Antigravity 2.0 Interaction + 2-Layer Preflight Audit */}
-      <Sequence from={ACT1_SHOTS.A1.from} durationInFrames={ACT1_SHOTS.A1.durationInFrames}>
-        <SceneA1PainMismatchAndPrivacy aspect={aspect} />
-      </Sequence>
-      <Sequence from={ACT1_SHOTS.A2.from} durationInFrames={ACT1_SHOTS.A2.durationInFrames}>
-        <SceneA2FlowTempoAndStaticUi aspect={aspect} />
-      </Sequence>
-      <Sequence from={ACT1_SHOTS.A3.from} durationInFrames={ACT1_SHOTS.A3.durationInFrames}>
-        <SceneA3AntigravityWorkspacePrompt aspect={aspect} />
-      </Sequence>
-      <Sequence from={ACT1_SHOTS.A4.from} durationInFrames={ACT1_SHOTS.A4.durationInFrames}>
-        <SceneA4PreflightUiUxAudit aspect={aspect} />
-      </Sequence>
-
-      {/* ACT 2: ALL 55 --mode_name Shots - Strictly 1 Mode = 1 Dedicated Real-Case Scene (<= 2.00s each) */}
-      {ALL_55_MODE_SHOTS.map((spec) => (
-        <Sequence key={spec.flag} from={spec.from} durationInFrames={spec.durationFrames}>
-          {spec.index <= 18 ? (
-            <Act2PartA_Shot spec={spec} aspect={aspect} />
-          ) : spec.index <= 37 ? (
-            <Act2PartB_Shot spec={spec} aspect={aspect} />
-          ) : (
-            <Act2PartC_Shot spec={spec} aspect={aspect} />
-          )}
-        </Sequence>
-      ))}
-
-      {/* ACT 3: Tips Model Rata Kanan + Beta Open-Source GitHub Star & Cendol Outro */}
-      <Sequence from={ACT3_SHOTS.C1.from} durationInFrames={ACT3_SHOTS.C1.durationInFrames}>
-        <SceneC1ModelRataKananTip aspect={aspect} />
-      </Sequence>
-      <Sequence from={ACT3_SHOTS.C2.from} durationInFrames={ACT3_SHOTS.C2.durationInFrames}>
-        <SceneC2LogoAndCtaOutro aspect={aspect} />
-      </Sequence>
-
-      {/* Brief Chapter Openers only in Act 1 (zero collision with Antigravity header or mode HUD) */}
-      <CinematicKineticText
-        beats={ACT1_BEATS}
-        showContextLead={false}
-        fontSans={DISPLAY}
-      />
-
-      <Html5Audio src={staticFile("audio/showcase_135s.wav")} />
+      <Html5Audio src={staticFile("audio/director_showcase.wav")} />
     </AbsoluteFill>
   );
 };

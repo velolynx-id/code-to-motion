@@ -40,7 +40,7 @@ export const S10LogoAndCtaOutro: React.FC<{ aspect: ShowcaseAspect }> = ({ aspec
   return (
     <AbsoluteFill
       style={{
-        padding: isPortrait ? "100px 38px" : "48px 72px",
+        padding: isPortrait ? "92px 38px 206px" : "44px 72px 118px",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -79,7 +79,7 @@ export const S10LogoAndCtaOutro: React.FC<{ aspect: ShowcaseAspect }> = ({ aspec
                 border: "1px solid rgba(245, 158, 11, 0.45)",
               }}
             >
-              PUBLIC BETA · v0.9
+              PUBLIC BETA · v1.0
             </span>
           </div>
           <div

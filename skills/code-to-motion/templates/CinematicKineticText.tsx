@@ -132,9 +132,9 @@ export const KineticVisibilityScrim: React.FC<{
   zone,
   topScrimHeight,
   bottomScrimHeight,
-  showBottomCaptionScrim = true,
+  showBottomCaptionScrim = false,
   opacity = 1,
-  zIndex = 2,
+  zIndex = 1,
 }) => {
   const resolvedTopHeight = topScrimHeight ?? (isPortrait ? 480 : 324);
   const resolvedBottomHeight = bottomScrimHeight ?? (isPortrait ? 326 : 194);
@@ -407,7 +407,7 @@ export const CinematicKineticText: React.FC<{
         zone={resolvedZone}
         topScrimHeight={metrics.topScrimHeight}
         bottomScrimHeight={metrics.bottomScrimHeight}
-        showBottomCaptionScrim={isTop}
+        showBottomCaptionScrim={false}
         opacity={opacity * 0.98}
         zIndex={1}
       />

@@ -434,7 +434,7 @@ export const SynergyNodeGraph: React.FC<{
   height = 420,
   activeNodeId,
   cameraAngle = { rx: 6, ry: -5, rz: 0, perspective: 1300 },
-  fStop = 2.6,
+  fStop = 5.0,
   startFrame = 0,
   motionCurve = "ease-bicubic",
   surfaceBg = "rgba(15, 23, 42, 0.94)",
@@ -556,10 +556,10 @@ export const SynergyNodeGraph: React.FC<{
 
           const isPrimary = !activeNodeId || node.id === activeNodeId;
           const isLinked = connectedToActive.has(node.id);
-          const focusVal = isPrimary ? 1 : isLinked ? 0.78 : 0.22;
-          const blurPx = (1 - focusVal) * lens.maxBlurPx * 0.85;
-          const opacity = enterT * (0.34 + 0.66 * focusVal);
-          const scale = (0.85 + 0.15 * enterT) * (isPrimary && activeNodeId ? 1.07 : 1);
+          const focusVal = isPrimary ? 1 : isLinked ? 0.85 : 0.45;
+          const blurPx = Math.min(1.2, (1 - focusVal) * lens.maxBlurPx * 0.35);
+          const opacity = enterT * (0.72 + 0.28 * focusVal);
+          const scale = (0.88 + 0.12 * enterT) * (isPrimary && activeNodeId ? 1.07 : 1);
 
           return (
             <div

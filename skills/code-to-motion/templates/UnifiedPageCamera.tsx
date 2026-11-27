@@ -319,22 +319,22 @@ export function buildCameraMovementPath(options: {
     case "macro-oblique-drift": {
       return [
         { frame: 0, scale: startScaleOrBase(baseScale, 1.48), x: focusX + 55, y: focusY - 12, rotateX: 22, rotateY: -26, rotateZ: -8.5 },
-        { frame: midF, scale: peakScale * 1.12, x: focusX + 18, y: focusY + 4, rotateX: 17.5, rotateY: -19, rotateZ: -5.5 },
-        { frame: endF, scale: peakScale * 1.15, x: focusX - 18, y: focusY + 14, rotateX: 13, rotateY: -12, rotateZ: -2.5 },
+        { frame: midF, scale: peakScale * 1.18, x: focusX + 16, y: focusY + 4, rotateX: 17.5, rotateY: -19, rotateZ: -5.5 },
+        { frame: endF, scale: peakScale * 1.24, x: focusX - 16, y: focusY + 12, rotateX: 13, rotateY: -12, rotateZ: -2.5 },
       ];
     }
     case "macro-frog-sweep": {
       return [
-        { frame: 0, scale: Math.max(1.44, baseScale * 1.38), x: focusX - 24, y: focusY + 34, rotateX: 32, rotateY: 10, rotateZ: 3.0 },
-        { frame: midF, scale: peakScale * 1.12, x: focusX, y: focusY + 14, rotateX: 26.5, rotateY: 2, rotateZ: 0.5 },
-        { frame: endF, scale: peakScale * 1.16, x: focusX + 18, y: focusY - 6, rotateX: 21, rotateY: -6, rotateZ: -2.0 },
+        { frame: 0, scale: Math.max(1.62, baseScale * 1.48), x: focusX - 24, y: focusY + 34, rotateX: 32, rotateY: 10, rotateZ: 3.0 },
+        { frame: midF, scale: peakScale * 1.18, x: focusX, y: focusY + 14, rotateX: 26.5, rotateY: 2, rotateZ: 0.5 },
+        { frame: endF, scale: peakScale * 1.24, x: focusX + 16, y: focusY - 6, rotateX: 21, rotateY: -6, rotateZ: -2.0 },
       ];
     }
     case "macro-dutch-glide": {
       return [
-        { frame: 0, scale: Math.max(1.42, baseScale * 1.35), x: focusX - 48, y: focusY - 10, rotateX: 18, rotateY: 24, rotateZ: 7.5 },
-        { frame: midF, scale: peakScale * 1.1, x: focusX - 12, y: focusY + 4, rotateX: 14, rotateY: 16, rotateZ: 4.5 },
-        { frame: endF, scale: peakScale * 1.14, x: focusX + 18, y: focusY + 12, rotateX: 10, rotateY: 9, rotateZ: 2.0 },
+        { frame: 0, scale: Math.max(1.62, baseScale * 1.48), x: focusX - 44, y: focusY - 10, rotateX: 18, rotateY: 24, rotateZ: 7.5 },
+        { frame: midF, scale: peakScale * 1.18, x: focusX - 12, y: focusY + 4, rotateX: 14, rotateY: 16, rotateZ: 4.5 },
+        { frame: endF, scale: peakScale * 1.24, x: focusX + 16, y: focusY + 12, rotateX: 10, rotateY: 9, rotateZ: 2.0 },
       ];
     }
     case "dolly-push":
@@ -350,7 +350,7 @@ export function buildCameraMovementPath(options: {
 }
 
 function startScaleOrBase(baseScale: number, factor: number): number {
-  return Math.max(1.42, baseScale * factor);
+  return Math.max(1.62, baseScale * factor);
 }
 
 /**

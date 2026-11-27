@@ -90,6 +90,11 @@ Pass `--tempo extreme|regular|slow` to `audio_studio.py budget --duration <sec>`
    - `SynergyNodeGraph`: Renders node clusters inside a 3D perspective stage with cubic Bezier signal conduits (`cubicBezierPoint(p0..p3, pulseT)`) and optical f-stop blur isolating non-active nodes.
 7. **`Mobile3DMockup.tsx`**: Shared optical frustum (`FOV = 34 deg`, `focalPx = (vpH / 2) / tan(17 deg)`) locking Three.js PBR metallic phone chassis and `390x844` Retina DOM child content to zero-slip pixel alignment (`IPhone3DMockup.tsx` re-exports transparently).
 
+3. **Stage Polarity, Anti-Wallpaper Diversity & Deep Macro Director Standards**:
+   - **Never spam one blurred dashboard behind every widget**: alternate dark architectural grids, editorial spotlights, light-mode contrasting studio stages, isolated native IDE chrome (e.g., Antigravity dark graphite), and deep macro (`1.65x - 2.30x`) real app routes.
+   - **Layer Complementary Modes During Macro Camera Motion**: Pair `--tilt_shift_macro` (`1.62x+`), `--lens_focus` rack pulls, `--highlight-inplace`, `--border_beam`, `--number_animation`, and `--chart_animation` cleanly inside one cohesive shot while keeping kinetic/scrim layers at `zIndex: 1` behind sharp foreground typography (`zIndex: 20`).
+   - **Zero-Full-Beam & Precision Cursor Halo**: Keep perimeter beams strictly under `<= 110 deg` traveling stroke arcs (`fill="none"` / `maskComposite: "exclude"`) with zero interior gradient washes, and keep `CursorSpotOverlay` soft (`spotRadius <= 92px`, `opacity <= 0.22`) landing mathematically on target coordinates.
+
 ---
 
 ## 6. Extended Showcase Primitives & Motion Reference Atlas
