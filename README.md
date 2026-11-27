@@ -1,9 +1,12 @@
 # `code-to-motion` (Motion From Your Code)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
+[![Version: v0.9.0-beta](https://img.shields.io/badge/Version-v0.9.0--beta-f59e0b?style=flat-square)](#contributing)
 [![Remotion 4.x](https://img.shields.io/badge/Remotion-4.x-0ea5e9?style=flat-square)](https://www.remotion.dev/)
 [![Node 20+](https://img.shields.io/badge/Node.js-20%2B-10b981?style=flat-square)](https://nodejs.org/)
 [![Support on Trakteer](https://img.shields.io/badge/Support-Trakteer-be1e2d?style=flat-square)](https://teer.id/velolynx)
+
+> **Public Beta (`v0.9.0-beta`) — Open for Contributions**: `code-to-motion` is actively evolving across its motion templates, preflight UI/UX audit rules, and session optimization tools. Pull requests, bug reports, and new template ideas are warmly welcomed. See [Contributing](#10-contributing).
 
 Turn live **React, Next.js, Tailwind CSS, Vanilla CSS, and mobile codebases** into studio-grade MP4 videos for **product launches (`--promo`)**, **interactive feature explainers (`--explainer`)**, and **step-by-step usage tutorials (`--tutorial`)**, powered by Remotion 4.x, WebGL 3D mobile mockups (`Mobile3DMockup`), tactile/chart/node/3D gallery motion templates, multi-provider `1.000x` voiceover, and safe **local GPU/CPU rendering** (with strictly opt-in cloud workflow templates).
 
@@ -58,15 +61,15 @@ List all 55 switches quickly with `uv run scripts/motion_catalog_lookup.py --lis
 | **50mm Tilt & Macro Dive** | `--tilt_shift_macro` *(default, alias `--tilt_zoom`, opt-out `--flat_focus`)*, `--macro_popup=center-card\|bottom-sheet`, `--smooth_camera` *(default)* | `UnifiedPageCamera`, `MacroZoomPopupStage` |
 | **6-Site Showcases** | `--carousel_3d`, `--arc_fan=fan\|arc`, `--kinetic_text_fx=scramble\|roll3d\|diff`, `--morph_button`, `--border_beam`, `--liquid_card`, `--stacked_notifications`, `--bottom_sheet=peek\|half\|full`, `--glass_tabs`, `--chart_crosshair`, `--dock_magnify`, `--particle_globe`, `--edge_blur` | `MotionShowcasePrimitives.tsx` |
 | **Typography & Outline Rigor** | `--kinetic_scrim` *(default: aspect-scaled typography, 3-layer scrim, baseline `clipPath`)*, `--outline_beam` *(default: outline-only beams + C1 spring click)* | `CinematicKineticText`, `MorphStateButton`, `BorderBeamCard`, `TouchEffectSurface` |
-| **Hybrid GPU, Reuse & Brain** | `--nvidia_gpu` *(default on Windows hybrid laptops: `force_high_performance_gpu` + `UserGpuPreferences`)*, `--reuse_remotion` *(default)*, `--auto_cleanup` *(default, opt-out `--no_auto_cleanup`)*, `--session_brain` *(default: compact cached `.code-to-motion/brain.json`)*, `--preflight_ui_audit` *(default: static UI/UX bug scan in `ui-ux-preflight-audit.md`)*, `--reuse_skills` *(default: skips re-downloading existing local/global companion skills)* | [render_director.py](skills/code-to-motion/scripts/render_director.py), [session_brain.py](skills/code-to-motion/scripts/session_brain.py), [install.ps1](install.ps1) |
+| **Hybrid GPU, Reuse & Brain** | `--hardware_gpu` *(aliases `--nvidia_gpu`, `--force_nvidia`; default on Windows hybrid laptops: `force_high_performance_gpu` + `UserGpuPreferences`)*, `--reuse_remotion` *(default)*, `--auto_cleanup` *(default, opt-out `--no_auto_cleanup`)*, `--session_brain` *(default: compact cached `.code-to-motion/brain.json`)*, `--preflight_ui_audit` *(default: static UI/UX bug scan in `ui-ux-preflight-audit.md`)*, `--reuse_skills` *(default: skips re-downloading existing local/global companion skills)* | [render_director.py](skills/code-to-motion/scripts/render_director.py), [session_brain.py](skills/code-to-motion/scripts/session_brain.py), [install.ps1](install.ps1) |
 
 ---
 
 ## 2. Exact-Source Parity, Session Brain & Preflight UI/UX Audit
 
-1. **Exact JSX + Styling Fidelity (Anti CSS-Only Hallucination)**: Agents inspect real feature JSX/TSX trees, table schemas, modal controls, validation rules, and Tailwind/CSS classes verbatim rather than reading CSS color tokens alone and fabricating generic cards.
+1. **Strict 1:1 Source-Code Fidelity (Universal Anti-Generic-Box Invariant)**: Agents clone real feature JSX/TSX chrome (AppShell, sidebar/topbar, sub-nav, mobile dock), brand vector logos, CSS surface elevation (flat, glass, Neumorphic, brutalist), and bespoke charts/widgets verbatim — banning generic floating demo boxes over blurred lookalikes, and enforcing **Platform Chrome Isolation** so IDE/OS scenes keep their native look instead of adopting the target app's theme. Validated on stills via the **6-Point 1:1 Parity Gate** before MP4 rendering.
 2. **Zero-Waste Fresh Session Protocol (`session_brain.py`)**:
-   - **Kickoff (`init` -> `summary`)**: Extracts a compact `~3-6 KB` `.code-to-motion/brain.json` (stack, CSS/shadow/font tokens, shallow routes, Remotion discovery, existing local/global skills) and reuses it on repeat sessions via `repoFingerprint` (`CACHE HIT`).
+   - **Kickoff (`init` -> `summary`)**: Extracts a compact `.code-to-motion/brain.json` (`schemaVersion: 2`: stack, CSS/shadow/font tokens, shallow routes, `uiArchitecture` 1:1 blueprint, Remotion discovery, existing local/global skills) and reuses it on repeat sessions via `repoFingerprint` (`CACHE HIT`).
    - **Preflight UI/UX Bug Diagnostics (`audit-ui`)**: Scans frontend JSX/TSX during preflight and outputs `.code-to-motion/ui-ux-preflight-audit.md` catching modal top-clipping, unprefixed dark overlays, native `<input type="date|time">` / raw `<select>`, missing `alt`, icon-only buttons lacking `aria-label`, and dead links.
    - **Reuse Existing Remotion & Local Companion Skills (`install.ps1` / `discover-skills`)**: Skips re-downloading companion skills already present in `.agents/skills`, `.claude/skills`, `.gemini/skills`, or global skill directories (`-ForceReinstall` to override), and reuses any workspace Remotion install without reinstalling.
    - **Copy Templates Directly (`copy-templates` + [template-api-cheatsheet.md](skills/code-to-motion/references/template-api-cheatsheet.md))**: Syncs templates via filesystem I/O so agents never burn tens of thousands of tokens reading raw TSX files.
@@ -171,3 +174,12 @@ If `code-to-motion` helps you ship product demos, explainers, or onboarding vide
 ## 9. License
 
 Released under the [MIT License](LICENSE).
+
+---
+
+## 10. Contributing
+
+`code-to-motion` is currently in **Public Beta (`v0.9.0-beta`)**. Contributions of all sizes are welcome:
+1. Fork the repository and create a topic branch (`feat/...` or `fix/...`).
+2. Keep custom UI/motion showcase components grounded in real source-code parity, zero emojis, and clean TypeScript (`npx tsc --noEmit`).
+3. Verify visual changes on both `1920x1080` (`--landscape`) and `1080x1920` (`--portrait`), then open a Pull Request or Issue with screenshots.

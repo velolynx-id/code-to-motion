@@ -51,6 +51,7 @@ DEFAULT_GEMINI_MODELS = [
     "gemini-3.1-flash-tts-preview",
     "gemini-3.8-flash-tts",
     "gemini-2.5-flash-preview-tts",
+    "gemini-3.8-flash-lite-tts",
 ]
 LOCK_PATH = Path(tempfile.gettempdir()) / "cinematic_motion_gemini_tts.lock"
 
@@ -205,8 +206,10 @@ def normalize_gemini_director_prompt(
     gender: str = "neutral",
     tone: str = "cheerful",
 ) -> str:
-    """Prevents Gemini 2.5 preview TTS from reading long multi-sentence director instructions aloud."""
+    """Prevents lite/preview Gemini TTS models from reading long director instructions aloud."""
     tone_clean = (tone or "cheerful").strip()
+    if "lite" in model.lower():
+        return ""
     if model.startswith("gemini-2.5"):
         return f"Say in a {tone_clean}, smiling voice:"
     base = (director_prompt or "").strip()
@@ -244,7 +247,11 @@ def synthesize_gemini_clip(
 
     for model in active_models:
         active_prompt = normalize_gemini_director_prompt(director_prompt, model, gender, tone)
-        full_prompt = active_prompt.rstrip() + "\n\n" + text.strip()
+        full_prompt = (
+            (active_prompt.rstrip() + "\n\n" + text.strip())
+            if active_prompt.strip()
+            else text.strip()
+        )
         payload = {
             "contents": [{"parts": [{"text": full_prompt}]}],
             "generationConfig": {

@@ -140,6 +140,26 @@ AUDIT_RULES: list[dict[str, str]] = [
         "severity": "medium",
         "hint": "Replace w-screen on inner containers with w-full / max-w-full to prevent horizontal scrollbar bleed.",
     },
+    {
+        "ruleId": "modal-low-z-index",
+        "severity": "medium",
+        "hint": "Raise fixed inset-0 overlay z-index (e.g. z-[9999] in Portal) so navbars/toasts never overlap dialogs.",
+    },
+    {
+        "ruleId": "empty-noop-handler",
+        "severity": "medium",
+        "hint": "Replace empty () => {} handlers with real actions or remove non-functional interactive elements.",
+    },
+    {
+        "ruleId": "table-missing-overflow-scroll",
+        "severity": "low",
+        "hint": "Wrap <table> in an overflow-x-auto container to keep 390px mobile viewports responsive.",
+    },
+    {
+        "ruleId": "outline-none-no-focus",
+        "severity": "low",
+        "hint": "Pair outline-none with focus-visible: or focus:ring styles to preserve keyboard focus visibility.",
+    },
 ]
 
 
@@ -259,8 +279,179 @@ def compute_repo_fingerprint(repo_dir: Path) -> str:
         st = cf.stat()
         h.update(f"{cf.relative_to(repo_dir).as_posix()}:{st.st_mtime_ns}:{st.st_size};".encode("utf-8"))
     routes, _ = _collect_route_files(repo_dir)
-    h.update(f"routes={len(routes)};srcCount={_count_src_files(repo_dir)}".encode("utf-8"))
+    h.update(f"schemaVersion=2;routes={len(routes)};srcCount={_count_src_files(repo_dir)}".encode("utf-8"))
     return h.hexdigest()[:20]
+
+
+def _extract_jsx_text_matches(pattern: str, text: str, limit: int) -> list[str]:
+    results: list[str] = []
+    seen: set[str] = set()
+    for m in re.finditer(pattern, text, re.S | re.I):
+        raw = re.sub(r"<[^>]+>", " ", m.group(1))
+        raw = re.sub(r"\{[^{}]*\}", " ", raw)
+        clean = " ".join(raw.replace("&amp;", "&").split()).strip(" \t\r\n:;.,")
+        if 2 <= len(clean) <= 48 and not clean.startswith(("{", "<", "http", "/")):
+            low = clean.lower()
+            if low not in seen:
+                seen.add(low)
+                results.append(clean)
+                if len(results) >= limit:
+                    break
+    return results
+
+
+def extract_ui_architecture(repo_dir: Path, routes: list[str]) -> dict[str, Any]:
+    """
+    Extract a compact, repo-agnostic 1:1 UI blueprint into brain.json so fresh sessions
+    reproduce the exact shell chrome, brand mark, CSS surface elevation, bespoke widgets,
+    and route layouts of ANY user codebase without inventing generic floating boxes.
+    """
+    repo_resolved = repo_dir.resolve()
+    files = _collect_ui_source_files(repo_resolved, max_files=260)
+
+    chrome_re = re.compile(
+        r"(?:app-shell|appshell|shell|layout|sidebar|navbar|topbar|header|sub-nav|subnav|bottom-dock|bottomdock|bottom-nav|tab-bar|logo|brand)",
+        re.I,
+    )
+    logo_re = re.compile(r"(?:logo|brand|app-icon|favicon)", re.I)
+    widget_re = re.compile(
+        r"(?:chart|ring|donut|calendar|dock|kanban|select|picker|modal|table|graph|metric|analytics|dashboard)",
+        re.I,
+    )
+
+    chrome_files: list[str] = []
+    brand_logo_files: list[str] = []
+    signature_visuals: list[dict[str, Any]] = []
+    has_sidebar = False
+    has_floating_topbar = False
+    has_sub_nav = False
+    has_mobile_bottom_dock = False
+
+    for fp in files:
+        if fp.suffix not in (".tsx", ".jsx"):
+            continue
+        rel = fp.relative_to(repo_resolved).as_posix()
+        name_low = fp.name.lower()
+        rel_low = rel.lower()
+
+        if chrome_re.search(rel_low) and len(chrome_files) < 14:
+            chrome_files.append(rel)
+        if logo_re.search(name_low) and len(brand_logo_files) < 3:
+            brand_logo_files.append(rel)
+
+        try:
+            txt = fp.read_text(encoding="utf-8", errors="ignore")
+        except OSError:
+            continue
+        low_txt = txt.lower()
+        line_count = txt.count("\n") + 1
+
+        if chrome_re.search(rel_low):
+            if "<aside" in low_txt or "sidebar" in low_txt:
+                has_sidebar = True
+            if ("sticky" in low_txt or "fixed" in low_txt or "backdrop-blur" in low_txt) and (
+                "<header" in low_txt or "topbar" in low_txt or "navbar" in low_txt
+            ):
+                has_floating_topbar = True
+            if "modulesubnav" in low_txt or "subnav" in low_txt or "sub-nav" in rel_low:
+                has_sub_nav = True
+            if "bottomdock" in low_txt or "bottom-dock" in rel_low or "bottom-nav" in rel_low:
+                has_mobile_bottom_dock = True
+
+        kind = None
+        if "dock" in name_low or "bottom" in name_low and "<svg" in low_txt:
+            kind = "dock"
+        elif any(k in name_low for k in ("chart", "ring", "donut", "analytics", "graph")):
+            kind = "chart-svg" if "<svg" in low_txt else "chart"
+        elif any(k in name_low for k in ("calendar", "picker", "select")):
+            kind = "control"
+        elif any(k in name_low for k in ("table", "kanban", "modal")):
+            kind = "container"
+        elif "<svg" in low_txt and widget_re.search(rel_low):
+            kind = "svg-widget"
+
+        if kind:
+            signature_visuals.append(
+                {
+                    "file": rel,
+                    "lines": line_count,
+                    "kind": kind,
+                }
+            )
+
+    kind_priority = {"chart-svg": 0, "dock": 1, "chart": 2, "svg-widget": 3, "control": 4, "container": 5}
+    signature_visuals.sort(key=lambda item: (kind_priority.get(item["kind"], 9), item["file"]))
+    signature_visuals = signature_visuals[:14]
+
+    css_surface_classes: list[str] = []
+    seen_cls: set[str] = set()
+    aesthetic_hints: set[str] = set()
+    class_pat = re.compile(
+        r"\.((?:neu|glass|surface|btn-|card-|badge-|pill-|dock|channel-)[a-zA-Z0-9_-]*)\b"
+    )
+    for cf in _find_css_token_files(repo_resolved):
+        if cf.suffix.lower() != ".css":
+            continue
+        txt = cf.read_text(encoding="utf-8", errors="ignore")
+        low_css = txt.lower()
+        if "neu-" in low_css or ("inset " in low_css and "box-shadow" in low_css):
+            aesthetic_hints.add("neumorphic")
+        if "backdrop-filter" in low_css or "glass-" in low_css:
+            aesthetic_hints.add("glassmorphic")
+        if "border:" in low_css or "border-" in low_css:
+            aesthetic_hints.add("bordered")
+        for m in class_pat.finditer(txt):
+            cname = f".{m.group(1)}"
+            if cname not in seen_cls:
+                seen_cls.add(cname)
+                css_surface_classes.append(cname)
+                if len(css_surface_classes) >= 18:
+                    break
+        if len(css_surface_classes) >= 18:
+            break
+
+    if not aesthetic_hints:
+        aesthetic_hints.add("flat")
+
+    route_blueprints: list[dict[str, Any]] = []
+    for rel_route in routes[:10]:
+        fp = repo_resolved / rel_route
+        if not fp.is_file():
+            continue
+        txt = fp.read_text(encoding="utf-8", errors="ignore")
+        low_txt = txt.lower()
+        headings = _extract_jsx_text_matches(r"<h[1-3][^>]*>(.*?)</h[1-3]>", txt, 4)
+        buttons = _extract_jsx_text_matches(r"<button[^>]*>(.*?)</button>", txt, 6)
+        route_blueprints.append(
+            {
+                "route": rel_route,
+                "lines": txt.count("\n") + 1,
+                "headings": headings,
+                "actions": buttons,
+                "signals": {
+                    "hasSvg": "<svg" in low_txt,
+                    "hasTable": "<table" in low_txt,
+                    "hasSubNav": "subnav" in low_txt or "modulesubnav" in low_txt,
+                    "hasCustomSelect": "select" in low_txt,
+                    "hasModal": "modal" in low_txt or 'role="dialog"' in low_txt,
+                },
+            }
+        )
+
+    return {
+        "layoutChrome": {
+            "files": chrome_files,
+            "brandLogoFiles": brand_logo_files,
+            "hasSidebar": has_sidebar,
+            "hasFloatingTopbar": has_floating_topbar,
+            "hasSubNav": has_sub_nav,
+            "hasMobileBottomDock": has_mobile_bottom_dock,
+        },
+        "cssSurfaceClasses": css_surface_classes,
+        "aestheticHints": sorted(aesthetic_hints),
+        "signatureVisuals": signature_visuals,
+        "routeBlueprints": route_blueprints,
+    }
 
 
 def extract_stack(repo_dir: Path) -> dict[str, Any]:
@@ -385,8 +576,6 @@ def discover_existing_skills(repo_dir: Path) -> dict[str, Any]:
                 by_name[sname] = {
                     "name": sname,
                     "scope": scope,
-                    "location": str(rpath / sname),
-                    "reuseWithoutDownload": True,
                 }
     reusable_list = [by_name[k] for k in sorted(by_name.keys())]
     return {
@@ -465,7 +654,12 @@ def run_ui_ux_audit(repo_dir: Path, max_files: int = 250) -> dict[str, Any]:
     re_dead_href = re.compile(r"""href\s*=\s*(?:\{\s*["'](?:#|)["']\s*\}|["'](?:#|)["'])""")
     re_w_screen = re.compile(r"""\bw-screen\b""")
     re_fixed_overlay = re.compile(r"""fixed\s+inset-0""")
+    re_low_z = re.compile(r"""\bz-(?:10|20|30|40|50)\b""")
+    re_modal_ctx = re.compile(r"""(?:fixed\s+inset-0|inset-0|backdrop|overlay|modal|drawer|role\s*=\s*["']dialog["'])""", re.I)
     re_dark_backdrop = re.compile(r"""(?<!dark:)\bbg-black/(?:70|75|80|85|90|95)\b""")
+    re_noop_handler = re.compile(r"""\bon(?:Click|Change|Submit)\s*=\s*\{\s*\(\s*\)\s*=>\s*\{\s*\}\s*\}""")
+    re_table_tag = re.compile(r"""<table\b""")
+    re_outline_none = re.compile(r"""\boutline-none\b""")
     re_img_tag = re.compile(r"""<img\b[^>]*>""", re.S)
     re_select_tag = re.compile(r"""<select\b[^>]*>""", re.S)
     re_icon_btn = re.compile(r"""<button\b([^>]*)>(.*?)</button>""", re.S)
@@ -477,16 +671,27 @@ def run_ui_ux_audit(repo_dir: Path, max_files: int = 250) -> dict[str, Any]:
 
         for idx, line in enumerate(lines, start=1):
             if fp.suffix in (".tsx", ".jsx"):
+                ctx_prev = "\n".join(lines[max(0, idx - 4) : idx])
                 if re_fixed_overlay.search(line) and ("items-center" in line or "my-auto" in line):
                     add_finding(rel, idx, "modal-top-clipping", line)
+                if re_fixed_overlay.search(line) and re_low_z.search(line):
+                    add_finding(rel, idx, "modal-low-z-index", line)
                 if re_dark_backdrop.search(line) and "dark:bg-black/" not in line:
-                    add_finding(rel, idx, "hardcoded-dark-backdrop", line)
+                    # Scope strictly to modal/dialog overlays, ignoring <pre> blocks or small image pill badges
+                    if re_modal_ctx.search(ctx_prev) and "<pre" not in line and "rounded-full" not in line and "bottom-1" not in line:
+                        add_finding(rel, idx, "hardcoded-dark-backdrop", line)
                 if re_native_date.search(line):
                     add_finding(rel, idx, "raw-native-date-time", line)
                 if re_dead_href.search(line):
                     add_finding(rel, idx, "dead-anchor-href", line)
                 if re_w_screen.search(line):
                     add_finding(rel, idx, "horizontal-overflow-risk", line)
+                if re_noop_handler.search(line):
+                    add_finding(rel, idx, "empty-noop-handler", line)
+                if re_table_tag.search(line) and "overflow-x-auto" not in ctx_prev and "overflow-auto" not in ctx_prev:
+                    add_finding(rel, idx, "table-missing-overflow-scroll", line)
+                if re_outline_none.search(line) and "focus-visible:" not in line and "focus:ring" not in line:
+                    add_finding(rel, idx, "outline-none-no-focus", line)
 
         if fp.suffix in (".tsx", ".jsx"):
             for m in re_img_tag.finditer(txt):
@@ -525,6 +730,8 @@ def run_ui_ux_audit(repo_dir: Path, max_files: int = 250) -> dict[str, Any]:
                     line_no = txt.count("\n", 0, m.start()) + 1
                     add_finding(rel, line_no, "icon-button-missing-aria", f"<button {attrs}>")
 
+    sev_order = {"high": 0, "medium": 1, "low": 2}
+    findings.sort(key=lambda item: (sev_order.get(item["severity"], 3), item["file"], item["line"]))
     sev_counts = dict(Counter(f["severity"] for f in findings))
     rule_counts = dict(Counter(f["ruleId"] for f in findings))
     triggered_rules = {f["ruleId"] for f in findings[:10]}
@@ -597,6 +804,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     stack = extract_stack(repo_dir)
     tokens = extract_design_tokens(repo_dir)
     routes, comp_dirs = _collect_route_files(repo_dir)
+    ui_arch = extract_ui_architecture(repo_dir, routes)
     remotion_info = discover_remotion_summary(repo_dir)
     skills_info = discover_existing_skills(repo_dir)
     audit = run_ui_ux_audit(repo_dir)
@@ -604,7 +812,7 @@ def cmd_init(args: argparse.Namespace) -> int:
     write_audit_markdown(audit, audit_md, repo_dir)
 
     brain_payload = {
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "generatedAt": datetime.now(timezone.utc).isoformat(),
         "repoDir": str(repo_dir),
         "repoFingerprint": fingerprint,
@@ -614,6 +822,7 @@ def cmd_init(args: argparse.Namespace) -> int:
             "routeFiles": routes,
             "componentEntries": comp_dirs,
         },
+        "uiArchitecture": ui_arch,
         "remotion": {
             "skipReinstall": remotion_info["skipReinstall"],
             "recommendedProjectDir": remotion_info["recommendedProjectDir"],
@@ -674,6 +883,20 @@ def cmd_summary(args: argparse.Namespace) -> int:
     lines.append(f"Reusable Skills ({cs.get('reusableCount', 0)}, DO NOT re-download): {sample_skills}" + (f" (+{extra} more)" if extra else ""))
     rc = data.get("routesAndComponents") or {}
     lines.append("Routes (sample): " + ", ".join((rc.get("routeFiles") or [])[:8]))
+    ui_arch = data.get("uiArchitecture") or {}
+    if ui_arch:
+        lc = ui_arch.get("layoutChrome") or {}
+        sv_list = [Path(s.get("file", "")).name for s in (ui_arch.get("signatureVisuals") or [])[:6] if s.get("file")]
+        cls_sample = ", ".join((ui_arch.get("cssSurfaceClasses") or [])[:8])
+        lines.append(
+            f"UI Architecture (1:1): aesthetic={ui_arch.get('aestheticHints', [])} | sidebar={lc.get('hasSidebar')} | topbar={lc.get('hasFloatingTopbar')} | subnav={lc.get('hasSubNav')} | dock={lc.get('hasMobileBottomDock')}"
+        )
+        lines.append(
+            f"  SurfaceClasses: {cls_sample or 'none'} | Logos: {lc.get('brandLogoFiles', [])}"
+        )
+        lines.append(
+            f"  SignatureVisuals: {', '.join(sv_list) or 'none'}"
+        )
     ua = data.get("uiUxAudit") or {}
     lines.append(
         f"Preflight UI/UX Audit ({ua.get('scannedFiles', 0)} files -> {ua.get('totalFindings', 0)} findings): {ua.get('byRule', {})}"
@@ -706,7 +929,7 @@ def cmd_discover_skills(args: argparse.Namespace) -> int:
     for root in info["scannedRoots"]:
         print(f"  Root [{root['scope']}]: {root['path']} ({root['totalCount']} total dirs)")
     for sk in info["reusableSkills"]:
-        print(f"  - {sk['name']} [{sk['scope']}] -> {sk['location']}")
+        print(f"  - {sk['name']} [{sk['scope']}] (reusable without re-download)")
     return 0
 
 

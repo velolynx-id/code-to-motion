@@ -2163,7 +2163,7 @@ export type MotionShowcaseModeFlag =
   | "--kinetic_scrim"
   | "--outline_beam"
   | "--data"
-  | "--nvidia_gpu"
+  | "--hardware_gpu"
   | "--reuse_remotion"
   | "--auto_cleanup"
   | "--session_brain"
@@ -2343,12 +2343,12 @@ export const MOTION_SHOWCASE_MODES: readonly MotionShowcaseModeSpec[] = [
     summary: "Pre-flight Gate 3 control for real, synthetic mock, or optical-blur data masking.",
   },
   {
-    flag: "--nvidia_gpu",
-    aliases: ["--force_nvidia"],
+    flag: "--hardware_gpu",
+    aliases: ["--nvidia_gpu", "--force_nvidia"],
     group: "runtime",
     component: "render_director.py",
     defaultEnabled: true,
-    summary: "Forces Windows hybrid laptops onto NVIDIA dGPU via force_high_performance_gpu and UserGpuPreferences.",
+    summary: "Forces Windows hybrid laptops onto dedicated dGPU via force_high_performance_gpu and UserGpuPreferences.",
   },
   {
     flag: "--reuse_remotion",

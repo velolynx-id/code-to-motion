@@ -10,8 +10,6 @@ export type TouchEffectMode =
   | "highlighted_animated_prismatic_line"
   | "back_glow";
 
-// Mirrors --ease-tactile from the audited codebase (globals.css)
-const EASE_TACTILE = Easing.bezier(0.2, 0.8, 0.2, 1);
 const EASE_RIPPLE = Easing.bezier(0.16, 1, 0.3, 1);
 
 /**
@@ -19,7 +17,7 @@ const EASE_RIPPLE = Easing.bezier(0.16, 1, 0.3, 1);
  * - codebase / tacticle_touch / tactile_touch: Neumorphic hover lift -> inset sink -> spring rebound
  * - pudding_touch: volume-preserving squash-and-stretch jelly wobble
  * - water_ripple: two concentric liquid rings from the touch origin
- * - highlighted_animated_prismatic_line: rotating conic iridescent border beam
+ * - highlighted_animated_prismatic_line: strict outline-only rotating conic iridescent border beam
  * - back_glow: breathing volumetric rear aura with press pulse
  */
 export const TouchEffectSurface: React.FC<{
@@ -27,6 +25,7 @@ export const TouchEffectSurface: React.FC<{
   pressFrame?: number;
   active?: boolean;
   borderRadius?: number;
+  borderWidth?: number;
   surfaceBg?: string;
   accentColor?: string;
   glowColor?: string;
@@ -41,6 +40,7 @@ export const TouchEffectSurface: React.FC<{
   pressFrame = -999,
   active = true,
   borderRadius = 18,
+  borderWidth = 2,
   surfaceBg = "#111622",
   accentColor = "#3b82f6",
   glowColor = "rgba(59, 130, 246, 0.42)",
@@ -65,36 +65,44 @@ export const TouchEffectSurface: React.FC<{
 
   const dt = frame - pressFrame;
   const pressed = pressFrame >= 0;
+  const hoverEase = Easing.bezier(0.22, 1, 0.36, 1);
+  const sinkEase = Easing.bezier(0.32, 0, 0.22, 1);
 
   let translateY = 0;
   let scaleX = 1;
   let scaleY = 1;
   let pressDepth = 0;
 
-  if (hasTactile && pressed && dt >= -4 && dt <= 36) {
+  if (hasTactile && pressed && dt >= -6) {
     if (dt < 0) {
-      const hoverT = interpolate(dt, [-4, 0], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-      translateY = -2 * hoverT;
-    } else if (dt <= 6) {
-      const sinkT = interpolate(dt, [0, 6], [0, 1], {
+      const hoverT = interpolate(dt, [-6, 0], [0, 1], {
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
-        easing: EASE_TACTILE,
+        easing: hoverEase,
       });
-      translateY = interpolate(sinkT, [0, 1], [-2, 1.8]);
-      scaleX = interpolate(sinkT, [0, 1], [1, 0.976]);
+      translateY = -1.5 * hoverT;
+      scaleX = 1 + 0.01 * hoverT;
+      scaleY = scaleX;
+    } else if (dt <= 5) {
+      const sinkT = interpolate(dt, [0, 5], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: sinkEase,
+      });
+      translateY = interpolate(sinkT, [0, 1], [-1.5, 2.0]);
+      scaleX = interpolate(sinkT, [0, 1], [1.01, 0.955]);
       scaleY = scaleX;
       pressDepth = sinkT;
     } else {
-      const release = spring({ frame: dt - 6, fps, config: { damping: 16, stiffness: 220, mass: 0.72 } });
-      translateY = interpolate(release, [0, 1], [1.8, 0]);
-      scaleX = interpolate(release, [0, 1], [0.976, 1]);
+      const release = spring({ frame: dt - 5, fps, config: { damping: 18, stiffness: 210, mass: 0.78 } });
+      translateY = interpolate(release, [0, 1], [2.0, 0]);
+      scaleX = interpolate(release, [0, 1], [0.955, 1]);
       scaleY = scaleX;
       pressDepth = Math.max(0, 1 - release);
     }
   }
 
-  if (hasPudding && pressed && dt >= 0 && dt <= 34) {
+  if (hasPudding && pressed && dt >= 0 && dt <= 36) {
     const tSec = dt / fps;
     const squash = 0.095 * Math.sin(tSec * 22) * Math.exp(-tSec * 5.8);
     scaleX *= 1 + squash;
@@ -117,13 +125,23 @@ export const TouchEffectSurface: React.FC<{
   const glowBoost = pressed && dt >= 0 && dt <= 24 ? Math.sin((dt / 24) * Math.PI) * 0.35 : 0;
   const backGlowOpacity = active ? Math.min(0.95, 0.46 + Math.sin(frame * 0.08) * 0.12 + glowBoost) : 0.08;
 
-  const tactileShadow =
-    pressDepth > 0.08
-      ? "0 1px 2px rgba(0, 0, 0, 0.55), inset 0 2.5px 6px rgba(0, 0, 0, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.04)"
-      : "0 1px 2px rgba(0, 0, 0, 0.5), 0 8px 22px -2px rgba(0, 0, 0, 0.65), 0 18px 36px -6px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.09)";
+  const tDropA = 0.52 + 0.04 * pressDepth;
+  const tDrop1Y = 8 * (1 - 0.68 * pressDepth);
+  const tDrop1Blur = 22 * (1 - 0.62 * pressDepth);
+  const tDrop2Y = 18 * (1 - 0.72 * pressDepth);
+  const tDrop2Blur = 36 * (1 - 0.65 * pressDepth);
+  const insetDepthAlpha = 0.85 * pressDepth;
+  const insetDepthY = 1 + 1.5 * pressDepth;
+  const insetDepthBlur = 2 + 4 * pressDepth;
+  const topHighlightAlpha = 0.09 * (1 - 0.56 * pressDepth);
 
-  const ring = (p: number, border: string, maxScale: number, maxOpacity: number, fill?: string) =>
-    p > 0.01 && p < 0.99 ? (
+  const tactileShadow = `0 1px 2px rgba(0, 0, 0, ${tDropA.toFixed(3)}), 0 ${tDrop1Y.toFixed(1)}px ${tDrop1Blur.toFixed(1)}px -2px rgba(0, 0, 0, ${(0.65 * (1 - 0.45 * pressDepth)).toFixed(3)}), 0 ${tDrop2Y.toFixed(1)}px ${tDrop2Blur.toFixed(1)}px -6px rgba(0, 0, 0, ${(0.72 * (1 - 0.5 * pressDepth)).toFixed(3)}), inset 0 ${insetDepthY.toFixed(2)}px ${insetDepthBlur.toFixed(2)}px rgba(0, 0, 0, ${insetDepthAlpha.toFixed(3)}), inset 0 1px 0 rgba(255, 255, 255, ${topHighlightAlpha.toFixed(3)})`;
+
+  const ring = (p: number, border: string, maxScale: number, maxOpacity: number, fill?: string) => {
+    if (p <= 0.005 || p >= 0.995) return null;
+    const enterAlpha = Math.min(1, p / 0.1);
+    const fadeOpacity = enterAlpha * Math.pow(1 - p, 1.7) * maxOpacity;
+    return (
       <div
         style={{
           position: "absolute",
@@ -137,10 +155,11 @@ export const TouchEffectSurface: React.FC<{
           border,
           background: fill,
           transform: `scale(${(0.05 + p * maxScale).toFixed(4)})`,
-          opacity: (1 - p) * maxOpacity,
+          opacity: fadeOpacity,
         }}
       />
-    ) : null;
+    );
+  };
 
   return (
     <div
@@ -171,32 +190,40 @@ export const TouchEffectSurface: React.FC<{
           position: "relative",
           height: "100%",
           borderRadius,
-          padding: hasPrismatic && active ? 2 : 0,
-          background:
-            hasPrismatic && active
-              ? `conic-gradient(from ${prismAngle.toFixed(1)}deg at 50% 50%, #38bdf8 0deg, #818cf8 90deg, #f472b6 180deg, #34d399 270deg, #38bdf8 360deg)`
-              : "transparent",
+          backgroundColor: surfaceBg,
           boxShadow: hasTactile ? tactileShadow : undefined,
+          overflow: allowOverflow ? "visible" : "hidden",
           boxSizing: "border-box",
         }}
       >
-        <div
-          style={{
-            position: "relative",
-            height: "100%",
-            borderRadius: hasPrismatic && active ? Math.max(0, borderRadius - 2) : borderRadius,
-            backgroundColor: surfaceBg,
-            overflow: allowOverflow ? "visible" : "hidden",
-          }}
-        >
-          {children}
-          {hasRipple ? (
-            <div style={{ position: "absolute", inset: 0, borderRadius: "inherit", pointerEvents: "none", overflow: "hidden" }}>
-              {ring(rippleP, `2.5px solid ${accentColor}`, 1.45, 0.85, `radial-gradient(circle, transparent 42%, ${glowColor} 78%, transparent 100%)`)}
-              {ring(rippleP2, "1.5px solid rgba(255, 255, 255, 0.55)", 1.25, 0.52)}
-            </div>
-          ) : null}
-        </div>
+        {children}
+
+        {hasRipple ? (
+          <div style={{ position: "absolute", inset: 0, borderRadius: "inherit", pointerEvents: "none", overflow: "hidden" }}>
+            {ring(rippleP, `2.5px solid ${accentColor}`, 1.45, 0.85, `radial-gradient(circle, transparent 42%, ${glowColor} 78%, transparent 100%)`)}
+            {ring(rippleP2, "1.5px solid rgba(255, 255, 255, 0.55)", 1.25, 0.52)}
+          </div>
+        ) : null}
+
+        {/* Strict outline-only conic prismatic border beam (masked to border stroke only) */}
+        {hasPrismatic && active ? (
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: "inherit",
+              padding: borderWidth,
+              backgroundImage: `conic-gradient(from ${prismAngle.toFixed(1)}deg at 50% 50%, #38bdf8 0deg, #818cf8 90deg, #f472b6 180deg, #34d399 270deg, #38bdf8 360deg)`,
+              WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+              mask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+              WebkitMaskComposite: "xor",
+              maskComposite: "exclude",
+              pointerEvents: "none",
+              zIndex: 5,
+              boxSizing: "border-box",
+            }}
+          />
+        ) : null}
       </div>
     </div>
   );

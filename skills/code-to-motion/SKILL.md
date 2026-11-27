@@ -8,7 +8,9 @@ description: >-
   and local GPU/CPU or explicitly consented cloud rendering.
 ---
 
-# Code-to-Motion (Motion From Your Code)
+# Code-to-Motion (Motion From Your Code · v0.9.0-beta)
+
+> **Public Beta (`v0.9.0-beta`)**: Actively iterating with community PRs, issues, and motion templates welcome at [github.com/velolynx-id/code-to-motion](https://github.com/velolynx-id/code-to-motion).
 
 Turn live application codebases (`React`, `Next.js`, `Tailwind CSS`, `Vanilla CSS`) into authentic 1:1 motion videos across three core purposes (`--promo`, `--explainer`, `--tutorial`), adaptive BPM tempos (`--slow_mode` 96 BPM, `--regular_mode` 120 BPM, `--extream_mode` 142 BPM, or multi-segment `bpmSegments`), and 55 selectable `--mode_name` flags.
 
@@ -26,8 +28,10 @@ uv run scripts/session_brain.py summary
 uv run scripts/render_director.py detect --repo-dir . --output-json hardware_profile.json
 ```
 
-1. **Reusable Session Brain (`--session_brain`, default ON)**: `session_brain.py init` writes a compact `~3-6 KB` `.code-to-motion/brain.json` (stack, extracted `:root`/`.dark` CSS tokens & shadows, route manifest, Remotion discovery, companion skills, and UI audit summary). On repeat runs with an unchanged repo fingerprint, `init` hits cache (`CACHE HIT`) with zero re-scan!
-2. **Preflight UI/UX Bug Audit (`--preflight_ui_audit`, default ON)**: While auditing the target codebase, `session_brain.py` writes `.code-to-motion/ui-ux-preflight-audit.md` catching real frontend UI defects (`modal-top-clipping`, `hardcoded-dark-backdrop`, `raw-native-date-time`, `raw-native-select`, `img-missing-alt`, `icon-button-missing-aria`, `dead-anchor-href`, `horizontal-overflow-risk`). Surface actionable bugs alongside video planning or ask whether to patch before rendering ("menyelam sambil minum air").
+1. **Reusable Session Brain (`--session_brain`, default ON)**: `session_brain.py init` (`schemaVersion: 2`) writes a compact `~6-14 KB` `.code-to-motion/brain.json` (stack, `:root`/`.dark` CSS tokens & shadows, routes, **1:1 `uiArchitecture` blueprint** capturing layout chrome/brand SVG paths/custom CSS surface classes/signature widgets/route blueprints, Remotion discovery, companion skills, and UI audit summary). On repeat runs with an unchanged repo fingerprint, `init` hits cache (`CACHE HIT`) with zero re-scan!
+2. **2-Layer Preflight UI/UX Bug Audit (`--preflight_ui_audit`, default ON)**:
+   - **Layer 1 (Deterministic AST/Regex Scan)**: `session_brain.py init` writes `.code-to-motion/ui-ux-preflight-audit.md` catching `modal-top-clipping`, `modal-low-z-index`, `hardcoded-dark-backdrop` (scoped to overlays), `raw-native-date-time`, `raw-native-select`, `img-missing-alt`, `icon-button-missing-aria`, `dead-anchor-href`, `horizontal-overflow-risk`, `empty-noop-handler`, `table-missing-overflow-scroll`, and `outline-none-no-focus`.
+   - **Layer 2 (Semantic JSX/CSS Audit)**: During Stage 3 bounded route reads, actively inspect 390px mobile overflow, modal clipping/z-index, contrast collisions, dead interactive states, and missing empty states, appending verified findings to `ui-ux-preflight-audit.md` and asking whether to fix before rendering ("menyelam sambil minum air").
 3. **Reuse Local Companion Skills (`--reuse_skills`, default ON)**: `session_brain.py discover-skills` and `install.ps1` / `install.sh` check `.agents/skills`, `.claude/skills`, `.gemini/skills`, `.gemini/config/skills`, `.cursor/skills`, and global skill folders. Existing `antislop*`, `marketing-*`, `copywriting`, `product-marketing`, `remotion-*`, `uv`, `verification-before-completion`, and `writing-plans` skills are reused as-is without re-downloading!
 4. **Reuse Existing Remotion Workspace (`--reuse_remotion`, default ON)**: If `render_director.py detect` reports `recommendedProjectDir` with `node_modules/remotion`, add `src/<slug>/` + `<Composition>` entries directly into it. NEVER run `npx create-video`, `npm install`, or re-download `chrome-headless-shell` (~303 MB).
 5. **Copy Templates Without Reading Raw TSX**: Run `uv run scripts/session_brain.py copy-templates --project-dir <remotion-dir> --dest-subdir src/components --names all` and read ONLY [references/template-api-cheatsheet.md](references/template-api-cheatsheet.md) instead of ingesting 140+ KB of template `.tsx` files or 625 KB `motion-pattern-index.json`. Query the pattern index only on demand via `uv run scripts/motion_catalog_lookup.py --query "..."`.
@@ -59,7 +63,7 @@ uv run scripts/render_director.py detect --repo-dir . --output-json hardware_pro
 ### D. Enriched Camera, 6-Site Showcases & Runtime Controls (26 Switches)
 - **Optics & Macro**: **`--tilt_shift_macro`** *(default, opt-out `--flat_focus`)*, **`--macro_popup=center-card|bottom-sheet`**, **`--smooth_camera`** *(default)*.
 - **6-Site Primitives (`MotionShowcasePrimitives.tsx`)**: **`--carousel_3d`**, **`--arc_fan=fan|arc`**, **`--kinetic_text_fx=scramble|roll3d|diff`**, **`--morph_button`**, **`--border_beam`**, **`--liquid_card`**, **`--stacked_notifications`**, **`--bottom_sheet=peek|half|full`**, **`--glass_tabs`**, **`--chart_crosshair`**, **`--dock_magnify`**, **`--particle_globe`**, **`--edge_blur`** *(scrolling lists only)*, **`--kinetic_scrim`** *(default: aspect-scaled typography, 3-layer scrim, baseline `clipPath`)*, **`--outline_beam`** *(default: SVG `fill="none"` / `maskComposite: exclude` perimeter beams + C1 spring click physics)*.
-- **Runtime, Privacy & Efficiency**: **`--data=real|mock|censored|mock+censored`** *(default `mock` via `PrivacyBlurMask`)*, **`--duration=<N>s`**, **`--nvidia_gpu`** *(default Windows hybrid)*, **`--reuse_remotion`** *(default)*, **`--auto_cleanup`** *(default, opt-out `--no_auto_cleanup`)*, **`--session_brain`** *(default)*, **`--preflight_ui_audit`** *(default)*, **`--reuse_skills`** *(default)*.
+- **Runtime, Privacy & Efficiency**: **`--data=real|mock|censored|mock+censored`** *(default `mock` via `PrivacyBlurMask`)*, **`--duration=<N>s`**, **`--hardware_gpu`** *(aliases `--nvidia_gpu`, `--force_nvidia`; default Windows hybrid)*, **`--reuse_remotion`** *(default)*, **`--auto_cleanup`** *(default, opt-out `--no_auto_cleanup`)*, **`--session_brain`** *(default)*, **`--preflight_ui_audit`** *(default)*, **`--reuse_skills`** *(default)*.
 
 ---
 
@@ -77,7 +81,13 @@ Before writing scene TSX or generating audio, lock every unspecified choice via 
 
 ## Core Engineering, Audio, GPU & Cleanup Rules
 
-1. **Exact-Source Parity (Anti CSS-Only Hallucination)**: Reproduce real JSX/TSX structure, button copy, icons, spacing, radii, shadows, and Tailwind/CSS classes extracted in `brain.json` + bounded <=150-line component reads. Never inspect `node_modules/`, lockfiles, `.next/`, or `dist/`.
+1. **Strict 1:1 Source-Code Fidelity (Universal Anti-Generic-Box Invariant)**:
+   - Strictly FORBIDDEN to invent generic floating cards/boxes over a blurred approximate screen or simplify away signature product layout.
+   - Read the bounded AppShell, logo SVG, navigation/sub-navigation, mobile bottom dock, signature charts/widgets, tables, modals, and route blueprints indexed in `brain.json` (`uiArchitecture`). Clone the exact shell polarity, CSS surface elevation (flat, glass, Neumorphic, brutalist, Material), typography, button copy, and component hierarchy of the user's source code.
+   - Bind `--mode_name` animations directly onto authentic UI elements from the user's app (`--glass_tabs` onto real tab/sub-nav strips, `--dock_magnify` onto real mobile/desktop docks, `--scroll_pop_up` onto real app dropdowns, `--highlight-*`/`--border_beam`/`--outline_beam` onto real KPI cards and action buttons, `--chart_*` onto real data visualizations).
+   - **Platform Chrome Isolation**: External IDE, terminal, or OS frames (such as Antigravity 2.0) MUST preserve their own native look and palette — NEVER restyle IDE or OS frames with the target user app's theme colors or shadows.
+   - **6-Point 1:1 Parity Gate (Verify on Stills Before MP4)**: Confirm (1) AppShell & Nav Parity, (2) Brand Mark & Font Parity, (3) Theme Polarity & Surface Elevation Parity, (4) Signature Widget/Chart Parity, (5) Interactive Control & Copy Parity, and (6) Native Mode Binding + Platform Chrome Isolation.
+   - Never inspect `node_modules/`, lockfiles, `.next/`, or `dist/`.
 2. **Outline-Only Beams & Smooth C1 Click Physics**: Perimeter beams stay strictly on borders (`fill="none"` / `maskComposite: "exclude"`). Clicks blend anticipation, spring rebound, and continuous shadow interpolation.
 3. **Studio Audio (`scripts/audio_studio.py`)**: `budget` -> `audition` -> `build` (supports multi-segment `bpmSegments`, auto-strips C2PA trailing WAV chunks, zero `atempo` speedup, enforces `1.000x` headroom) -> `probe` (default `--frame-format jpg`).
 4. **Windows Hybrid NVIDIA dGPU (`scripts/render_director.py`)**: `set-gpu-pref` + `render --mode auto` force `--gl=angle`, `--chromium-flags={"force_high_performance_gpu":true}`, and `HKCU\Software\Microsoft\DirectX\UserGpuPreferences` (`GpuPreference=2;`) on `chrome-headless-shell.exe` + `ffmpeg.exe`. Confirm with `check-gpu --project-dir <remotion-dir>`.

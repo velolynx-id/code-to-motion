@@ -19,8 +19,12 @@ When invoked on any React, Next.js, Tailwind CSS, or Vanilla CSS repository, NEV
      - **Exact Styling Tokens**: Surface colors, borders, radii, Neumorphic/glass `box-shadow` stacks, active hover/press states (`globals.css`), primary/success/warning/danger accents, and font families.
      - **Verified Domain Rules**: Real endpoints, OTP/validation steps, role permissions, and active integrations (never invent unbuilt features).
    - Apply the user's Gate 3 **Data Display & Privacy Mode** (`mock`, `censored`, `mock+censored`, or `real`), swapping/blurring only the requested data fields while preserving 100% of the codebase's real layout hierarchy and styling.
-4. **Step 4: Distill Into Remotion Theme & Faithful Views**:
+4. **Step 4: Distill Into Faithful 1:1 App Views & Mandatory 6-Point Parity Gate**:
    - Save extracted palette/shadow/font constants in `src/styles/tokens.ts`.
+   - Clone the target app's real shell chrome (`AppShell`, sidebar, floating topbar, `ModuleSubNav`, mobile bottom dock), brand SVG mark, surface elevation classes, and signature widgets/charts verbatim using `brain.json` (`uiArchitecture`).
+   - **Anti-Generic-Box Invariant**: NEVER wrap modes inside invented dark/light floating boxes over a blurred fake screen when a real card, tab strip, chart, dropdown, dock, or button in the user's app can host the animation natively.
+   - **Platform Chrome Isolation**: Any external tool/IDE scene (e.g. Antigravity 2.0 workspace, terminal, OS shell) MUST keep its own native neutral aesthetic and NEVER borrow the target app's theme colors or shadows.
+   - **6-Point 1:1 Parity Check (Before Final Render)**: Verify on `16:9` & `9:16` stills: (1) Shell & Navigation match source, (2) Brand SVG + Fonts match source, (3) Theme Polarity + Shadow Elevation match source, (4) Signature Charts/Widgets match source, (5) Buttons/Dropdowns/Copy match source, (6) Modes drive real UI elements + IDE chrome stays isolated.
    - Replicate real interactive states deterministically with `UnifiedPageCamera`, `TouchEffectSurface`, `CursorSpotOverlay`, `ScrollPopupSelect`, `CinematicChart`, `SynergyNodeGraph`, `AnimatedNumber`, `Gallery3DMotion`, and `Mobile3DMockup`.
 
 ---
@@ -39,7 +43,7 @@ Voice, Privacy & Render Preferences:
 - Data Mode: [mock | censored | mock+censored | real]
 - Voice Provider: elevenlabs (or openai / local / opt-in gemini with --accept-gemini-tos)
 - Voice Persona: female, energetic cheerful delivery
-- Render Target: local GPU/CPU (--mode auto --nvidia_gpu --reuse_remotion --auto_cleanup)
+- Render Target: local GPU/CPU (--mode auto --hardware_gpu --reuse_remotion --auto_cleanup)
 - Audit Route: `[ROUTE_PATH]` (extract exact JSX components + Tailwind/CSS styling, never CSS-only mockup)
 ```
 
