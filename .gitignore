@@ -5,6 +5,7 @@ __pycache__/
 *.pyc
 .env
 .env.*
+.code-to-motion/
 ci-artifacts/
 benchmark-sample/out/
 promo-video/out/

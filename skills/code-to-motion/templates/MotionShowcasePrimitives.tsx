@@ -2165,7 +2165,10 @@ export type MotionShowcaseModeFlag =
   | "--data"
   | "--nvidia_gpu"
   | "--reuse_remotion"
-  | "--auto_cleanup";
+  | "--auto_cleanup"
+  | "--session_brain"
+  | "--preflight_ui_audit"
+  | "--reuse_skills";
 
 export interface MotionShowcaseModeSpec {
   flag: MotionShowcaseModeFlag;
@@ -2362,6 +2365,30 @@ export const MOTION_SHOWCASE_MODES: readonly MotionShowcaseModeSpec[] = [
     component: "render_director.py",
     defaultEnabled: true,
     summary: "Auto-purges spawned OS temp Chrome profiles, build caches, and shrinks probe frames to JPG.",
+  },
+  {
+    flag: "--session_brain",
+    aliases: ["--reuse_brain", "--low_token"],
+    group: "runtime",
+    component: "session_brain.py",
+    defaultEnabled: true,
+    summary: "Creates/reuses compact .code-to-motion/brain.json to slash repeat-session token usage.",
+  },
+  {
+    flag: "--preflight_ui_audit",
+    aliases: ["--ui_bug_audit", "--ui_audit"],
+    group: "runtime",
+    component: "session_brain.py audit-ui",
+    defaultEnabled: true,
+    summary: "Scans frontend UI/UX bugs during preflight and writes ui-ux-preflight-audit.md.",
+  },
+  {
+    flag: "--reuse_skills",
+    aliases: ["--no_skill_redownload", "--reuse_local_skills"],
+    group: "runtime",
+    component: "session_brain.py + install.ps1",
+    defaultEnabled: true,
+    summary: "Detects and reuses existing local/global companion skills without re-downloading.",
   },
 ] as const;
 

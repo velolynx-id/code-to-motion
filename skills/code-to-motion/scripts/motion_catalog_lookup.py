@@ -65,6 +65,9 @@ SELECTABLE_MODES: list[dict[str, Any]] = [
     {"group": "runtime", "flag": "--nvidia_gpu", "aliases": ["--force_nvidia"], "values": "default (Windows hybrid)", "component": "render_director.py", "summary": "Forces Chromium NVIDIA dGPU via force_high_performance_gpu + UserGpuPreferences"},
     {"group": "runtime", "flag": "--reuse_remotion", "aliases": ["--no_reinstall"], "values": "default", "component": "render_director.py detect", "summary": "Discovers and reuses existing Remotion workspace without reinstalling"},
     {"group": "runtime", "flag": "--auto_cleanup", "aliases": ["--zero_bloat", "--no_auto_cleanup"], "values": "default (opt-out: --no_auto_cleanup)", "component": "render_director.py cleanup", "summary": "Auto-purges temp Chrome profiles/build caches and shrinks proof frames to JPG"},
+    {"group": "runtime", "flag": "--session_brain", "aliases": ["--reuse_brain", "--low_token"], "values": "default", "component": "session_brain.py", "summary": "Creates/reuses compact .code-to-motion/brain.json to slash repeat-session token usage"},
+    {"group": "runtime", "flag": "--preflight_ui_audit", "aliases": ["--ui_bug_audit", "--ui_audit"], "values": "default", "component": "session_brain.py audit-ui", "summary": "Scans frontend UI/UX bugs during preflight and writes ui-ux-preflight-audit.md"},
+    {"group": "runtime", "flag": "--reuse_skills", "aliases": ["--no_skill_redownload", "--reuse_local_skills"], "values": "default", "component": "session_brain.py + install.ps1", "summary": "Detects and reuses existing local/global companion skills without re-downloading"},
 ]
 
 

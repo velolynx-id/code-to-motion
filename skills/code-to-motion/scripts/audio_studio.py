@@ -465,30 +465,26 @@ def trim_and_polish_vocal(sig: np.ndarray, thresh: float = 0.010) -> np.ndarray:
     return clip
 
 
-def generate_music_and_sfx(storyboard: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    total_sec = float(storyboard["totalSec"])
-    total_samples = int(SR * total_sec)
-    bpm = float(storyboard.get("bpm", 120.0))
-    chords = storyboard.get(
-        "chords",
-        [
-            [220.0, 277.18, 329.63, 415.30],
-            [246.94, 311.13, 369.99, 493.88],
-            [164.81, 246.94, 329.63, 415.30],
-            [207.65, 246.94, 329.63, 493.88],
-        ],
-    )
-    beat_sec = 60.0 / bpm
+def _synthesize_bpm_pad(
+    seg_sec: float,
+    bpm: float,
+    chords: list[list[float]],
+    arp_notes: list[float],
+    global_start_sec: float,
+    pluck_stop: float,
+) -> tuple[np.ndarray, np.ndarray]:
+    seg_samples = max(1, int(round(seg_sec * SR)))
+    beat_sec = 60.0 / max(40.0, float(bpm))
     bar_sec = beat_sec * 4.0
 
-    pad_l = np.zeros(total_samples, dtype=np.float64)
-    pad_r = np.zeros(total_samples, dtype=np.float64)
+    seg_pad_l = np.zeros(seg_samples, dtype=np.float64)
+    seg_pad_r = np.zeros(seg_samples, dtype=np.float64)
 
-    n_bars = int(np.ceil(total_sec / bar_sec))
+    n_bars = int(np.ceil(seg_sec / bar_sec))
     for b_idx in range(n_bars):
         s_i = int(b_idx * bar_sec * SR)
-        e_i = min(total_samples, int((b_idx + 1) * bar_sec * SR))
-        if s_i >= total_samples:
+        e_i = min(seg_samples, int((b_idx + 1) * bar_sec * SR))
+        if s_i >= seg_samples:
             break
         lt = np.arange(e_i - s_i, dtype=np.float64) / SR
         env = np.minimum(lt / 0.16, 1.0) * np.minimum(((e_i - s_i) / SR - lt) / 0.22, 1.0)
@@ -504,27 +500,84 @@ def generate_music_and_sfx(storyboard: dict[str, Any]) -> tuple[np.ndarray, np.n
         # 10 ms attack ramp prevents sub-150 Hz click/thump on each beat reset.
         bass_pulse = 0.55 + 0.45 * np.exp(-beat_phase * 6.0) * np.minimum(beat_phase / 0.010, 1.0)
         bass = 0.20 * np.sin(2 * np.pi * root * lt) * bass_pulse
-        pad_l[s_i:e_i] += (seg_l + bass) * env
-        pad_r[s_i:e_i] += (seg_r + bass) * env
+        seg_pad_l[s_i:e_i] += (seg_l + bass) * env
+        seg_pad_r[s_i:e_i] += (seg_r + bass) * env
 
     eighth = beat_sec / 2.0
+    n_steps = int(seg_sec / eighth)
+    for k in range(n_steps):
+        if global_start_sec + k * eighth > pluck_stop:
+            break
+        s_i = int(k * eighth * SR)
+        e_i = min(seg_samples, s_i + int(0.16 * SR))
+        lt = np.arange(e_i - s_i, dtype=np.float64) / SR
+        freq = float(arp_notes[k % len(arp_notes)])
+        pluck = 0.075 * np.sin(2 * np.pi * freq * lt) * np.exp(-lt * 22.0)
+        pan_l = 0.65 if k % 2 == 0 else 0.35
+        seg_pad_l[s_i:e_i] += pluck * pan_l
+        seg_pad_r[s_i:e_i] += pluck * (1.0 - pan_l)
+
+    return seg_pad_l, seg_pad_r
+
+
+def generate_music_and_sfx(storyboard: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    total_sec = float(storyboard["totalSec"])
+    total_samples = int(SR * total_sec)
+    bpm = float(storyboard.get("bpm", 120.0))
+    chords = storyboard.get(
+        "chords",
+        [
+            [220.0, 277.18, 329.63, 415.30],
+            [246.94, 311.13, 369.99, 493.88],
+            [164.81, 246.94, 329.63, 415.30],
+            [207.65, 246.94, 329.63, 493.88],
+        ],
+    )
     arp_notes = storyboard.get(
         "arpNotes",
         [554.37, 659.25, 830.61, 659.25, 493.88, 659.25, 739.99, 659.25],
     )
     pluck_stop = max(0.0, total_sec - 2.8)
-    n_steps = int(total_sec / eighth)
-    for k in range(n_steps):
-        if k * eighth > pluck_stop:
-            break
-        s_i = int(k * eighth * SR)
-        e_i = min(total_samples, s_i + int(0.16 * SR))
-        lt = np.arange(e_i - s_i, dtype=np.float64) / SR
-        freq = float(arp_notes[k % len(arp_notes)])
-        pluck = 0.075 * np.sin(2 * np.pi * freq * lt) * np.exp(-lt * 22.0)
-        pan_l = 0.65 if k % 2 == 0 else 0.35
-        pad_l[s_i:e_i] += pluck * pan_l
-        pad_r[s_i:e_i] += pluck * (1.0 - pan_l)
+
+    bpm_segments = storyboard.get("bpmSegments") or []
+    if isinstance(bpm_segments, list) and len(bpm_segments) > 0:
+        pad_l = np.zeros(total_samples, dtype=np.float64)
+        pad_r = np.zeros(total_samples, dtype=np.float64)
+        weight_sum = np.zeros(total_samples, dtype=np.float64)
+        fade_sec = 0.16
+        for seg in bpm_segments:
+            s0 = max(0.0, float(seg.get("startSec", 0.0)))
+            e0 = min(total_sec, float(seg.get("endSec", total_sec)))
+            if e0 <= s0:
+                continue
+            seg_bpm = float(seg.get("bpm", bpm))
+            pre = fade_sec * 0.5 if s0 > 0.0 else 0.0
+            post = fade_sec * 0.5 if e0 < total_sec else 0.0
+            gs = max(0.0, s0 - pre)
+            ge = min(total_sec, e0 + post)
+            sl, sr = _synthesize_bpm_pad(ge - gs, seg_bpm, chords, arp_notes, gs, pluck_stop)
+            gi0 = int(round(gs * SR))
+            gi1 = min(total_samples, gi0 + sl.size)
+            n = gi1 - gi0
+            if n <= 0:
+                continue
+            win = np.ones(n, dtype=np.float64)
+            fade_in_n = min(n, int(round(fade_sec * SR))) if gs > 0.0 else 0
+            fade_out_n = min(n, int(round(fade_sec * SR))) if ge < total_sec else 0
+            if fade_in_n > 1:
+                u = np.linspace(0.0, 1.0, fade_in_n)
+                win[:fade_in_n] *= 0.5 - 0.5 * np.cos(np.pi * u)
+            if fade_out_n > 1:
+                u = np.linspace(0.0, 1.0, fade_out_n)
+                win[-fade_out_n:] *= 0.5 + 0.5 * np.cos(np.pi * u)
+            pad_l[gi0:gi1] += sl[:n] * win
+            pad_r[gi0:gi1] += sr[:n] * win
+            weight_sum[gi0:gi1] += win
+        nz = weight_sum > 1e-6
+        pad_l[nz] /= weight_sum[nz]
+        pad_r[nz] /= weight_sum[nz]
+    else:
+        pad_l, pad_r = _synthesize_bpm_pad(total_sec, bpm, chords, arp_notes, 0.0, pluck_stop)
 
     b_lp, a_lp = signal.butter(2, 3200.0 / (SR / 2.0), btype="low")
     pad_l = signal.lfilter(b_lp, a_lp, pad_l)
@@ -597,7 +650,13 @@ def find_ffmpeg_tools() -> tuple[str, str]:
         return ffprobe_path, ffmpeg_path
 
     candidates: list[Path] = []
-    for root in (Path.cwd(), Path.cwd() / "video-marketing"):
+    for root in (
+        Path.cwd(),
+        Path.cwd() / "video-marketing",
+        Path.cwd() / "promo-video",
+        Path.cwd().parent / "video-marketing",
+        Path.cwd().parent / "promo-video",
+    ):
         nm = root / "node_modules" / "@remotion"
         if nm.exists():
             for sub in nm.iterdir():

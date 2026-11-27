@@ -51,26 +51,25 @@ Use **`--flags`** directly in Antigravity (`agy`) or any AI coding CLI (`Use cod
 | **`--camera_angle`** / **`--camera_movement`** / **`--lens_focus`** / **`--camera_zoom`** / **`--duration`** | Real 3D angles (`frog-view`, `birds-eye`, `isometric`, `dutch-low`), camera rigs (`macro-oblique-drift`, `macro-frog-sweep`, `macro-dutch-glide`, `frog-to-front`, `orbit-arc`, `dolly-push`), aperture DOF (`f/1.4 - f/11`, `rack(...)`), logarithmic `perceptualZoom`, and dynamic WPM budgeting | [UnifiedPageCamera.tsx](skills/code-to-motion/templates/UnifiedPageCamera.tsx) + [audio_studio.py](skills/code-to-motion/scripts/audio_studio.py) |
 
 ### D. Enriched Camera, 6-Site Showcase & Runtime Modes (`--mode_name`)
-List all 52 switches quickly with `uv run scripts/motion_catalog_lookup.py --list-modes`:
+List all 55 switches quickly with `uv run scripts/motion_catalog_lookup.py --list-modes`:
 
 | Group | Selectable `--mode_name` Flags | Engine / Script |
 | :--- | :--- | :--- |
 | **50mm Tilt & Macro Dive** | `--tilt_shift_macro` *(default, alias `--tilt_zoom`, opt-out `--flat_focus`)*, `--macro_popup=center-card\|bottom-sheet`, `--smooth_camera` *(default)* | `UnifiedPageCamera`, `MacroZoomPopupStage` |
 | **6-Site Showcases** | `--carousel_3d`, `--arc_fan=fan\|arc`, `--kinetic_text_fx=scramble\|roll3d\|diff`, `--morph_button`, `--border_beam`, `--liquid_card`, `--stacked_notifications`, `--bottom_sheet=peek\|half\|full`, `--glass_tabs`, `--chart_crosshair`, `--dock_magnify`, `--particle_globe`, `--edge_blur` | `MotionShowcasePrimitives.tsx` |
 | **Typography & Outline Rigor** | `--kinetic_scrim` *(default: aspect-scaled typography, 3-layer scrim, baseline `clipPath`)*, `--outline_beam` *(default: outline-only beams + C1 spring click)* | `CinematicKineticText`, `MorphStateButton`, `BorderBeamCard`, `TouchEffectSurface` |
-| **Hybrid GPU, Reuse & Hygiene** | `--nvidia_gpu` *(default on Windows hybrid laptops: `force_high_performance_gpu` + `UserGpuPreferences`)*, `--reuse_remotion` *(default)*, `--auto_cleanup` *(default, opt-out `--no_auto_cleanup`)* | [render_director.py](skills/code-to-motion/scripts/render_director.py) |
+| **Hybrid GPU, Reuse & Brain** | `--nvidia_gpu` *(default on Windows hybrid laptops: `force_high_performance_gpu` + `UserGpuPreferences`)*, `--reuse_remotion` *(default)*, `--auto_cleanup` *(default, opt-out `--no_auto_cleanup`)*, `--session_brain` *(default: compact cached `.code-to-motion/brain.json`)*, `--preflight_ui_audit` *(default: static UI/UX bug scan in `ui-ux-preflight-audit.md`)*, `--reuse_skills` *(default: skips re-downloading existing local/global companion skills)* | [render_director.py](skills/code-to-motion/scripts/render_director.py), [session_brain.py](skills/code-to-motion/scripts/session_brain.py), [install.ps1](install.ps1) |
 
 ---
 
-## 2. Exact-Source Parity & 4-Step Token-Efficient Audit
+## 2. Exact-Source Parity, Session Brain & Preflight UI/UX Audit
 
 1. **Exact JSX + Styling Fidelity (Anti CSS-Only Hallucination)**: Agents inspect real feature JSX/TSX trees, table schemas, modal controls, validation rules, and Tailwind/CSS classes verbatim rather than reading CSS color tokens alone and fabricating generic cards.
-2. **4-Step Bounded Audit Budget**:
-   - **Step 0 (Reuse Existing Remotion Workspace)**: Run `render_director.py detect` first and reuse any detected Remotion project (`node_modules/remotion` + cached Chromium) instead of reinstalling.
-   - **Step 1 (Shallow Index)**: Inspect `package.json` and route/component manifests only (or query `graphify` if present), never lockfiles or build caches.
-   - **Step 2 (Targeted Search)**: Run scoped symbol/class searches (`rg`) for the requested workflows, buttons, shadows, and fonts.
-   - **Step 3 (Bounded Reads)**: Read only relevant JSX return trees and token definitions in narrow `StartLine` / `EndLine` windows (at most 150 lines per read).
-   - **Step 4 (Early Distillation)**: Freeze extracted design tokens into `theme.ts` and compile compact Remotion TSX scenes obeying the user's Gate 3 `--data` mode.
+2. **Zero-Waste Fresh Session Protocol (`session_brain.py`)**:
+   - **Kickoff (`init` -> `summary`)**: Extracts a compact `~3-6 KB` `.code-to-motion/brain.json` (stack, CSS/shadow/font tokens, shallow routes, Remotion discovery, existing local/global skills) and reuses it on repeat sessions via `repoFingerprint` (`CACHE HIT`).
+   - **Preflight UI/UX Bug Diagnostics (`audit-ui`)**: Scans frontend JSX/TSX during preflight and outputs `.code-to-motion/ui-ux-preflight-audit.md` catching modal top-clipping, unprefixed dark overlays, native `<input type="date|time">` / raw `<select>`, missing `alt`, icon-only buttons lacking `aria-label`, and dead links.
+   - **Reuse Existing Remotion & Local Companion Skills (`install.ps1` / `discover-skills`)**: Skips re-downloading companion skills already present in `.agents/skills`, `.claude/skills`, `.gemini/skills`, or global skill directories (`-ForceReinstall` to override), and reuses any workspace Remotion install without reinstalling.
+   - **Copy Templates Directly (`copy-templates` + [template-api-cheatsheet.md](skills/code-to-motion/references/template-api-cheatsheet.md))**: Syncs templates via filesystem I/O so agents never burn tens of thousands of tokens reading raw TSX files.
 
 ---
 
@@ -104,9 +103,9 @@ Every workflow locks voiceover backend, vocal delivery, data privacy mode, and c
 | Path | Role |
 | :--- | :--- |
 | [SKILL.md](skills/code-to-motion/SKILL.md) | Master orchestrator specification, 6-gate pre-flight flow, and 7-stage execution playbook. |
-| [`scripts/`](skills/code-to-motion/scripts) | [audio_studio.py](skills/code-to-motion/scripts/audio_studio.py) (`budget`, `audition`, `build`, `probe`), [render_director.py](skills/code-to-motion/scripts/render_director.py) (`detect`, `render`, `set-gpu-pref`, `check-gpu`, `cleanup`, `dispatch-github`), and [motion_catalog_lookup.py](skills/code-to-motion/scripts/motion_catalog_lookup.py) (`--list-modes`, `--query`). |
+| [`scripts/`](skills/code-to-motion/scripts) | [session_brain.py](skills/code-to-motion/scripts/session_brain.py) (`init`, `summary`, `audit-ui`, `discover-skills`, `copy-templates`), [audio_studio.py](skills/code-to-motion/scripts/audio_studio.py) (`budget`, `audition`, `build` incl. adaptive `bpmSegments`, `probe`), [render_director.py](skills/code-to-motion/scripts/render_director.py) (`detect`, `render`, `set-gpu-pref`, `check-gpu`, `cleanup`, `dispatch-github`), and [motion_catalog_lookup.py](skills/code-to-motion/scripts/motion_catalog_lookup.py) (`--list-modes`, `--query`). |
 | [`templates/`](skills/code-to-motion/templates) | Reusable Remotion 4.x templates: [UnifiedPageCamera.tsx](skills/code-to-motion/templates/UnifiedPageCamera.tsx), [Mobile3DMockup.tsx](skills/code-to-motion/templates/Mobile3DMockup.tsx) (plus legacy alias [IPhone3DMockup.tsx](skills/code-to-motion/templates/IPhone3DMockup.tsx)), [ScrollPopupSelect.tsx](skills/code-to-motion/templates/ScrollPopupSelect.tsx), [TouchEffectSurface.tsx](skills/code-to-motion/templates/TouchEffectSurface.tsx), [CursorSpotOverlay.tsx](skills/code-to-motion/templates/CursorSpotOverlay.tsx), [SlideAndStackChoreography.tsx](skills/code-to-motion/templates/SlideAndStackChoreography.tsx), [MobileContextSwitcher.tsx](skills/code-to-motion/templates/MobileContextSwitcher.tsx), [Gallery3DMotion.tsx](skills/code-to-motion/templates/Gallery3DMotion.tsx), [DataAndSynergyMotion.tsx](skills/code-to-motion/templates/DataAndSynergyMotion.tsx), [MotionShowcasePrimitives.tsx](skills/code-to-motion/templates/MotionShowcasePrimitives.tsx), [PrivacyBlurMask.tsx](skills/code-to-motion/templates/PrivacyBlurMask.tsx), [CinemaTransitions.tsx](skills/code-to-motion/templates/CinemaTransitions.tsx), [CinematicKineticText.tsx](skills/code-to-motion/templates/CinematicKineticText.tsx), [SyncedCaptionOverlay.tsx](skills/code-to-motion/templates/SyncedCaptionOverlay.tsx), [remotion.config.ts](skills/code-to-motion/templates/remotion.config.ts), [storyboard.example.json](skills/code-to-motion/templates/storyboard.example.json), and opt-in [github-render-workflow.yml](skills/code-to-motion/templates/github-render-workflow.yml). |
-| [`references/`](skills/code-to-motion/references) | Deep documentation: [codebase-audit-and-prompt-templates.md](skills/code-to-motion/references/codebase-audit-and-prompt-templates.md), [mode-effectiveness-and-styling-guide.md](skills/code-to-motion/references/mode-effectiveness-and-styling-guide.md), [motion-cinematography-engine.md](skills/code-to-motion/references/motion-cinematography-engine.md), [motion-reference-atlas.md](skills/code-to-motion/references/motion-reference-atlas.md), [six-site-styling-and-motion-dissection.md](skills/code-to-motion/references/six-site-styling-and-motion-dissection.md), [subframe-motion-deep-dissection.md](skills/code-to-motion/references/subframe-motion-deep-dissection.md), and [companion-skills-and-credits.md](skills/code-to-motion/references/companion-skills-and-credits.md). |
+| [`references/`](skills/code-to-motion/references) | Deep documentation: [template-api-cheatsheet.md](skills/code-to-motion/references/template-api-cheatsheet.md), [codebase-audit-and-prompt-templates.md](skills/code-to-motion/references/codebase-audit-and-prompt-templates.md), [mode-effectiveness-and-styling-guide.md](skills/code-to-motion/references/mode-effectiveness-and-styling-guide.md), [motion-cinematography-engine.md](skills/code-to-motion/references/motion-cinematography-engine.md), [motion-reference-atlas.md](skills/code-to-motion/references/motion-reference-atlas.md), [six-site-styling-and-motion-dissection.md](skills/code-to-motion/references/six-site-styling-and-motion-dissection.md), [subframe-motion-deep-dissection.md](skills/code-to-motion/references/subframe-motion-deep-dissection.md), and [companion-skills-and-credits.md](skills/code-to-motion/references/companion-skills-and-credits.md). |
 | [`benchmark-sample/`](benchmark-sample) | Standalone minimal Remotion project used for empirical local GPU vs CPU SwANGLE timing. |
 | [`promo-video/`](promo-video) | Reference promo workspace showcasing the engine templates. |
 
@@ -114,7 +113,7 @@ Every workflow locks voiceover backend, vocal delivery, data privacy mode, and c
 
 ## 5. Bundled Companion Skills (`skills/`)
 
-Installing from this repository equips `code-to-motion` alongside 18 open-source companion skills (19 skills total across `remotion-*`, `marketing-psychology`, `marketing-ideas`, `copywriting`, `product-marketing`, `antislop*`, `writing-plans`, `verification-before-completion`, and `uv`), or pass `-CoreOnly` / `--core-only` to install only `code-to-motion`. Full attributions live in [companion-skills-and-credits.md](skills/code-to-motion/references/companion-skills-and-credits.md).
+Installing from this repository equips `code-to-motion` alongside 18 open-source companion skills (19 skills total across `remotion-*`, `marketing-psychology`, `marketing-ideas`, `copywriting`, `product-marketing`, `antislop*`, `writing-plans`, `verification-before-completion`, and `uv`). The installer automatically skips companion skills that already exist in your local repo or global skill directory (`-RepoDir` / `--repo-dir`, override with `-ForceReinstall` / `--force-reinstall`, or pass `-CoreOnly` / `--core-only`). Full attributions live in [companion-skills-and-credits.md](skills/code-to-motion/references/companion-skills-and-credits.md).
 
 ---
 
@@ -124,7 +123,7 @@ Installing from this repository equips `code-to-motion` alongside 18 open-source
 ```powershell
 git clone https://github.com/velolynx-id/code-to-motion.git
 cd code-to-motion
-.\install.ps1 -Target antigravity   # or claude | codex | gemini | all (add -CoreOnly for core skill only)
+.\install.ps1 -Target antigravity -RepoDir <your-app-repo>   # skips already-installed companion skills; add -CoreOnly or -ForceReinstall as needed
 ```
 
 ### macOS / Linux
@@ -132,7 +131,7 @@ cd code-to-motion
 git clone https://github.com/velolynx-id/code-to-motion.git
 cd code-to-motion
 chmod +x install.sh
-./install.sh --target antigravity   # or claude | codex | gemini | all (add --core-only for core skill only)
+./install.sh --target antigravity --repo-dir <your-app-repo>   # skips already-installed companion skills; add --core-only or --force-reinstall as needed
 ```
 
 ### Example Prompts

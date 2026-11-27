@@ -4,9 +4,9 @@
 
 When invoked on any React, Next.js, Tailwind CSS, or Vanilla CSS repository, NEVER merely skim CSS variables and draw invented generic cards. Always follow this 5-step surgical flow so every frame matches actual application components while keeping token and disk overhead minimal:
 
-0. **Step 0: Check Existing Remotion Project First (Zero Reinstall)**:
-   - Run `uv run scripts/render_director.py detect --repo-dir . --output-json hardware_profile.json`.
-   - If `existingRemotionProjects` already contains a Remotion folder with `node_modules/remotion`, reuse that workspace directly (`src/<slug>/` + registering compositions in `src/Root.tsx`). NEVER run `npx create-video`, re-run `npm install` unnecessarily, or re-download `chrome-headless-shell`.
+0. **Step 0: Session Brain, Preflight UI/UX Audit, Local Skill & Remotion Reuse (Zero Waste)**:
+   - Run `uv run scripts/session_brain.py init --repo-dir .` then `summary`, plus `uv run scripts/render_director.py detect --repo-dir . --output-json hardware_profile.json`.
+   - Reuse cached `.code-to-motion/brain.json` (`CACHE HIT`), inspect `.code-to-motion/ui-ux-preflight-audit.md` ("menyelam sambil minum air"), reuse local `.agents/skills` / global companion skills without re-downloading, copy templates via `session_brain.py copy-templates` while reading only `references/template-api-cheatsheet.md`, and reuse any detected Remotion folder with `node_modules/remotion` (NEVER run `npx create-video`, `npm install`, or re-download `chrome-headless-shell`).
 1. **Step 1: Shallow Architecture Index (Low Token Cost)**:
    - List directory trees under `src/app/` (or `src/pages/` / `src/screens/`) and read `package.json` ONLY.
    - Skip `node_modules/`, `package-lock.json`, `.next/`, `dist/`, and large mock/seed JSON blobs.
