@@ -4,13 +4,13 @@
 [![Version: v1.0.0-beta](https://img.shields.io/badge/Version-v1.0.0--beta-f59e0b?style=flat-square)](#contributing)
 [![Remotion 4.x](https://img.shields.io/badge/Remotion-4.x-0ea5e9?style=flat-square)](https://www.remotion.dev/)
 [![Node 20+](https://img.shields.io/badge/Node.js-20%2B-10b981?style=flat-square)](https://nodejs.org/)
-[![Support on Trakteer](https://img.shields.io/badge/Support-Trakteer-be1e2d?style=flat-square)](https://teer.id/velolynx)
+[![Open Source Beta](https://img.shields.io/badge/Open%20Source-Public%20Beta-22d3ee?style=flat-square)](#8-support--contributions)
 
-> **Public Beta (`v1.0.0-beta`) - Open for Contributions**: `code-to-motion` runs at Enterprise Motion Director standard across its beat-locked audio studio (`--tight-pack`), deep macro 3D camera rigs, zero-full-beam outline primitives, preflight UI/UX audit rules, and session optimization tools. Pull requests, bug reports, and new template ideas are warmly welcomed. See [Contributing](#10-contributing).
+> **Public Beta (`v1.0.0-beta`) - Open for Contributions**: `code-to-motion` runs at Enterprise Motion Director standard across its beat-locked audio/foley studio (`--tight-pack`, `--provider foley`), deep macro 3D camera rigs, zero-full-beam outline primitives, anti-slop UI enforcement, preflight UI/UX audit rules, and session optimization tools. Pull requests, bug reports, and new template ideas are warmly welcomed. See [Contributing](#10-contributing).
 
-Turn live **React, Next.js, Tailwind CSS, Vanilla CSS, and mobile codebases** into studio-grade MP4 videos for **product launches (`--promo` / `--promotion`)**, **interactive feature explainers (`--explainer` / `--explain`)**, and **step-by-step usage tutorials (`--tutorial`)**, powered by Remotion 4.x, WebGL 3D mobile mockups (`Mobile3DMockup`), tactile/chart/node/3D gallery motion templates, broadcast-mastered `1.000x` voiceover, and safe **local GPU/CPU rendering** (with strictly opt-in cloud workflow templates).
+Turn live **React, Next.js, Tailwind CSS, Vanilla CSS, and mobile apps** into studio-grade MP4 videos for **product launches (`--promo` / `--promotion`)**, **interactive feature explainers (`--explainer` / `--explain`)**, and **step-by-step usage tutorials (`--tutorial`)**, powered by Remotion 4.x, WebGL 3D mobile mockups (`Mobile3DMockup`), tactile/chart/node/3D gallery motion templates, tactile UI micro-foley or mastered `1.000x` voiceover, and safe **local GPU/CPU rendering** (with strictly opt-in cloud workflow templates).
 
-Instead of recording fragile screen captures or inventing generic CSS-only boxes, `code-to-motion` executes a **token-efficient 4-step exact-source audit** over your real JSX/TSX trees, design tokens, modals, tables, and workflows, compiling deterministic TSX scenes with genuine UI parity.
+Instead of recording fragile screen captures or inventing generic CSS-only boxes, `code-to-motion` executes a **token-efficient 4-step exact-source audit** over your real JSX/TSX trees, light/dark `:root`/`.dark` CSS tokens, modals, tables, and workflows, compiling deterministic TSX scenes with genuine UI parity.
 
 ---
 
@@ -67,7 +67,7 @@ List all 55 switches quickly with `uv run scripts/motion_catalog_lookup.py --lis
 
 ## 2. Exact-Source Parity, Session Brain & Preflight UI/UX Audit
 
-1. **Strict 1:1 Source-Code Fidelity (Universal Anti-Generic-Box Invariant)**: Agents clone real feature JSX/TSX chrome (AppShell, sidebar/topbar, sub-nav, mobile dock), brand vector logos, CSS surface elevation (flat, glass, Neumorphic, brutalist), and bespoke charts/widgets verbatim — banning generic floating demo boxes over blurred lookalikes, and enforcing **Platform Chrome Isolation** so IDE/OS scenes keep their native look instead of adopting the target app's theme. Validated on stills via the **6-Point 1:1 Parity Gate** before MP4 rendering.
+1. **Strict 1:1 Source-Code Fidelity (Universal Anti-Generic-Box Invariant)**: Agents clone real feature JSX/TSX chrome (AppShell, sidebar/topbar, sub-nav, mobile dock), brand vector logos, CSS surface elevation (flat, glass, Neumorphic, brutalist), and bespoke charts/widgets verbatim, banning generic floating demo boxes over blurred lookalikes, and enforcing **Platform Chrome Isolation** so IDE/OS scenes keep their native look instead of adopting the target app's theme. Validated on stills via the **6-Point 1:1 Parity Gate** before MP4 rendering.
 2. **Zero-Waste Fresh Session Protocol (`session_brain.py`)**:
    - **Kickoff (`init` -> `summary`)**: Extracts a compact `.code-to-motion/brain.json` (`schemaVersion: 2`: stack, CSS/shadow/font tokens, shallow routes, `uiArchitecture` 1:1 blueprint, Remotion discovery, existing local/global skills) and reuses it on repeat sessions via `repoFingerprint` (`CACHE HIT`).
    - **Preflight UI/UX Bug Diagnostics (`audit-ui`)**: Scans frontend JSX/TSX during preflight and outputs `.code-to-motion/ui-ux-preflight-audit.md` catching modal top-clipping, unprefixed dark overlays, native `<input type="date|time">` / raw `<select>`, missing `alt`, icon-only buttons lacking `aria-label`, and dead links.
@@ -80,24 +80,23 @@ List all 55 switches quickly with `uv run scripts/motion_catalog_lookup.py --lis
 
 Every workflow locks voiceover backend, vocal delivery, data privacy mode, and compute target interactively before generating assets:
 
-1. **Selectable TTS Providers ([audio_studio.py](skills/code-to-motion/scripts/audio_studio.py))**:
-   - `--provider edge` (Microsoft Edge Neural TTS with exact `WordBoundary` timestamps for beat-locked `cueFrames` & `SyncedCaptionOverlay`, zero API key required)
-   - `--provider elevenlabs` (`ELEVENLABS_API_KEY`)
-   - `--provider openai` (`OPENAI_API_KEY`, `gpt-4o-mini-tts` with tone instructions)
+1. **Selectable Audio & Voiceover Backends ([audio_studio.py](skills/code-to-motion/scripts/audio_studio.py))**:
+   - `--provider foley` (**Clean UI Micro-Foley Only**: crisp `tactile_click`, `soft_pop`, `glass_tick`, and `confirm_chime` synced frame-accurately to interactions with `enableMusic: false` and zero synthetic speech)
+   - `--provider elevenlabs` (`ELEVENLABS_API_KEY`) / `--provider openai` (`OPENAI_API_KEY`, `gpt-4o-mini-tts`) / `--provider custom-wav` (human voiceover recording)
+   - `--provider edge` (online Neural TTS with `WordBoundary` timestamps; verify natural pronunciation by ear before final render)
    - `--provider local` (`--local-tts-cmd` for offline Piper, Kokoro, Coqui, or local speech CLIs)
-   - `--provider custom-wav` (mix pre-recorded human audio with adaptive chord backing, SFX, and vocal ducking)
    - `--provider gemini --accept-gemini-tos` (strictly opt-in; unpaid Google AI Studio free tier allows human review/model training and is restricted in EEA, UK, and Switzerland, so paid Cloud Billing or alternate providers are recommended for commercial work; strips WAV/C2PA trailing chunks automatically)
    - **Studio CLI Subcommands**: `budget` (`--duration`, `--tempo`), `audition`, `build` (`--tight-pack`, `--cleanup-cache`), and `probe` (`ffprobe` / compact `--frame-format jpg` default proof extraction).
-2. **Voice Persona Flags**: Configure `--gender female|male|neutral` and `--tone cheerful|energetic|calm|serious|warm` cleanly without leaking prompt text into spoken audio.
-3. **Local-First Rendering, Windows Hybrid NVIDIA dGPU & Strictly Opt-In Cloud Template ([render_director.py](skills/code-to-motion/scripts/render_director.py))**:
-   - Auto-detection discovers existing Remotion projects (`--reuse_remotion`), enforces NVIDIA dGPU on Windows hybrid laptops (`--gl=angle` + `--chromium-flags={"force_high_performance_gpu":true}` + `HKCU UserGpuPreferences`), or falls back safely to **Local CPU SwANGLE**, plus runs automatic zero-bloat cleanup (`--auto_cleanup`).
+2. **Voice Persona Flags**: *(speech providers)* Configure `--gender female|male|neutral` and `--tone cheerful|energetic|calm|serious|warm` cleanly without leaking prompt text into spoken audio.
+3. **Local-First Rendering, Hybrid dGPU Acceleration & Strictly Opt-In Cloud Template ([render_director.py](skills/code-to-motion/scripts/render_director.py))**:
+   - Auto-detection discovers existing Remotion projects (`--reuse_remotion`), enforces dedicated dGPU on Windows hybrid laptops (`--gl=angle` + `--chromium-flags={"force_high_performance_gpu":true}` + `HKCU UserGpuPreferences`), or falls back safely to **Local CPU SwANGLE**, plus runs automatic zero-bloat cleanup (`--auto_cleanup`).
    - CLI Subcommands: `detect`, `render`, `set-gpu-pref`, `check-gpu`, `cleanup` (with opt-in `--purge-browser-cache`), and opt-in `dispatch-github`.
    - [github-render-workflow.yml](skills/code-to-motion/templates/github-render-workflow.yml) lives strictly as an **opt-in template** (never active by default under `.github/workflows/`). Using `--mode github` requires explicit `--confirm-github-tos` and workflow consent acknowledging GitHub AUP rules (`self-hosted` runners recommended for heavy recurring jobs).
 
 ### Empirical Benchmark (`benchmark-sample`: `1080x1920`, WebGL 3D + Spotlight UI)
 | Environment | Concurrency & Pipeline | Measured Elapsed Time | Notes |
 | :--- | :--- | :--- | :--- |
-| **Local NVIDIA GTX 1650 Ti** (warm Chromium, 5.4s sample) | `--gl=angle --hardware-acceleration=if-possible --concurrency=3` | **`27.1s`** | **~7.5x faster** than 2-vCPU CI with zero cloud quota impact |
+| **Local Dedicated GPU** (warm Chromium, 5.4s sample) | `--gl=angle --hardware-acceleration=if-possible --concurrency=3` | **`27.1s`** | **~7.5x faster** than 2-vCPU CI with zero cloud quota impact |
 | **2-vCPU Linux SwANGLE Cloud Runner** (cold VM, 5.0s sample) | `--gl=swangle --hardware-acceleration=disable --concurrency=$(nproc)` | **`205s`** render step | Opt-in only; `self-hosted` recommended for heavy recurring jobs |
 
 ---
@@ -163,12 +162,12 @@ Use code-to-motion --tutorial --slow_mode --caption --data=censored --bottom_she
 
 ---
 
-## 8. Support & Donations
+## 8. Support & Contributions
 
-If `code-to-motion` helps you ship product demos, explainers, or onboarding videos faster, you can support ongoing maintenance and open-source motion templates here:
+If `code-to-motion` helps you ship product demos, explainers, or onboarding videos faster, you can support ongoing maintenance and open-source motion templates:
 
-- **Trakteer**: [teer.id/velolynx](https://teer.id/velolynx)
-- **GitHub Sponsors**: Under review (coming soon)
+- **Traktir Segelas Cendol**: Donation link available in the GitHub repository (`github.com/velolynx-id/code-to-motion`)
+- **GitHub Stars & Pull Requests**: Star the repository and share motion presets or issues at [github.com/velolynx-id/code-to-motion](https://github.com/velolynx-id/code-to-motion)
 
 ---
 

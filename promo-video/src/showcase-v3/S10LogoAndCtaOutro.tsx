@@ -1,10 +1,10 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { CodeToMotionLogo } from "../components/CodeToMotionLogo";
 import { BorderBeamCard, MorphStateButton } from "../components/MotionShowcasePrimitives";
-import { clamp, DISPLAY, idNumber, MONO, SANS, type ShowcaseAspect, T } from "./theme";
+import { DISPLAY, MONO, SANS, type ShowcaseAspect, T } from "./theme";
 
-const StarVectorIcon: React.FC<{ size?: number }> = ({ size = 28 }) => (
+const StarVectorIcon: React.FC<{ size?: number }> = ({ size = 26 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-label="GitHub Star">
     <path
       d="M12 2.5L14.95 8.48L21.55 9.44L16.77 14.1L17.9 20.68L12 17.58L6.1 20.68L7.23 14.1L2.45 9.44L9.05 8.48L12 2.5Z"
@@ -16,8 +16,8 @@ const StarVectorIcon: React.FC<{ size?: number }> = ({ size = 28 }) => (
   </svg>
 );
 
-const CendolCupIcon: React.FC<{ size?: number }> = ({ size = 28 }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-label="Traktir Cendol">
+const CendolCupIcon: React.FC<{ size?: number }> = ({ size = 26 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-label="Traktir Segelas Cendol">
     <path d="M7 9H17L15.6 20.5H8.4L7 9Z" fill="#064e3b" stroke="#10b981" strokeWidth="1.6" strokeLinejoin="round" />
     <path d="M5.5 9H18.5" stroke="#34d399" strokeWidth="2" strokeLinecap="round" />
     <path d="M13 3L11.5 9" stroke="#f43f5e" strokeWidth="2" strokeLinecap="round" />
@@ -27,30 +27,32 @@ const CendolCupIcon: React.FC<{ size?: number }> = ({ size = 28 }) => (
   </svg>
 );
 
-export const S10LogoAndCtaOutro: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S10LogoAndCtaOutro: React.FC<{
+  aspect: ShowcaseAspect;
+  pressFrame?: number;
+}> = ({ aspect, pressFrame = 92 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isPortrait = aspect === "portrait";
 
   const logoIn = spring({ frame: Math.max(0, frame - 6), fps, config: { damping: 16, stiffness: 145 } });
-  const cardsIn = spring({ frame: Math.max(0, frame - 36), fps, config: { damping: 17, stiffness: 155 } });
-  const btnIn = spring({ frame: Math.max(0, frame - 70), fps, config: { damping: 16, stiffness: 160 } });
-  const starCount = Math.round(interpolate(frame, [42, 140], [1, 128], clamp));
+  const cardsIn = spring({ frame: Math.max(0, frame - 26), fps, config: { damping: 17, stiffness: 155 } });
+  const btnIn = spring({ frame: Math.max(0, frame - 48), fps, config: { damping: 16, stiffness: 160 } });
 
   return (
     <AbsoluteFill
       style={{
-        padding: isPortrait ? "92px 38px 206px" : "44px 72px 118px",
+        padding: isPortrait ? "96px 40px 110px" : "48px 72px 64px",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
-        gap: isPortrait ? 24 : 28,
+        gap: isPortrait ? 26 : 30,
         fontFamily: SANS,
         color: T.text,
       }}
     >
-      {/* Latest CodeToMotionLogo Hero + Public Beta Badge */}
+      {/* Hero Brand Mark & Restrained Wordmark (Zero eyebrow slop pills) */}
       <div
         style={{
           display: "flex",
@@ -58,68 +60,50 @@ export const S10LogoAndCtaOutro: React.FC<{ aspect: ShowcaseAspect }> = ({ aspec
           alignItems: "center",
           gap: isPortrait ? 18 : 28,
           opacity: logoIn,
-          transform: `translate3d(0, ${(1 - logoIn) * 32}px, 0) scale(${(0.9 + 0.1 * logoIn).toFixed(4)})`,
+          transform: `translate3d(0, ${(1 - logoIn) * 28}px, 0) scale(${(0.92 + 0.08 * logoIn).toFixed(4)})`,
         }}
       >
-        <CodeToMotionLogo size={isPortrait ? 114 : 124} progress={logoIn} />
+        <CodeToMotionLogo size={isPortrait ? 108 : 118} progress={logoIn} />
+
         <div style={{ textAlign: isPortrait ? "center" : "left" }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: isPortrait ? "center" : "flex-start", gap: 10, flexWrap: "wrap" }}>
-            <span style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 700, color: T.cyan, letterSpacing: "0.08em" }}>
-              MOTION FROM YOUR SOURCE CODE · ANTIGRAVITY SKILL
-            </span>
-            <span
-              style={{
-                fontFamily: MONO,
-                fontSize: 12.5,
-                fontWeight: 700,
-                color: T.warning,
-                padding: "4px 11px",
-                borderRadius: 9999,
-                backgroundColor: "rgba(245, 158, 11, 0.16)",
-                border: "1px solid rgba(245, 158, 11, 0.45)",
-              }}
-            >
-              PUBLIC BETA · v1.0
-            </span>
-          </div>
           <div
             style={{
               fontFamily: DISPLAY,
-              fontSize: isPortrait ? 62 : 84,
+              fontSize: isPortrait ? 60 : 82,
               fontWeight: 800,
               letterSpacing: "-0.045em",
               lineHeight: 1.0,
-              marginTop: 8,
-              background: "linear-gradient(180deg, #ffffff 18%, #bfdbfe 70%, #60a5fa 100%)",
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
+              color: "#f8fafc",
             }}
           >
             code-to-motion
           </div>
-          <div style={{ fontSize: isPortrait ? 18 : 21, color: T.textMuted, marginTop: 10, fontWeight: 500 }}>
-            Versi Beta · Terbuka untuk PR, isu, &amp; kontribusi fitur dari developer
+          <div style={{ fontFamily: MONO, fontSize: isPortrait ? 14 : 15.5, color: T.textMuted, marginTop: 10, fontWeight: 500 }}>
+            v1.0.0-beta · github.com/velolynx-id/code-to-motion
+          </div>
+          <div style={{ fontSize: isPortrait ? 16 : 18.5, color: T.textMuted, marginTop: 6, fontWeight: 500 }}>
+            Terbuka untuk PR, isu, dan kontribusi motion template.
           </div>
         </div>
       </div>
 
-      {/* Dual CTA Cards: GitHub Star + Traktir Cendol */}
+      {/* Dual Balanced CTA Cards (GitHub Contribution + Traktir Segelas Cendol) */}
       <div
         style={{
           width: "100%",
-          maxWidth: isPortrait ? 860 : 1220,
+          maxWidth: isPortrait ? 840 : 1140,
           display: "grid",
           gridTemplateColumns: isPortrait ? "1fr" : "1fr 1fr",
           gap: isPortrait ? 16 : 24,
           opacity: cardsIn,
-          transform: `translate3d(0, ${(1 - cardsIn) * 26}px, 0)`,
+          transform: `translate3d(0, ${(1 - cardsIn) * 22}px, 0)`,
         }}
       >
         <BorderBeamCard
           width="100%"
           padding={isPortrait ? "18px 20px" : "22px 26px"}
-          borderRadius={22}
-          startFrame={36}
+          borderRadius={20}
+          startFrame={28}
           beamColor={T.warning}
           secondaryBeamColor={T.primary}
           surfaceBg={T.surfaceRaised}
@@ -127,20 +111,20 @@ export const S10LogoAndCtaOutro: React.FC<{ aspect: ShowcaseAspect }> = ({ aspec
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <div style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: T.surfaceInset, boxShadow: T.shadowInset, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <StarVectorIcon size={30} />
+              <div style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: T.surfaceInset, boxShadow: T.shadowInset, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <StarVectorIcon size={26} />
               </div>
               <div>
-                <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 20 : 22, fontWeight: 800 }}>
-                  Kasih Bintang &amp; Ikut Kontribusi
+                <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 19 : 20.5, fontWeight: 800, color: T.text }}>
+                  Kasih Bintang &amp; Kontribusi
                 </div>
-                <div style={{ fontFamily: MONO, fontSize: 14.5, fontWeight: 700, color: T.cyan, marginTop: 4, whiteSpace: "nowrap" }}>
+                <div style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 600, color: T.cyan, marginTop: 4, whiteSpace: "nowrap" }}>
                   github.com/velolynx-id/code-to-motion
                 </div>
               </div>
             </div>
-            <div style={{ padding: "8px 14px", borderRadius: 12, backgroundColor: T.surfaceInset, fontFamily: MONO, fontSize: 15, fontWeight: 700, color: T.warning, whiteSpace: "nowrap", flexShrink: 0 }}>
-              +{idNumber(starCount)} Star
+            <div style={{ fontFamily: MONO, fontSize: 12, fontWeight: 600, color: T.textMuted, whiteSpace: "nowrap", flexShrink: 0 }}>
+              Open Source
             </div>
           </div>
         </BorderBeamCard>
@@ -148,8 +132,8 @@ export const S10LogoAndCtaOutro: React.FC<{ aspect: ShowcaseAspect }> = ({ aspec
         <BorderBeamCard
           width="100%"
           padding={isPortrait ? "18px 20px" : "22px 26px"}
-          borderRadius={22}
-          startFrame={46}
+          borderRadius={20}
+          startFrame={36}
           beamColor={T.success}
           secondaryBeamColor={T.cyan}
           surfaceBg={T.surfaceRaised}
@@ -157,64 +141,67 @@ export const S10LogoAndCtaOutro: React.FC<{ aspect: ShowcaseAspect }> = ({ aspec
         >
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <div style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: T.surfaceInset, boxShadow: T.shadowInset, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <CendolCupIcon size={30} />
+              <div style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: T.surfaceInset, boxShadow: T.shadowInset, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <CendolCupIcon size={26} />
               </div>
               <div>
-                <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 20 : 21, fontWeight: 800 }}>
+                <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 19 : 20, fontWeight: 800, color: T.text }}>
                   Traktir Segelas Cendol
                 </div>
-                <div style={{ fontFamily: MONO, fontSize: isPortrait ? 14 : 14.5, color: T.success, marginTop: 4, whiteSpace: "nowrap" }}>
+                <div style={{ fontFamily: MONO, fontSize: 13.5, color: T.success, marginTop: 4, whiteSpace: "nowrap" }}>
                   Link donasi tersedia di repo GitHub
                 </div>
               </div>
             </div>
-            <div style={{ padding: "8px 14px", borderRadius: 12, backgroundColor: "rgba(16,185,129,0.14)", fontFamily: MONO, fontSize: 13.5, fontWeight: 700, color: T.success, whiteSpace: "nowrap", flexShrink: 0 }}>
-              Dukung Open Source
+            <div style={{ fontFamily: MONO, fontSize: 12, fontWeight: 600, color: T.textMuted, whiteSpace: "nowrap", flexShrink: 0 }}>
+              Sukarela
             </div>
           </div>
         </BorderBeamCard>
       </div>
 
-      {/* Bottom Interactive Install Command + Morph CTA */}
+      {/* Bottom Interactive Install Command + Tactile Morph CTA */}
       <div
         style={{
           display: "flex",
           flexDirection: isPortrait ? "column" : "row",
           alignItems: "center",
-          gap: 18,
+          gap: 16,
           opacity: btnIn,
-          transform: `translate3d(0, ${(1 - btnIn) * 20}px, 0)`,
+          transform: `translate3d(0, ${(1 - btnIn) * 18}px, 0)`,
         }}
       >
         <div
           style={{
-            padding: "12px 22px",
-            borderRadius: 16,
+            padding: "13px 20px",
+            borderRadius: 12,
             backgroundColor: T.surfaceInset,
             border: `1px solid ${T.border}`,
             boxShadow: T.shadowInset,
             fontFamily: MONO,
-            fontSize: isPortrait ? 14 : 16,
+            fontSize: isPortrait ? 13 : 14.5,
             color: T.text,
           }}
         >
           Use code-to-motion --promo --regular_mode --landscape
         </div>
         <MorphStateButton
-          idleLabel="Coba Beta di Antigravity"
-          loadingLabel="Auditing..."
-          successLabel="Siap Render!"
-          pressFrame={115}
-          loadingFrames={30}
+          idleLabel="Salin Prompt"
+          loadingLabel="Menyalin..."
+          successLabel="Prompt Tersalin"
+          pressFrame={pressFrame}
+          loadingFrames={26}
           glowRing
-          accentColor={T.primary}
-          successColor={T.success}
+          borderRadius={12}
+          baseShadow={T.shadowRaised}
+          accentColor="#60a5fa"
+          successColor="#34d399"
           surfaceBg={T.surfaceRaised}
           textColor={T.text}
           fontFamily={DISPLAY}
-          width={255}
-          height={50}
+          width={235}
+          height={48}
+          style={{ border: "1px solid rgba(59, 130, 246, 0.38)" }}
         />
       </div>
     </AbsoluteFill>

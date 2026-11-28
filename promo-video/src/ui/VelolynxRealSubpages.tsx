@@ -1,7 +1,8 @@
 import React from "react";
 import { BorderBeamCard, MorphStateButton, PrivacyBlurMask } from "../components/MotionShowcasePrimitives";
+import { TouchEffectSurface } from "../components/TouchEffectSurface";
 import { FocusRegion } from "../components/UnifiedPageCamera";
-import { DISPLAY, MONO, rupiah, SANS, T } from "../showcase-v3/theme";
+import { DISPLAY, MONO, NEU_BTN_PRIMARY, rupiah, SANS, T } from "../showcase-v3/theme";
 import { VelolynxDesktopTopbar, VelolynxModuleSubNav, type PrivacyMode } from "./VelolynxRealChrome";
 import { IconBox, IconFactory, IconStore } from "./icons";
 
@@ -14,12 +15,16 @@ export const VelolynxRealInventory: React.FC<{
   beamAddButton?: boolean;
   beamManifestRow?: boolean;
   privacyMode?: PrivacyMode;
+  warehouseFilterSlot?: React.ReactNode;
+  addButtonSlot?: React.ReactNode;
 }> = ({
   activeSubNavHref = "/inventory",
   highlightSkuCode,
   beamAddButton = false,
   beamManifestRow = false,
   privacyMode = "censored",
+  warehouseFilterSlot,
+  addButtonSlot,
 }) => {
   const skus = [
     {
@@ -107,25 +112,9 @@ export const VelolynxRealInventory: React.FC<{
               </div>
             </div>
 
-            {beamAddButton ? (
-              <BorderBeamCard
-                padding={0}
-                borderRadius={16}
-                startFrame={0}
-                beamColor={T.cyan}
-                secondaryBeamColor={T.primary}
-                surfaceBg="transparent"
-                baseBorderColor="transparent"
-              >
-                <div style={{ padding: "10px 18px", borderRadius: 16, backgroundColor: T.primary, color: "#ffffff", fontSize: 12.5, fontWeight: 800 }}>
-                  + Tambah Produk
-                </div>
-              </BorderBeamCard>
-            ) : (
-              <div style={{ padding: "10px 18px", borderRadius: 16, backgroundColor: T.primary, color: "#ffffff", fontSize: 12.5, fontWeight: 800, boxShadow: "0 4px 14px rgba(59,130,246,0.35)" }}>
-                + Tambah Produk
-              </div>
-            )}
+            <div style={{ padding: "7px 13px", borderRadius: 12, backgroundColor: T.surfaceInset, boxShadow: T.shadowInset, fontFamily: MONO, fontSize: 11.5, color: T.textMuted }}>
+              Semua Gudang Aktif
+            </div>
           </div>
 
           {/* 3 Metric Stat Chips (neu-inset) */}
@@ -189,6 +178,122 @@ export const VelolynxRealInventory: React.FC<{
                 Mode Varian Barcode
               </span>
             </div>
+          </div>
+        </div>
+
+        {/* Search & Actions Bar (exact 1:1 src/app/inventory/page.tsx toolbar) */}
+        <div
+          style={{
+            borderRadius: 22,
+            backgroundColor: T.surfaceRaised,
+            boxShadow: T.shadowRaised,
+            padding: "13px 16px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <div style={{ flex: 1, display: "flex", alignItems: "center", gap: 10 }}>
+            <div
+              style={{
+                flex: 1,
+                padding: "9px 14px",
+                borderRadius: 15,
+                backgroundColor: T.surfaceInset,
+                boxShadow: T.shadowInset,
+                display: "flex",
+                alignItems: "center",
+                gap: 8,
+                fontSize: 12,
+                color: T.textDim,
+              }}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20L16.2 16.2" strokeLinecap="round" />
+              </svg>
+              <span>Cari kode SKU induk, nama barang, atau barcode...</span>
+            </div>
+            {warehouseFilterSlot}
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+            {addButtonSlot ??
+              (beamAddButton ? (
+                <TouchEffectSurface
+                  effects={["highlighted_animated_prismatic_line", "tactile_touch"]}
+                  pressFrame={46}
+                  borderRadius={9999}
+                  borderWidth={2}
+                  surfaceBg="#1d4ed8"
+                  accentColor="#60a5fa"
+                  baseShadow={NEU_BTN_PRIMARY.boxShadow}
+                  pressedShadow={NEU_BTN_PRIMARY.pressedShadow}
+                >
+                  <div
+                    style={{
+                      padding: "9px 16px",
+                      borderRadius: 9999,
+                      background: NEU_BTN_PRIMARY.background,
+                      border: NEU_BTN_PRIMARY.border,
+                      color: "#ffffff",
+                      fontSize: 12,
+                      fontWeight: 700,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 6,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+                      <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+                    </svg>
+                    <span>Tambah Produk</span>
+                  </div>
+                </TouchEffectSurface>
+              ) : (
+                <div
+                  style={{
+                    padding: "9px 16px",
+                    borderRadius: 9999,
+                    background: NEU_BTN_PRIMARY.background,
+                    border: NEU_BTN_PRIMARY.border,
+                    boxShadow: NEU_BTN_PRIMARY.boxShadow,
+                    color: "#ffffff",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+                    <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+                  </svg>
+                  <span>Tambah Produk</span>
+                </div>
+              ))}
+
+            {["Stok Masuk", "Stok Keluar", "Riwayat"].map((lbl) => (
+              <span
+                key={lbl}
+                style={{
+                  padding: "8px 13px",
+                  borderRadius: 9999,
+                  backgroundColor: T.neuBtnBg,
+                  border: T.neuBtnBorder,
+                  boxShadow: T.neuBtnShadow,
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  color: T.textMuted,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {lbl}
+              </span>
+            ))}
           </div>
         </div>
 
@@ -374,9 +479,6 @@ export const VelolynxRealMapping: React.FC<{
           }}
         >
           <div>
-            <div style={{ fontFamily: MONO, fontSize: 11, fontWeight: 700, color: T.primarySoft, marginBottom: 4 }}>
-              SINGLE SOURCE OF TRUTH · MARKETPLACE HPP &amp; MASTER SKU
-            </div>
             <div style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, color: T.text }}>
               Pemetaan Produk &amp; SKU Marketplace
             </div>

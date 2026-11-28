@@ -1,7 +1,9 @@
 {
   "fps": 30,
   "tightPack": true,
-  "autoTransitionSfx": true,
+  "enableMusic": true,
+  "enableTransitionWhoosh": false,
+  "autoTransitionSfx": false,
   "leadInSec": 0.25,
   "defaultBreathSec": 0.30,
   "outroTailSec": 1.50,
@@ -10,7 +12,7 @@
   "voice": "en-US-AriaNeural",
   "voiceGender": "female",
   "voiceTone": "cheerful",
-  "edgeRate": "+8%",
+  "edgeRate": "+0%",
   "edgePitch": "+1Hz",
   "tempo": "regular_mode",
   "audioPublicPath": "audio/master_demo.wav",
@@ -24,8 +26,8 @@
   "duckGain": 0.08,
   "directorPrompt": "Speak naturally with warm, confident, upbeat product presenter energy at a crisp steady pace.",
   "sfxCues": [
-    { "type": "click", "sec": 4.2, "gain": 0.18 },
-    { "type": "chime", "sec": 10.8, "freqs": [880.0, 1318.5], "gain": 0.16 }
+    { "type": "tactile_click", "scene": "S02_ProvisioningMacro", "offsetSec": 1.8, "gain": 0.26 },
+    { "type": "confirm_chime", "scene": "S05_OutroCta", "offsetSec": 1.2, "freqs": [523.25, 783.99], "gain": 0.22 }
   ],
   "scenes": [
     {

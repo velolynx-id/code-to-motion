@@ -588,7 +588,8 @@ def run_local_render(args: argparse.Namespace, profile: dict[str, Any]) -> None:
     if not proj.exists():
         raise FileNotFoundError(f"Remotion project directory not found: {proj}")
 
-    out_path = Path(args.output)
+    out_path = Path(args.output).resolve()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
     flags = profile["remotionFlags"]
     concurrency = int(args.concurrency or flags["concurrency"])
     gl_val = args.gl or flags["gl"]

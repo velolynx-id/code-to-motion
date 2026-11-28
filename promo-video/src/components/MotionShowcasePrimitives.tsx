@@ -9,6 +9,75 @@ import {
 const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 const SCRAMBLE_GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+/<>[]";
 
+function isLightSurface(color?: string): boolean {
+  if (!color) return false;
+  const c = color.trim().toLowerCase();
+  if (c === "white" || c === "#fff" || c === "#ffffff") return true;
+  if (c.startsWith("#")) {
+    const hex = c.slice(1);
+    const full =
+      hex.length === 3 || hex.length === 4
+        ? hex
+            .slice(0, 3)
+            .split("")
+            .map((ch) => ch + ch)
+            .join("")
+        : hex.slice(0, 6);
+    if (full.length === 6) {
+      const r = parseInt(full.slice(0, 2), 16);
+      const g = parseInt(full.slice(2, 4), 16);
+      const b = parseInt(full.slice(4, 6), 16);
+      if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.58;
+      }
+    }
+  }
+  const m = c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (m) {
+    return (0.299 * Number(m[1]) + 0.587 * Number(m[2]) + 0.114 * Number(m[3])) / 255 > 0.58;
+  }
+  return false;
+}
+
+function toTranslucentMidTint(tint: string, alpha = 0.52): string {
+  const c = tint.trim().toLowerCase();
+  if (c.startsWith("#")) {
+    const hex = c.slice(1);
+    const full =
+      hex.length === 3 || hex.length === 4
+        ? hex
+            .slice(0, 3)
+            .split("")
+            .map((ch) => ch + ch)
+            .join("")
+        : hex.slice(0, 6);
+    if (full.length === 6) {
+      const r = parseInt(full.slice(0, 2), 16);
+      const g = parseInt(full.slice(2, 4), 16);
+      const b = parseInt(full.slice(4, 6), 16);
+      if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      }
+    }
+  }
+  const m = c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+  if (m) {
+    return `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${alpha})`;
+  }
+  return isLightSurface(tint) ? `rgba(248, 250, 252, ${alpha})` : `rgba(9, 13, 22, ${alpha})`;
+}
+
+function defaultCardShadow(surfaceBg?: string, emphasized = false): string {
+  if (isLightSurface(surfaceBg)) {
+    return emphasized
+      ? "0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 20px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)"
+      : "0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9)";
+  }
+  return emphasized
+    ? "0 10px 26px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06)"
+    : "0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.04)";
+}
+
 function resolveStepPosition(
   frame: number,
   switchFrames: number[],
@@ -114,9 +183,7 @@ export const Carousel3DRing: React.FC<{
                 borderRadius: 20,
                 backgroundColor: surfaceBg,
                 border: `1.5px solid ${isFront ? accentColor : borderColor}`,
-                boxShadow: isFront
-                  ? `0 24px 50px rgba(0, 0, 0, 0.72), 0 0 28px ${accentColor}38`
-                  : "0 14px 32px rgba(0, 0, 0, 0.55)",
+                boxShadow: defaultCardShadow(surfaceBg, isFront),
                 transform: `translate(-50%, -50%) rotateY(${thetaDeg.toFixed(2)}deg) translateZ(${radius}px) scale(${scale.toFixed(4)})`,
                 zIndex: Math.round(50 + focus * 50),
                 opacity,
@@ -248,9 +315,7 @@ export const ArcFanShowcase: React.FC<{
               borderRadius: 22,
               backgroundColor: surfaceBg,
               border: `1.5px solid ${isCurrent ? accentColor : borderColor}`,
-              boxShadow: isCurrent
-                ? `0 26px 52px rgba(0, 0, 0, 0.72), 0 0 28px ${accentColor}34`
-                : "0 16px 34px rgba(0, 0, 0, 0.55)",
+              boxShadow: defaultCardShadow(surfaceBg, isCurrent),
               transformOrigin: variant === "arc" ? "50% 95%" : "50% 88%",
               transform: `translate(-50%, -50%) translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(4)})`,
               zIndex: Math.round(50 - absOff * 10),
@@ -507,7 +572,9 @@ export const MorphStateButton: React.FC<{
   fontFamily?: string;
   width?: number;
   height?: number;
+  borderRadius?: number;
   borderWidth?: number;
+  baseShadow?: string;
   style?: React.CSSProperties;
 }> = ({
   idleLabel,
@@ -524,7 +591,9 @@ export const MorphStateButton: React.FC<{
   fontFamily = "Inter, system-ui, sans-serif",
   width = 240,
   height = 54,
+  borderRadius = 14,
   borderWidth = 1.8,
+  baseShadow,
   style,
 }) => {
   const frame = useCurrentFrame();
@@ -626,13 +695,15 @@ export const MorphStateButton: React.FC<{
   const bw = Math.max(1, borderWidth);
   const rectW = Math.max(1, currentWidth - bw);
   const rectH = Math.max(1, height - bw);
-  const pillRx = Math.max(1, Math.min(rectW, rectH) / 2);
+  const pillRx = Math.max(1, Math.min(borderRadius, Math.min(rectW, rectH) / 2));
 
-  const dropY = 12 - 7 * pressDepth;
-  const dropBlur = 28 - 14 * pressDepth;
-  const dropAlpha = 0.52 - 0.1 * pressDepth;
-  const insetDark = 0.72 * pressDepth;
-  const insetTopHighlight = 0.09 * (1 - pressDepth * 0.7);
+  const lightBtn = isLightSurface(surfaceBg);
+  const dropRgb = lightBtn ? "15, 23, 42" : "0, 0, 0";
+  const dropY = (lightBtn ? 5 : 9) - (lightBtn ? 3 : 5) * pressDepth;
+  const dropBlur = (lightBtn ? 14 : 22) - (lightBtn ? 8 : 11) * pressDepth;
+  const dropAlpha = (lightBtn ? 0.08 : 0.42) - (lightBtn ? 0.03 : 0.08) * pressDepth;
+  const insetDark = (lightBtn ? 0.14 : 0.65) * pressDepth;
+  const insetTopHighlight = (lightBtn ? 0.90 : 0.09) * (1 - pressDepth * 0.6);
 
   const renderBeamStrokeGroup = (strokeColor: string, opacityScale: number) => (
     <g opacity={opacityScale}>
@@ -694,10 +765,13 @@ export const MorphStateButton: React.FC<{
         position: "relative",
         width: currentWidth,
         height,
-        borderRadius: 9999,
+        borderRadius,
         backgroundColor: surfaceBg,
         transform: `translate3d(${shakeX.toFixed(2)}px, ${pressTy.toFixed(2)}px, 0) scale(${totalScale.toFixed(4)})`,
-        boxShadow: `0 ${dropY.toFixed(1)}px ${dropBlur.toFixed(1)}px rgba(0, 0, 0, ${dropAlpha.toFixed(3)}), inset 0 ${(1 + 2 * pressDepth).toFixed(1)}px ${(1 + 5 * pressDepth).toFixed(1)}px rgba(0, 0, 0, ${insetDark.toFixed(3)}), inset 0 1px 0 rgba(255, 255, 255, ${insetTopHighlight.toFixed(3)})`,
+        boxShadow:
+          pressDepth < 0.08 && baseShadow
+            ? baseShadow
+            : `0 ${dropY.toFixed(1)}px ${dropBlur.toFixed(1)}px rgba(${dropRgb}, ${dropAlpha.toFixed(3)}), inset 0 ${(1 + 2 * pressDepth).toFixed(1)}px ${(1 + 5 * pressDepth).toFixed(1)}px rgba(${dropRgb}, ${insetDark.toFixed(3)}), inset 0 1px 0 rgba(255, 255, 255, ${insetTopHighlight.toFixed(3)})`,
         fontFamily,
         boxSizing: "border-box",
         overflow: "visible",
@@ -712,7 +786,7 @@ export const MorphStateButton: React.FC<{
           position: "relative",
           width: "100%",
           height: "100%",
-          borderRadius: 9999,
+          borderRadius,
           overflow: "hidden",
           color: textColor,
           fontSize: labelFontSize,
@@ -971,8 +1045,8 @@ export const ProgressiveEdgeBlur: React.FC<{
           inset: 0,
           background:
             edge === "top"
-              ? `linear-gradient(180deg, ${tint} 0%, rgba(3, 5, 10, 0.25) 58%, transparent 100%)`
-              : `linear-gradient(0deg, ${tint} 0%, rgba(3, 5, 10, 0.25) 58%, transparent 100%)`,
+              ? `linear-gradient(180deg, ${tint} 0%, ${toTranslucentMidTint(tint, 0.52)} 58%, transparent 100%)`
+              : `linear-gradient(0deg, ${tint} 0%, ${toTranslucentMidTint(tint, 0.52)} 58%, transparent 100%)`,
         }}
       />
       {Array.from({ length: safeLayers }, (_, idx) => {
@@ -1027,6 +1101,9 @@ export const StackedPopupDeck: React.FC<{
   textColor?: string;
   mutedColor?: string;
   fontFamily?: string;
+  showLeftStripe?: boolean;
+  showBadges?: boolean;
+  cardShadow?: string;
   style?: React.CSSProperties;
 }> = ({
   items,
@@ -1040,8 +1117,12 @@ export const StackedPopupDeck: React.FC<{
   textColor = "#f8fafc",
   mutedColor = "#94a3b8",
   fontFamily = "Inter, system-ui, sans-serif",
+  showLeftStripe = false,
+  showBadges = false,
+  cardShadow,
   style,
 }) => {
+  const lightDeck = isLightSurface(surfaceBg);
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -1081,10 +1162,10 @@ export const StackedPopupDeck: React.FC<{
               top: 0,
               height: itemHeight,
               padding: "14px 20px",
-              borderRadius: 18,
+              borderRadius: 16,
               backgroundColor: surfaceBg,
-              border: `1.5px solid ${expandT > 0.45 ? `${accent}88` : borderColor}`,
-              boxShadow: `0 18px 36px rgba(0, 0, 0, 0.65), 0 0 22px ${accent}${expandT > 0.45 ? "24" : "00"}`,
+              border: `1px solid ${lightDeck ? borderColor : expandT > 0.45 ? `${accent}55` : borderColor}`,
+              boxShadow: cardShadow ?? defaultCardShadow(surfaceBg, expandT > 0.45),
               transformOrigin: "center top",
               transform: `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`,
               zIndex: items.length - idx,
@@ -1096,33 +1177,49 @@ export const StackedPopupDeck: React.FC<{
               gap: 16,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0 }}>
-              <div
-                style={{
-                  width: 10,
-                  height: 36,
-                  borderRadius: 9999,
-                  backgroundColor: accent,
-                  flexShrink: 0,
-                }}
-              />
+            <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
+              {showLeftStripe ? (
+                <div
+                  style={{
+                    width: 4,
+                    height: 30,
+                    borderRadius: 9999,
+                    backgroundColor: accent,
+                    flexShrink: 0,
+                  }}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: 9999,
+                    backgroundColor: accent,
+                    flexShrink: 0,
+                  }}
+                />
+              )}
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  {item.badge ? (
+                  {item.badge && showBadges ? (
                     <span
                       style={{
-                        padding: "2px 8px",
-                        borderRadius: 9999,
-                        backgroundColor: `${accent}22`,
-                        color: accent,
-                        fontSize: 11,
-                        fontWeight: 800,
+                        padding: "2px 7px",
+                        borderRadius: 6,
+                        backgroundColor: lightDeck ? "rgba(15, 23, 42, 0.05)" : "rgba(148, 163, 184, 0.12)",
+                        color: mutedColor,
+                        fontSize: 10.5,
+                        fontWeight: 700,
                       }}
                     >
                       {item.badge}
                     </span>
+                  ) : item.badge ? (
+                    <span style={{ fontSize: 10.5, fontWeight: 700, color: mutedColor, letterSpacing: "0.04em" }}>
+                      {item.badge}
+                    </span>
                   ) : null}
-                  <span style={{ fontSize: 16, fontWeight: 800, color: textColor }}>
+                  <span style={{ fontSize: 15.5, fontWeight: 700, color: textColor }}>
                     {item.title}
                   </span>
                 </div>
@@ -1374,8 +1471,8 @@ export const LiquidMetricCard: React.FC<{
         height,
         borderRadius: 20,
         backgroundColor: surfaceBg,
-        border: `1.5px solid ${accentColor}66`,
-        boxShadow: `0 18px 40px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08)`,
+        border: `1px solid ${isLightSurface(surfaceBg) ? borderColor : `${accentColor}44`}`,
+        boxShadow: defaultCardShadow(surfaceBg, true),
         overflow: "hidden",
         fontFamily,
         padding: "18px 20px",
@@ -1478,7 +1575,7 @@ export const BorderBeamCard: React.FC<{
         padding,
         borderRadius,
         backgroundColor: surfaceBg,
-        boxShadow: `inset 0 0 0 1px ${baseBorderColor}, 0 18px 42px rgba(0, 0, 0, 0.58), 0 0 28px ${beamColor}1f, inset 0 1px 0 rgba(255, 255, 255, 0.06)`,
+        boxShadow: `inset 0 0 0 1px ${baseBorderColor}, ${defaultCardShadow(surfaceBg, false)}`,
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
@@ -1619,7 +1716,9 @@ export const DetentBottomSheet: React.FC<{
           borderLeft: `1px solid ${borderColor}`,
           borderRight: `1px solid ${borderColor}`,
           borderRadius: "22px 22px 0 0",
-          boxShadow: "0 -14px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+          boxShadow: isLightSurface(sheetBg)
+            ? "0 -4px 20px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)"
+            : "0 -10px 28px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
           padding: "10px 20px 20px",
           boxSizing: "border-box",
           display: "flex",
@@ -1698,7 +1797,9 @@ export const RefractiveGlassTabs: React.FC<{
         borderRadius: 9999,
         backgroundColor: trackBg,
         border: "1px solid rgba(148, 163, 184, 0.26)",
-        boxShadow: "0 14px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
+        boxShadow: isLightSurface(trackBg)
+          ? "inset 0 1.5px 3px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.85)"
+          : "inset 0 2px 4px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.04)",
         display: "flex",
         alignItems: "center",
         padding: pad,
@@ -1718,7 +1819,9 @@ export const RefractiveGlassTabs: React.FC<{
           backgroundColor: lensBg,
           backgroundImage: `conic-gradient(from ${glintDeg.toFixed(1)}deg, rgba(255,255,255,0.22) 0deg, ${accentColor}55 68deg, transparent 140deg, rgba(255,255,255,0.18) 260deg, transparent 360deg)`,
           border: `1px solid ${accentColor}88`,
-          boxShadow: `0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.35)`,
+          boxShadow: isLightSurface(lensBg)
+            ? "0 1px 3px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)"
+            : "0 4px 12px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
           transform: `scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`,
           transformOrigin: "center center",
           pointerEvents: "none",
@@ -1839,7 +1942,7 @@ export const ChartCrosshairLens: React.FC<{
         borderRadius: 18,
         backgroundColor: surfaceBg,
         border: `1px solid ${borderColor}`,
-        boxShadow: "0 18px 40px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
+        boxShadow: defaultCardShadow(surfaceBg, false),
         boxSizing: "border-box",
         fontFamily,
         display: "flex",
@@ -1989,7 +2092,9 @@ export const TactileGravityDock: React.FC<{
           borderRadius: 22,
           backgroundColor: shellBg,
           border: `1px solid ${shellBorderColor}`,
-          boxShadow: "0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12)",
+          boxShadow: isLightSurface(shellBg)
+            ? "0 4px 18px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)"
+            : "0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
           transform: `scaleX(${shellScaleX.toFixed(4)})`,
           transformOrigin: "center bottom",
           zIndex: -1,
@@ -2014,13 +2119,15 @@ export const TactileGravityDock: React.FC<{
               borderRadius: 14,
               backgroundColor: `${accent}24`,
               border: `1px solid ${accent}66`,
-              color: "#f8fafc",
+              color: isLightSurface(shellBg) ? "#0f172a" : "#f8fafc",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               transform: `translate(${shiftX.toFixed(2)}px, ${liftY.toFixed(2)}px) scale(${scale.toFixed(4)})`,
               transformOrigin: "center bottom",
-              boxShadow: size > itemSize + 6 ? `0 10px 24px ${accent}44` : "0 4px 10px rgba(0,0,0,0.3)",
+              boxShadow: isLightSurface(shellBg)
+                ? "0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85)"
+                : "0 4px 10px rgba(0, 0, 0, 0.30)",
             }}
           >
             {item.icon}

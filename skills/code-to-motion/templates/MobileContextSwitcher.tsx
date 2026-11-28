@@ -17,6 +17,8 @@ export type MobileContextSwitcherMode = "swipe_action" | "swipe_use_button";
  * Mode --swipe_action & --swipe_use_button engine:
  * - swipe_action: simulates mobile finger drag swipe gesture with motion trail & horizontal card glide.
  * - swipe_use_button: renders tactile buttons wrapped in TouchEffectSurface that press and switch panels.
+ * - bleedFullScreen: renders 1:1 edge-to-edge mobile screens inside Mobile3DMockup without extra card chrome
+ *   or top collision against the status bar / Dynamic Island, docking compact controls above the bottom dock.
  */
 export const MobileContextSwitcher: React.FC<{
   mode: MobileContextSwitcherMode;
@@ -31,6 +33,8 @@ export const MobileContextSwitcher: React.FC<{
   showFingerIndicator?: boolean;
   height?: number | string;
   fontFamily?: string;
+  bleedFullScreen?: boolean;
+  switcherBottomOffset?: number;
   style?: React.CSSProperties;
 }> = ({
   mode,
@@ -45,6 +49,8 @@ export const MobileContextSwitcher: React.FC<{
   showFingerIndicator = true,
   height = 460,
   fontFamily = "Inter, system-ui, sans-serif",
+  bleedFullScreen = false,
+  switcherBottomOffset = 86,
   style,
 }) => {
   const frame = useCurrentFrame();
@@ -79,6 +85,130 @@ export const MobileContextSwitcher: React.FC<{
 
   const dragTilt =
     activeSwipeT >= 0 && activeSwipeT <= 1 ? -Math.sin(activeSwipeT * Math.PI) * 2.2 : 0;
+
+  if (bleedFullScreen) {
+    return (
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          height: "100%",
+          overflow: "hidden",
+          fontFamily,
+          ...style,
+        }}
+      >
+        {panels.map((p, idx) => {
+          const offsetPct = (idx - activePos) * 100;
+          if (Math.abs(offsetPct) > 105) return null;
+          return (
+            <div
+              key={p.id}
+              style={{
+                position: "absolute",
+                inset: 0,
+                padding: 0,
+                boxSizing: "border-box",
+                transform: `translate3d(${offsetPct.toFixed(2)}%, 0, 0) rotateZ(${(dragTilt * 0.4).toFixed(2)}deg)`,
+              }}
+            >
+              {p.content}
+            </div>
+          );
+        })}
+
+        {mode === "swipe_use_button" ? (
+          <div
+            style={{
+              position: "absolute",
+              left: 16,
+              right: 16,
+              bottom: switcherBottomOffset,
+              zIndex: 58,
+              display: "grid",
+              gridTemplateColumns: `repeat(${Math.min(4, Math.max(1, panels.length))}, 1fr)`,
+              gap: 6,
+              padding: 4,
+              borderRadius: 14,
+              backgroundColor: "rgba(12, 16, 26, 0.90)",
+              border: "1px solid rgba(148, 163, 184, 0.18)",
+              backdropFilter: "blur(8px)",
+            }}
+          >
+            {panels.map((p, idx) => {
+              const isSelected = idx === Math.min(panels.length - 1, activeSwitchIndex);
+              const triggerFrame = idx === 0 ? -999 : switchFrames[idx - 1] ?? -999;
+              const pillAccent = p.accentColor ?? accentColor;
+              return (
+                <TouchEffectSurface
+                  key={p.id}
+                  effects={touchEffects}
+                  pressFrame={triggerFrame}
+                  active={isSelected}
+                  borderRadius={10}
+                  surfaceBg={isSelected ? pillAccent : surfaceBg}
+                  accentColor={pillAccent}
+                  glowColor={`${pillAccent}55`}
+                >
+                  <div
+                    style={{
+                      padding: "6px 8px",
+                      textAlign: "center",
+                      fontSize: 11,
+                      fontWeight: 700,
+                      color: isSelected ? "#ffffff" : "#94a3b8",
+                      border: isSelected ? "none" : `1px solid ${borderColor}`,
+                      borderRadius: 10,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {p.buttonLabel ?? p.label}
+                  </div>
+                </TouchEffectSurface>
+              );
+            })}
+          </div>
+        ) : null}
+
+        {activeSwipeT >= 0 ? (
+          <>
+            <div
+              style={{
+                position: "absolute",
+                left: `${(76 - evaluateMotionCurve(activeSwipeT, motionCurve) * 52).toFixed(2)}%`,
+                bottom: switcherBottomOffset + 22,
+                width: 68,
+                height: 12,
+                borderRadius: 9999,
+                background: `linear-gradient(90deg, ${activeAccent}88, transparent)`,
+                opacity: Math.sin(activeSwipeT * Math.PI) * 0.85,
+                pointerEvents: "none",
+                zIndex: 60,
+              }}
+            />
+            <div
+              style={{
+                position: "absolute",
+                left: `${(76 - evaluateMotionCurve(activeSwipeT, motionCurve) * 52).toFixed(2)}%`,
+                bottom: switcherBottomOffset + 12,
+                width: 34,
+                height: 34,
+                marginLeft: -17,
+                borderRadius: 9999,
+                backgroundColor: "rgba(255, 255, 255, 0.92)",
+                border: `2.5px solid ${activeAccent}`,
+                boxShadow: `0 6px 20px ${activeAccent}`,
+                opacity: Math.sin(activeSwipeT * Math.PI),
+                transform: `scale(${(0.88 + 0.14 * Math.sin(activeSwipeT * Math.PI)).toFixed(3)})`,
+                pointerEvents: "none",
+                zIndex: 60,
+              }}
+            />
+          </>
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <div

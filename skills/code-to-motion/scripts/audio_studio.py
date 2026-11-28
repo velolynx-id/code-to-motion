@@ -604,7 +604,7 @@ def trim_and_polish_vocal_with_offset(sig: np.ndarray, thresh: float = 0.012) ->
     sig = signal.lfilter(b_hp, a_hp, sig)
 
     sig = signal.sosfilt(_peaking_eq_sos(260.0, -1.5, 1.1, SR), sig)
-    sig = signal.sosfilt(_peaking_eq_sos(3000.0, 2.4, 1.0, SR), sig)
+    sig = signal.sosfilt(_peaking_eq_sos(3000.0, 0.8, 1.0, SR), sig)
 
     b_lp, a_lp = signal.butter(2, 13500.0 / (SR / 2.0), btype="low")
     sig = signal.lfilter(b_lp, a_lp, sig)
@@ -725,65 +725,73 @@ def _synthesize_bpm_pad(
 def generate_music_and_sfx(storyboard: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     total_sec = float(storyboard["totalSec"])
     total_samples = int(SR * total_sec)
-    bpm = float(storyboard.get("bpm", 120.0))
-    chords = storyboard.get(
-        "chords",
-        [
-            [220.0, 277.18, 329.63, 415.30],
-            [246.94, 311.13, 369.99, 493.88],
-            [164.81, 246.94, 329.63, 415.30],
-            [207.65, 246.94, 329.63, 493.88],
-        ],
-    )
-    arp_notes = storyboard.get(
-        "arpNotes",
-        [554.37, 659.25, 830.61, 659.25, 493.88, 659.25, 739.99, 659.25],
-    )
-    pluck_stop = max(0.0, total_sec - 2.8)
+    raw_prov = str(storyboard.get("provider", "")).strip().lower()
+    enable_music = bool(storyboard.get("enableMusic", raw_prov != "foley"))
+    enable_whoosh = bool(storyboard.get("enableTransitionWhoosh", enable_music))
 
-    bpm_segments = storyboard.get("bpmSegments") or []
-    if isinstance(bpm_segments, list) and len(bpm_segments) > 0:
+    if enable_music:
+        bpm = float(storyboard.get("bpm", 120.0))
+        chords = storyboard.get(
+            "chords",
+            [
+                [220.0, 277.18, 329.63, 415.30],
+                [246.94, 311.13, 369.99, 493.88],
+                [164.81, 246.94, 329.63, 415.30],
+                [207.65, 246.94, 329.63, 493.88],
+            ],
+        )
+        arp_notes = storyboard.get(
+            "arpNotes",
+            [554.37, 659.25, 830.61, 659.25, 493.88, 659.25, 739.99, 659.25],
+        )
+        pluck_stop = max(0.0, total_sec - 2.8)
+
+        bpm_segments = storyboard.get("bpmSegments") or []
+        if isinstance(bpm_segments, list) and len(bpm_segments) > 0:
+            pad_l = np.zeros(total_samples, dtype=np.float64)
+            pad_r = np.zeros(total_samples, dtype=np.float64)
+            weight_sum = np.zeros(total_samples, dtype=np.float64)
+            fade_sec = 0.16
+            for seg in bpm_segments:
+                s0 = max(0.0, float(seg.get("startSec", 0.0)))
+                e0 = min(total_sec, float(seg.get("endSec", total_sec)))
+                if e0 <= s0:
+                    continue
+                seg_bpm = float(seg.get("bpm", bpm))
+                pre = fade_sec * 0.5 if s0 > 0.0 else 0.0
+                post = fade_sec * 0.5 if e0 < total_sec else 0.0
+                gs = max(0.0, s0 - pre)
+                ge = min(total_sec, e0 + post)
+                sl, sr = _synthesize_bpm_pad(ge - gs, seg_bpm, chords, arp_notes, gs, pluck_stop)
+                gi0 = int(round(gs * SR))
+                gi1 = min(total_samples, gi0 + sl.size)
+                n = gi1 - gi0
+                if n <= 0:
+                    continue
+                win = np.ones(n, dtype=np.float64)
+                fade_in_n = min(n, int(round(fade_sec * SR))) if gs > 0.0 else 0
+                fade_out_n = min(n, int(round(fade_sec * SR))) if ge < total_sec else 0
+                if fade_in_n > 1:
+                    u = np.linspace(0.0, 1.0, fade_in_n)
+                    win[:fade_in_n] *= 0.5 - 0.5 * np.cos(np.pi * u)
+                if fade_out_n > 1:
+                    u = np.linspace(0.0, 1.0, fade_out_n)
+                    win[-fade_out_n:] *= 0.5 + 0.5 * np.cos(np.pi * u)
+                pad_l[gi0:gi1] += sl[:n] * win
+                pad_r[gi0:gi1] += sr[:n] * win
+                weight_sum[gi0:gi1] += win
+            nz = weight_sum > 1e-6
+            pad_l[nz] /= weight_sum[nz]
+            pad_r[nz] /= weight_sum[nz]
+        else:
+            pad_l, pad_r = _synthesize_bpm_pad(total_sec, bpm, chords, arp_notes, 0.0, pluck_stop)
+
+        b_lp, a_lp = signal.butter(2, 2100.0 / (SR / 2.0), btype="low")
+        pad_l = signal.lfilter(b_lp, a_lp, pad_l)
+        pad_r = signal.lfilter(b_lp, a_lp, pad_r)
+    else:
         pad_l = np.zeros(total_samples, dtype=np.float64)
         pad_r = np.zeros(total_samples, dtype=np.float64)
-        weight_sum = np.zeros(total_samples, dtype=np.float64)
-        fade_sec = 0.16
-        for seg in bpm_segments:
-            s0 = max(0.0, float(seg.get("startSec", 0.0)))
-            e0 = min(total_sec, float(seg.get("endSec", total_sec)))
-            if e0 <= s0:
-                continue
-            seg_bpm = float(seg.get("bpm", bpm))
-            pre = fade_sec * 0.5 if s0 > 0.0 else 0.0
-            post = fade_sec * 0.5 if e0 < total_sec else 0.0
-            gs = max(0.0, s0 - pre)
-            ge = min(total_sec, e0 + post)
-            sl, sr = _synthesize_bpm_pad(ge - gs, seg_bpm, chords, arp_notes, gs, pluck_stop)
-            gi0 = int(round(gs * SR))
-            gi1 = min(total_samples, gi0 + sl.size)
-            n = gi1 - gi0
-            if n <= 0:
-                continue
-            win = np.ones(n, dtype=np.float64)
-            fade_in_n = min(n, int(round(fade_sec * SR))) if gs > 0.0 else 0
-            fade_out_n = min(n, int(round(fade_sec * SR))) if ge < total_sec else 0
-            if fade_in_n > 1:
-                u = np.linspace(0.0, 1.0, fade_in_n)
-                win[:fade_in_n] *= 0.5 - 0.5 * np.cos(np.pi * u)
-            if fade_out_n > 1:
-                u = np.linspace(0.0, 1.0, fade_out_n)
-                win[-fade_out_n:] *= 0.5 + 0.5 * np.cos(np.pi * u)
-            pad_l[gi0:gi1] += sl[:n] * win
-            pad_r[gi0:gi1] += sr[:n] * win
-            weight_sum[gi0:gi1] += win
-        nz = weight_sum > 1e-6
-        pad_l[nz] /= weight_sum[nz]
-        pad_r[nz] /= weight_sum[nz]
-    else:
-        pad_l, pad_r = _synthesize_bpm_pad(total_sec, bpm, chords, arp_notes, 0.0, pluck_stop)
-
-    b_lp, a_lp = signal.butter(2, 2100.0 / (SR / 2.0), btype="low")
-    pad_l = signal.lfilter(b_lp, a_lp, pad_l)
-    pad_r = signal.lfilter(b_lp, a_lp, pad_r)
 
     sfx_l = np.zeros(total_samples, dtype=np.float64)
     sfx_r = np.zeros(total_samples, dtype=np.float64)
@@ -802,45 +810,92 @@ def generate_music_and_sfx(storyboard: dict[str, Any]) -> tuple[np.ndarray, np.n
         sfx_l[s_i:e_i] += filt * env * gain
         sfx_r[s_i:e_i] += filt * env * gain
 
-    def add_chime(sec: float, freqs: list[float], gain: float = 0.22) -> None:
-        s_i = int(sec * SR)
-        e_i = min(total_samples, s_i + int(0.36 * SR))
-        if e_i <= s_i:
+    b_foley_lp, a_foley_lp = signal.butter(2, 3400.0 / (SR / 2.0), btype="low")
+    b_chime_lp, a_chime_lp = signal.butter(2, 2400.0 / (SR / 2.0), btype="low")
+
+    def _mix_pan(s_i: int, e_i: int, sig: np.ndarray, gain: float, pan: float = 0.0) -> None:
+        p_c = max(-0.85, min(0.85, float(pan)))
+        gl = gain * math.sqrt(0.5 * (1.0 - p_c)) * 1.414
+        gr = gain * math.sqrt(0.5 * (1.0 + p_c)) * 1.414
+        sfx_l[s_i:e_i] += sig * gl
+        sfx_r[s_i:e_i] += sig * gr
+
+    def add_chime(sec: float, freqs: list[float], gain: float = 0.24, pan: float = 0.0) -> None:
+        s_i = int(round(sec * SR))
+        e_i = min(total_samples, s_i + int(0.42 * SR))
+        if s_i < 0 or e_i <= s_i:
             return
         lt = np.arange(e_i - s_i, dtype=np.float64) / SR
         sig = np.zeros_like(lt)
         for fi, f in enumerate(freqs):
-            delay = fi * 0.055
+            delay = fi * 0.068
             mask = lt >= delay
             dlt = np.maximum(0.0, lt - delay)
-            sig += mask * np.sin(2 * np.pi * float(f) * dlt) * np.exp(-dlt * 13.0)
-        sfx_l[s_i:e_i] += sig * gain
-        sfx_r[s_i:e_i] += sig * gain
+            atk = np.minimum(dlt / 0.008, 1.0)
+            note = 0.82 * np.sin(2 * np.pi * float(f) * dlt) + 0.16 * np.sin(2 * np.pi * float(f) * 2.0 * dlt)
+            sig += mask * note * atk * np.exp(-dlt * 10.5)
+        sig = signal.lfilter(b_chime_lp, a_chime_lp, sig)
+        _mix_pan(s_i, e_i, sig, gain, pan)
 
-    def add_click(sec: float, gain: float = 0.22) -> None:
-        s_i = int(sec * SR)
-        e_i = min(total_samples, s_i + int(0.045 * SR))
-        if e_i <= s_i:
+    def add_tactile_click(sec: float, gain: float = 0.28, pan: float = 0.0) -> None:
+        s_i = int(round(sec * SR))
+        e_i = min(total_samples, s_i + int(0.036 * SR))
+        if s_i < 0 or e_i <= s_i:
             return
         lt = np.arange(e_i - s_i, dtype=np.float64) / SR
-        sig = np.sin(2 * np.pi * 1650.0 * lt) * np.exp(-lt * 120.0)
-        sfx_l[s_i:e_i] += sig * gain
-        sfx_r[s_i:e_i] += sig * gain
+        f_thud = 150.0 + 220.0 * np.exp(-lt * 190.0)
+        phi = 2.0 * math.pi * np.cumsum(f_thud) / SR
+        body = 0.72 * np.sin(phi) * np.exp(-lt * 165.0)
+        tap = 0.28 * np.sin(2.0 * math.pi * 1320.0 * lt) * np.exp(-lt * 290.0)
+        atk = np.minimum(lt / 0.0014, 1.0)
+        sig = signal.lfilter(b_foley_lp, a_foley_lp, (body + tap) * atk)
+        _mix_pan(s_i, e_i, sig, gain, pan)
 
-    for ts in storyboard.get("transitions", []):
-        add_whoosh(float(ts))
+    def add_soft_pop(sec: float, gain: float = 0.26, pan: float = 0.0) -> None:
+        s_i = int(round(sec * SR))
+        e_i = min(total_samples, s_i + int(0.055 * SR))
+        if s_i < 0 or e_i <= s_i:
+            return
+        lt = np.arange(e_i - s_i, dtype=np.float64) / SR
+        f_pop = 270.0 + 270.0 * (1.0 - np.exp(-lt * 95.0))
+        phi = 2.0 * math.pi * np.cumsum(f_pop) / SR
+        atk = np.minimum(lt / 0.004, 1.0)
+        sig = np.sin(phi) * atk * np.exp(-lt * 68.0)
+        sig = signal.lfilter(b_chime_lp, a_chime_lp, sig)
+        _mix_pan(s_i, e_i, sig, gain, pan)
+
+    def add_glass_tick(sec: float, gain: float = 0.22, pan: float = 0.0) -> None:
+        s_i = int(round(sec * SR))
+        e_i = min(total_samples, s_i + int(0.024 * SR))
+        if s_i < 0 or e_i <= s_i:
+            return
+        lt = np.arange(e_i - s_i, dtype=np.float64) / SR
+        atk = np.minimum(lt / 0.0012, 1.0)
+        sig = (0.72 * np.sin(2.0 * math.pi * 1120.0 * lt) + 0.24 * np.sin(2.0 * math.pi * 1980.0 * lt)) * atk * np.exp(-lt * 240.0)
+        sig = signal.lfilter(b_foley_lp, a_foley_lp, sig)
+        _mix_pan(s_i, e_i, sig, gain, pan)
+
+    if enable_whoosh:
+        for ts in storyboard.get("transitions", []):
+            add_whoosh(float(ts))
 
     for cue in storyboard.get("sfxCues", []):
-        ctype = cue.get("type", "click")
+        ctype = str(cue.get("type", "tactile_click"))
         sec = float(cue["sec"])
-        gain = float(cue.get("gain", 0.22))
-        if ctype == "chime":
-            freqs = cue.get("freqs", [880.0, 1318.5])
-            add_chime(sec, freqs, gain)
+        gain = float(cue.get("gain", 0.26))
+        pan = float(cue.get("pan", 0.0))
+        if ctype in ("chime", "confirm_chime"):
+            freqs = cue.get("freqs", [523.25, 783.99])
+            add_chime(sec, freqs, gain, pan)
         elif ctype == "whoosh":
-            add_whoosh(sec, float(cue.get("dur", 0.38)), gain)
+            if enable_whoosh or bool(cue.get("force", False)):
+                add_whoosh(sec, float(cue.get("dur", 0.36)), gain)
+        elif ctype == "soft_pop":
+            add_soft_pop(sec, gain, pan)
+        elif ctype == "glass_tick":
+            add_glass_tick(sec, gain, pan)
         else:
-            add_click(sec, gain)
+            add_tactile_click(sec, gain, pan)
 
     return pad_l, pad_r, sfx_l, sfx_r
 
@@ -878,11 +933,11 @@ def find_ffmpeg_tools() -> tuple[str, str]:
 
 def resolve_provider_choice(raw: str | None) -> str:
     val = (raw or "").strip().lower()
-    if val in ("edge", "elevenlabs", "openai", "local", "custom-wav", "gemini"):
+    if val in ("foley", "edge", "elevenlabs", "openai", "local", "custom-wav", "gemini"):
         return val
     if not val:
         raise RuntimeError(
-            "Voice provider not specified. Choose --provider edge | elevenlabs | openai | local | custom-wav | gemini "
+            "Voice provider not specified. Choose --provider foley | edge | elevenlabs | openai | local | custom-wav | gemini "
             "(note: gemini requires explicit --accept-gemini-tos)."
         )
     raise RuntimeError(f"Unsupported TTS provider: {val}")
@@ -896,7 +951,7 @@ def cmd_audition(args: argparse.Namespace) -> None:
     results = []
 
     if provider == "edge":
-        rate = getattr(args, "edge_rate", "+10%") or "+10%"
+        rate = getattr(args, "edge_rate", "+0%") or "+0%"
         pitch = getattr(args, "edge_pitch", "+1Hz") or "+1Hz"
         for v in voices:
             out_path = out_dir / f"audition_{v}.wav"
@@ -1029,15 +1084,34 @@ def cmd_build(args: argparse.Namespace) -> None:
     out_manifest.parent.mkdir(parents=True, exist_ok=True)
 
     raw_provider = args.provider or str(storyboard.get("provider", ""))
-    edge_rate = str(getattr(args, "edge_rate", "") or storyboard.get("edgeRate", "+10%"))
+    resolved_provider = None if raw_provider == "custom-wav" else resolve_provider_choice(raw_provider)
+    if args.provider:
+        storyboard["provider"] = resolved_provider or raw_provider
+    edge_rate = str(getattr(args, "edge_rate", "") or storyboard.get("edgeRate", "+0%"))
     edge_pitch = str(getattr(args, "edge_pitch", "") or storyboard.get("edgePitch", "+1Hz"))
     api_key: str | None = None
     synthesized: list[dict[str, Any]] = []
 
-    # Pass 1: Load or synthesize every scene clip at native 1.000x speed and polish vocals.
+    # Pass 1: Load or synthesize every scene clip at native 1.000x speed and polish vocals (or bypass TTS in foley mode).
     for sc in scenes:
         sid = str(sc["id"])
-        text = str(sc["text"])
+        text = str(sc.get("text", "") or sc.get("captionText", ""))
+        if resolved_provider == "foley":
+            dur = float(sc.get("durationSec") or 0.0)
+            if dur <= 0.0:
+                dur = max(2.0, float(sc.get("maxEndSec", 5.0)) - float(sc.get("startSec", 0.0)))
+            synthesized.append(
+                {
+                    "sc": sc,
+                    "clip": np.zeros(0, dtype=np.float64),
+                    "dur": dur,
+                    "raw_words": [],
+                    "lead_trim_s": 0.0,
+                    "is_foley": True,
+                }
+            )
+            continue
+
         clip_raw = cache_dir / f"{voice}_{sid}.wav"
         raw_words: list[dict[str, Any]] = []
 
@@ -1054,7 +1128,7 @@ def cmd_build(args: argparse.Namespace) -> None:
             raw_44k = load_cached_44k(src_path)
             raw_words = load_cached_word_timings(src_path)
         else:
-            provider = resolve_provider_choice(raw_provider)
+            provider = resolved_provider
             if provider == "edge":
                 raw_44k, raw_words = synthesize_edge_clip(
                     text=text,
@@ -1115,6 +1189,7 @@ def cmd_build(args: argparse.Namespace) -> None:
                 "dur": clip.size / SR,
                 "raw_words": raw_words,
                 "lead_trim_s": lead_trim_s,
+                "is_foley": False,
             }
         )
 
@@ -1137,31 +1212,45 @@ def cmd_build(args: argparse.Namespace) -> None:
             scene_key = str(sc.get("sceneKey") or f"S{sid}")
             is_last = i == len(synthesized) - 1
 
-            vo_start_s = cursor_s
-            vo_end_s = vo_start_s + dur
-            scene_start_f = prev_cut_f
-
-            if is_last:
-                total_frames = int(math.ceil((vo_end_s + outro_tail_s) * fps))
-                total_sec = total_frames / fps
-                scene_end_f = total_frames
-                max_end_s = total_sec
+            if item.get("is_foley"):
+                dur_f = max(24, int(round(dur * fps)))
+                scene_start_f = prev_cut_f
+                scene_end_f = scene_start_f + dur_f
+                vo_start_s = scene_start_f / fps
+                vo_end_s = scene_end_f / fps
+                max_end_s = vo_end_s
+                prev_cut_f = scene_end_f
+                if is_last:
+                    total_frames = scene_end_f
+                    total_sec = total_frames / fps
+                else:
+                    auto_cut_secs.append(round(scene_end_f / fps, 3))
             else:
-                breath_after = float(sc.get("breathAfterSec", default_breath))
-                if breath_after > 0.80 and not sc.get("allowLongPause", False):
-                    raise RuntimeError(
-                        f"Dead-air gap too wide after scene {sid} ({breath_after:.2f}s > 0.80s); reduce breathAfterSec or set allowLongPause=true."
-                    )
-                pre_cut_s = min(0.16, max(0.06, breath_after * 0.45))
-                cut_f = max(prev_cut_f + 24, int(math.ceil(vo_end_s * fps)), int(round((vo_end_s + pre_cut_s) * fps)))
-                scene_end_f = cut_f
-                max_end_s = cut_f / fps
-                next_vo_start = max(vo_end_s + breath_after, (cut_f + 4) / fps)
-                if next_vo_start - vo_end_s > 0.80 and not sc.get("allowLongPause", False):
-                    next_vo_start = min(vo_end_s + 0.72, next_vo_start)
-                cursor_s = next_vo_start
-                prev_cut_f = cut_f
-                auto_cut_secs.append(round(cut_f / fps, 3))
+                vo_start_s = cursor_s
+                vo_end_s = vo_start_s + dur
+                scene_start_f = prev_cut_f
+
+                if is_last:
+                    total_frames = int(math.ceil((vo_end_s + outro_tail_s) * fps))
+                    total_sec = total_frames / fps
+                    scene_end_f = total_frames
+                    max_end_s = total_sec
+                else:
+                    breath_after = float(sc.get("breathAfterSec", default_breath))
+                    if breath_after > 0.80 and not sc.get("allowLongPause", False):
+                        raise RuntimeError(
+                            f"Dead-air gap too wide after scene {sid} ({breath_after:.2f}s > 0.80s); reduce breathAfterSec or set allowLongPause=true."
+                        )
+                    pre_cut_s = min(0.16, max(0.06, breath_after * 0.45))
+                    cut_f = max(prev_cut_f + 24, int(math.ceil(vo_end_s * fps)), int(round((vo_end_s + pre_cut_s) * fps)))
+                    scene_end_f = cut_f
+                    max_end_s = cut_f / fps
+                    next_vo_start = max(vo_end_s + breath_after, (cut_f + 4) / fps)
+                    if next_vo_start - vo_end_s > 0.80 and not sc.get("allowLongPause", False):
+                        next_vo_start = min(vo_end_s + 0.72, next_vo_start)
+                    cursor_s = next_vo_start
+                    prev_cut_f = cut_f
+                    auto_cut_secs.append(round(cut_f / fps, 3))
 
             s_win_start = scene_start_f / fps
             s_win_end = scene_end_f / fps
@@ -1224,6 +1313,16 @@ def cmd_build(args: argparse.Namespace) -> None:
                 }
             )
 
+    resolved_sfx = []
+    for cue in storyboard.get("sfxCues", []):
+        c_copy = dict(cue)
+        sc_ref = c_copy.get("scene")
+        if sc_ref and str(sc_ref) in scene_bounds_sec:
+            c_copy["sec"] = round(scene_bounds_sec[str(sc_ref)][0] + float(c_copy.get("offsetSec", 0.0)), 4)
+        resolved_sfx.append(c_copy)
+    if resolved_sfx:
+        storyboard["sfxCues"] = resolved_sfx
+
     total_samples = int(round(total_sec * SR))
     music_l, music_r, sfx_l, sfx_r = generate_music_and_sfx(storyboard)
 
@@ -1240,13 +1339,14 @@ def cmd_build(args: argparse.Namespace) -> None:
         dur = float(pl["dur"])
         sid = str(sc["id"])
         scene_key = str(pl["scene_key"])
-        text = str(sc["text"])
+        text = str(sc.get("text", "") or sc.get("captionText", ""))
+        caption_text = str(sc.get("captionText", "") or "")
         start_s = float(pl["start_s"])
         end_s = float(pl["end_s"])
         max_end_s = float(pl["max_end_s"])
-        breath = start_s - prev_end if prev_end > 0 else start_s
+        breath = 0.0 if pl.get("is_foley") else (start_s - prev_end if prev_end > 0 else start_s)
 
-        if end_s > max_end_s + 1e-4:
+        if not pl.get("is_foley") and end_s > max_end_s + 1e-4:
             overruns.append(f"Scene {sid} ({scene_key}): {end_s:.2f}s > {max_end_s:.2f}s (dur={dur:.2f}s)")
 
         s_idx = int(round(start_s * SR))
@@ -1284,12 +1384,20 @@ def cmd_build(args: argparse.Namespace) -> None:
             word_timings=shifted_words or None,
             fps=fps,
         )
+        for ck, off_sec in (sc.get("cueSec") or {}).items():
+            cue_frames[str(ck)] = int(pl["scene_start_f"]) + int(round(float(off_sec) * fps))
 
-        print(
-            f"  S{sid} [{scene_key}]: win={pl['scene_start_f']}..{pl['scene_end_f']}f ({pl['scene_dur_f']}f) | "
-            f"VO {start_s:5.2f}s -> {end_s:5.2f}s | dur={dur:4.2f}s | "
-            f"breath={breath:4.2f}s | headroom={max_end_s - end_s:+.2f}s | words={len(shifted_words)} | 1.000x"
-        )
+        if pl.get("is_foley"):
+            print(
+                f"  S{sid} [{scene_key}]: win={pl['scene_start_f']}..{pl['scene_end_f']}f ({pl['scene_dur_f']}f) | "
+                f"foley {start_s:5.2f}s -> {end_s:5.2f}s | dur={dur:4.2f}s"
+            )
+        else:
+            print(
+                f"  S{sid} [{scene_key}]: win={pl['scene_start_f']}..{pl['scene_end_f']}f ({pl['scene_dur_f']}f) | "
+                f"VO {start_s:5.2f}s -> {end_s:5.2f}s | dur={dur:4.2f}s | "
+                f"breath={breath:4.2f}s | headroom={max_end_s - end_s:+.2f}s | words={len(shifted_words)} | 1.000x"
+            )
         prev_end = end_s
         clips_meta.append(
             {
@@ -1304,6 +1412,7 @@ def cmd_build(args: argparse.Namespace) -> None:
                 "modes": modes,
                 "stage": stage,
                 "text": text,
+                "captionText": caption_text,
                 "cueFrames": cue_frames,
                 "wordTimings": shifted_words,
             }
@@ -1319,6 +1428,7 @@ def cmd_build(args: argparse.Namespace) -> None:
             "voEndFrame": vo_end_f,
             "modes": modes,
             "stage": stage,
+            "captionText": caption_text,
             "cueFrames": cue_frames,
         }
 
@@ -1333,12 +1443,14 @@ def cmd_build(args: argparse.Namespace) -> None:
     duck_amt = float(storyboard.get("duckGain", 0.09))
     music_gain = base_bed - duck_amt * np.clip(smooth_act, 0.0, 1.0)
 
-    mix_l = vo_track * 0.98 + music_l * music_gain + sfx_l * 0.34
-    mix_r = vo_track * 0.98 + music_r * music_gain + sfx_r * 0.34
+    has_music = bool(storyboard.get("enableMusic", resolved_provider != "foley"))
+    sfx_mix = 0.62 if (resolved_provider == "foley" and not has_music) else 0.34
+    mix_l = vo_track * 0.98 + music_l * music_gain + sfx_l * sfx_mix
+    mix_r = vo_track * 0.98 + music_r * music_gain + sfx_r * sfx_mix
 
     mix_l = np.tanh(mix_l * 1.02) * 0.96
     mix_r = np.tanh(mix_r * 1.02) * 0.96
-    tail = int(0.55 * SR)
+    tail = int(0.22 * SR) if resolved_provider == "foley" else int(0.55 * SR)
     fade = np.linspace(1.0, 0.0, tail) ** 1.6
     mix_l[-tail:] *= fade
     mix_r[-tail:] *= fade
@@ -1393,6 +1505,7 @@ def cmd_build(args: argparse.Namespace) -> None:
             "  modes: string[];",
             "  stage: string;",
             "  text: string;",
+            "  captionText?: string;",
             "  cueFrames: Record<string, number>;",
             "  wordTimings?: VoiceoverWordTiming[];",
             "}",
@@ -1408,6 +1521,7 @@ def cmd_build(args: argparse.Namespace) -> None:
             "  voEndFrame: number;",
             "  modes: string[];",
             "  stage: string;",
+            "  captionText?: string;",
             "  cueFrames: Record<string, number>;",
             "}",
             "",
@@ -1642,7 +1756,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_aud.add_argument("--tone", default="cheerful", help="Vocal tone (cheerful, energetic, calm, serious, warm).")
     p_aud.add_argument("--director-prompt", default="", help="Optional additional vocal acting direction.")
     p_aud.add_argument("--local-tts-cmd", default="", help="Command template when --provider local.")
-    p_aud.add_argument("--edge-rate", default="+10%", help="Edge TTS speaking rate offset (default +10%%).")
+    p_aud.add_argument("--edge-rate", default="+0%", help="Edge TTS speaking rate offset (default +0%%).")
     p_aud.add_argument("--edge-pitch", default="+1Hz", help="Edge TTS pitch offset (default +1Hz).")
     p_aud.add_argument(
         "--accept-gemini-tos",
@@ -1658,14 +1772,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_bld.add_argument("--storyboard", required=True, help="Path to storyboard JSON.")
     p_bld.add_argument(
         "--provider",
-        choices=["edge", "elevenlabs", "openai", "local", "custom-wav", "gemini"],
+        choices=["foley", "edge", "elevenlabs", "openai", "local", "custom-wav", "gemini"],
         default="",
-        help="Override TTS backend defined in storyboard.json.",
+        help="Override audio/TTS backend defined in storyboard.json ('foley' for clean UI SFX only).",
     )
     p_bld.add_argument("--gender", choices=["female", "male", "neutral"], default="", help="Override voice gender.")
     p_bld.add_argument("--tone", default="", help="Override vocal tone (cheerful, energetic, calm, serious).")
     p_bld.add_argument("--local-tts-cmd", default="", help="Command template for --provider local.")
-    p_bld.add_argument("--edge-rate", default="", help="Override Edge TTS rate offset (e.g. +10%%).")
+    p_bld.add_argument("--edge-rate", default="", help="Override Edge TTS rate offset (e.g. +0%%).")
     p_bld.add_argument("--edge-pitch", default="", help="Override Edge TTS pitch offset (e.g. +1Hz).")
     p_bld.add_argument(
         "--accept-gemini-tos",

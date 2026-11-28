@@ -1,794 +1,552 @@
 import React from "react";
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { KineticVisibilityScrim, MaskedCinemaLine } from "../components/CinematicKineticText";
-import { CursorSpotOverlay, type CursorWaypoint } from "../components/CursorSpotOverlay";
-import { SynergyNodeGraph } from "../components/DataAndSynergyMotion";
-import { BorderBeamCard, ChartCrosshairLens, KineticTextFX, PrivacyBlurMask } from "../components/MotionShowcasePrimitives";
-import { ScrollPopupSelect } from "../components/ScrollPopupSelect";
-import { SyncedCaptionOverlay } from "../components/SyncedCaptionOverlay";
-import { TouchEffectSurface } from "../components/TouchEffectSurface";
-import { UnifiedPageCamera } from "../components/UnifiedPageCamera";
-import { AGY, AntigravityIdeStage, type IdeFocusScenario } from "./AntigravityIdeStage";
-import { DirectorModeStrip, FloatingHeroFrame, StudioStageBackdrop } from "./RealCaseChrome";
+import { CinematicKineticText } from "../components/CinematicKineticText";
+import { AnimatedNumber, CinematicChart, SynergyNodeGraph } from "../components/DataAndSynergyMotion";
 import {
-  clamp,
-  DISPLAY,
-  getSceneWindow,
-  localCue,
-  MONO,
-  rupiah,
-  SANS,
-  type ShowcaseAspect,
-  T,
-  VOICEOVER_CLIPS,
-} from "./theme";
+  ChartCrosshairLens,
+  KineticTextFX,
+  LiquidMetricCard,
+} from "../components/MotionShowcasePrimitives";
+import { UnifiedPageCamera } from "../components/UnifiedPageCamera";
+import { AntigravityIdeStage, type IdeFocusScenario } from "./AntigravityIdeStage";
+import { CornerModeSpec, LiveAppViewport, SpatialModePin, StudioStageBackdrop } from "./RealCaseChrome";
+import { clamp, DISPLAY, getSceneWindow, localCue, MONO, SANS, type ShowcaseAspect, T } from "./theme";
 
-/* -------------------------------------------------------------------------- */
-/* S01: Pain Hook + Kinetic Scrim + Live Data Privacy Mask                    */
-/* -------------------------------------------------------------------------- */
 export const S01_HookAndPrivacy: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const win = getSceneWindow("S01_HookAndPrivacy");
   const isPortrait = aspect === "portrait";
-
-  const manualCue = localCue(win, "manual", 125);
-  const dataCue = localCue(win, "data", 150);
-  const maskStrength = interpolate(frame, [dataCue - 6, dataCue + 14], [0, 1], clamp);
-  const splitEnter = spring({ frame: Math.max(0, frame - 18), fps, config: { damping: 18, stiffness: 155 } });
+  const W = getSceneWindow("S01_HookAndPrivacy");
+  const blurCue = localCue(W, "blur", 55);
 
   return (
     <AbsoluteFill>
-      <StudioStageBackdrop variant="obsidian-grid" accent={T.danger} />
-      <KineticVisibilityScrim
-        isPortrait={isPortrait}
-        zone={isPortrait ? "top-center" : "top-left"}
-        showBottomCaptionScrim={false}
-        zIndex={1}
-        opacity={0.78}
+      <StudioStageBackdrop variant="obsidian" accent={T.primary} />
+
+      <LiveAppViewport
+        aspect={aspect}
+        durationFrames={W.durationInFrames}
+        screen="dashboard"
+        movement="macro-oblique-drift"
+        anglePreset="eye-level"
+        fStop={2.2}
+        focalBandPct={40}
+        baseScaleOverride={isPortrait ? 1.56 : 1.18}
+        peakScaleOverride={isPortrait ? 1.72 : 1.28}
+        focusX={isPortrait ? -18 : 26}
+        focusY={isPortrait ? 20 : 12}
+        dimAndBlur={0.3}
+        privacyMode="censored"
+        animateNumbersFrom={8}
+        chartProgress={0.85}
       />
 
-      <FloatingHeroFrame
-        aspect={aspect}
-        topOffsetPortrait={132}
-        topOffsetLandscape={56}
-        maxWidthPortrait={930}
-        maxWidthLandscape={1340}
-        zIndex={20}
-      >
-        <div style={{ textAlign: isPortrait ? "center" : "left", width: "100%", marginBottom: isPortrait ? 32 : 24 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 9999, backgroundColor: "rgba(244, 63, 94, 0.14)", border: "1px solid rgba(244, 63, 94, 0.42)", marginBottom: 14 }}>
-            <span style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: T.danger }}>
-              REAL SOURCE CODE · ZERO MOCKUP PALSU
-            </span>
-          </div>
-          <div>
-            <MaskedCinemaLine
-              text="Promo Sering Beda Dari Aplikasi Asli."
-              localFrame={frame}
-              baseDelay={4}
-              fps={fps}
-              fontSans={DISPLAY}
-              textColor="#ffffff"
-              fontSize={isPortrait ? 52 : 58}
-              letterSpacingEm={-0.04}
-              justify={isPortrait ? "center" : "flex-start"}
-            />
-          </div>
-          <div style={{ marginTop: 8 }}>
-            <MaskedCinemaLine
-              text="Rekam Layar Manual Bikin Data Bocor."
-              localFrame={frame}
-              baseDelay={Math.max(24, manualCue - 18)}
-              fps={fps}
-              fontSans={DISPLAY}
-              textColor={T.cyan}
-              fontSize={isPortrait ? 38 : 42}
-              letterSpacingEm={-0.03}
-              justify={isPortrait ? "center" : "flex-start"}
-            />
-          </div>
-        </div>
-
-        <div
-          style={{
-            width: "100%",
-            display: "grid",
-            gridTemplateColumns: isPortrait ? "1fr" : "1fr 1fr",
-            gap: isPortrait ? 20 : 28,
-            opacity: splitEnter,
-            transform: `translate3d(0, ${(1 - splitEnter) * 28}px, 0)`,
-          }}
-        >
-          {/* Left: Manual Screen Record Risk */}
-          <div
-            style={{
-              padding: isPortrait ? 24 : 26,
-              borderRadius: 22,
-              backgroundColor: T.surfaceRaised,
-              border: `1.5px solid ${T.danger}66`,
-              boxShadow: T.shadowRaised,
-            }}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-              <span style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: T.danger }}>
-                REKAM LAYAR MANUAL · RAW PII
-              </span>
-              <span style={{ fontFamily: MONO, fontSize: 12, padding: "4px 10px", borderRadius: 8, backgroundColor: "rgba(244,63,94,0.16)", color: T.danger }}>
-                DATA RENTAN BOCOR
-              </span>
-            </div>
-            <div style={{ padding: 18, borderRadius: 16, backgroundColor: T.surfaceInset, boxShadow: T.shadowInset, display: "flex", flexDirection: "column", gap: 12 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16 }}>
-                <span style={{ color: T.textMuted }}>Pelanggan</span>
-                <span style={{ fontFamily: MONO, fontWeight: 700, color: "#fca5a5" }}>Nadia Putri (0812-8891-4420)</span>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16 }}>
-                <span style={{ color: T.textMuted }}>Margin Toko</span>
-                <span style={{ fontFamily: MONO, fontWeight: 700, color: "#fca5a5" }}>{rupiah(148500000)}</span>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 16 }}>
-                <span style={{ color: T.textMuted }}>Alamat Gudang</span>
-                <span style={{ fontFamily: MONO, fontWeight: 700, color: "#fca5a5" }}>Jl. Kebon Jeruk No. 88</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: --data=censored Protected Live Mask */}
-          <BorderBeamCard
-            width="100%"
-            padding={isPortrait ? 24 : 26}
-            borderRadius={22}
-            startFrame={dataCue - 14}
-            beamColor={T.success}
-            secondaryBeamColor={T.cyan}
-            surfaceBg={T.surfaceRaised}
-            baseBorderColor={`${T.success}66`}
-          >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-              <span style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: T.success }}>
-                CODE-TO-MOTION · --data=censored
-              </span>
-              <span style={{ fontFamily: MONO, fontSize: 12, padding: "4px 10px", borderRadius: 8, backgroundColor: "rgba(16,185,129,0.16)", color: T.success }}>
-                {maskStrength > 0.5 ? "OTOMATIS TERSENSOR" : "SIAP PROTEKSI"}
-              </span>
-            </div>
-            <div style={{ padding: 18, borderRadius: 16, backgroundColor: T.surfaceInset, boxShadow: T.shadowInset, display: "flex", flexDirection: "column", gap: 12 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 16 }}>
-                <span style={{ color: T.textMuted }}>Pelanggan</span>
-                <PrivacyBlurMask
-                  blurPx={maskStrength > 0.25 ? 11 * maskStrength : 0}
-                  showBadge={false}
-                  style={{ borderRadius: 8, padding: "2px 8px" }}
-                >
-                  <span style={{ fontFamily: MONO, fontWeight: 700, color: T.text }}>Nadia Putri (0812-8891-4420)</span>
-                </PrivacyBlurMask>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 16 }}>
-                <span style={{ color: T.textMuted }}>Margin Toko</span>
-                <PrivacyBlurMask
-                  blurPx={maskStrength > 0.25 ? 11 * maskStrength : 0}
-                  showBadge={false}
-                  style={{ borderRadius: 8, padding: "2px 8px" }}
-                >
-                  <span style={{ fontFamily: MONO, fontWeight: 700, color: T.success }}>{rupiah(148500000)}</span>
-                </PrivacyBlurMask>
-              </div>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 16 }}>
-                <span style={{ color: T.textMuted }}>Alamat Gudang</span>
-                <PrivacyBlurMask
-                  blurPx={maskStrength > 0.25 ? 11 * maskStrength : 0}
-                  showBadge={false}
-                  style={{ borderRadius: 8, padding: "2px 8px" }}
-                >
-                  <span style={{ fontFamily: MONO, fontWeight: 700, color: T.cyan }}>Jl. Kebon Jeruk No. 88</span>
-                </PrivacyBlurMask>
-              </div>
-            </div>
-          </BorderBeamCard>
-        </div>
-      </FloatingHeroFrame>
-
-      <DirectorModeStrip
-        sceneId="01"
-        title="Hook & Otomatisasi Privasi Data"
-        modes={[
-          { flag: "--context", activeFrom: 4 },
-          { flag: "--kinetic_scrim", activeFrom: manualCue - 12 },
-          { flag: "--data", activeFrom: dataCue },
+      <CinematicKineticText
+        show
+        showContextLead={false}
+        fontSans={DISPLAY}
+        beats={[
+          {
+            id: "s01-hook",
+            startFrame: 4,
+            endFrame: Math.max(40, W.durationInFrames - 6),
+            line1: "Source code produkmu.",
+            line2Accent: "Jadi motion video 1:1.",
+            accent: "cyan",
+            portraitZone: "top-hook",
+            landscapeZone: "top-left",
+            landscapeAlign: "left",
+          },
         ]}
-        accent={T.danger}
-        durationFrames={win.durationInFrames}
+      />
+
+      <CornerModeSpec
+        flags={["--promo", "--promotion", "--extream_mode", "--kinetic_scrim", "--data=mock+censored"]}
         aspect={aspect}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 520 : 775}
+        y={isPortrait ? 275 : 206}
+        dx={isPortrait ? -24 : 48}
+        dy={isPortrait ? 72 : 24}
+        label="--kinetic_scrim · --promo --promotion"
+        sublabel="Scrim gelap + reveal per baris"
+        startFrame={14}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 430 : 745}
+        y={isPortrait ? 1055 : 640}
+        dx={isPortrait ? 42 : 46}
+        dy={isPortrait ? 86 : 62}
+        label="--privacy_blur · --mock_data · --real_data"
+        sublabel="Masking otomatis data sensitif tenant"
+        startFrame={blurCue}
+        durationFrames={W.durationInFrames}
       />
     </AbsoluteFill>
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/* S02: Native Antigravity 2.0 Workbench + UI Audit + Session Brain + Reuse   */
-/* -------------------------------------------------------------------------- */
 export const S02_AntigravityWorkbench: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const frame = useCurrentFrame();
-  const win = getSceneWindow("S02_AntigravityWorkbench");
   const isPortrait = aspect === "portrait";
+  const W = getSceneWindow("S02_AntigravityWorkbench");
+  const brainCue = localCue(W, "brain", 21);
+  const skillsCue = localCue(W, "skills", 102);
 
-  const bugCue = localCue(win, "bug", 48);
-  const sessionCue = localCue(win, "Session", 120);
-  const ulangCue = localCue(win, "ulang", 190);
-
-  let scenario: IdeFocusScenario = "beginner-prompt";
-  if (frame >= ulangCue - 10) {
-    scenario = "reuse-skills";
-  } else if (frame >= sessionCue - 10) {
-    scenario = "session-brain";
-  } else if (frame >= bugCue - 14) {
-    scenario = "ui-bug-audit";
-  }
-  const fixApplied = frame >= bugCue + 30;
-  const typedChars = Math.round(interpolate(frame, [4, Math.max(24, bugCue - 16)], [10, 96], clamp));
+  const scenario: IdeFocusScenario =
+    frame < skillsCue - 36
+      ? "session-brain"
+      : frame < skillsCue
+        ? "ui-bug-audit"
+        : "reuse-skills";
 
   return (
     <AbsoluteFill>
-      <StudioStageBackdrop variant="antigravity-graphite" accent={AGY.blue} />
+      <StudioStageBackdrop variant="antigravity-graphite" accent="#8ab4f8" />
 
       <UnifiedPageCamera
         keyframes={[
           {
             frame: 0,
-            scale: isPortrait ? 1.06 : 1.02,
             x: 0,
-            y: isPortrait ? -42 : -22,
-            rotateX: 4,
-            rotateY: -5,
-          },
-          {
-            frame: Math.round(win.durationInFrames * 0.5),
-            scale: isPortrait ? 1.15 : 1.08,
-            x: isPortrait ? -28 : -16,
-            y: isPortrait ? -28 : -18,
-            rotateX: 1,
-            rotateY: 3,
-          },
-          {
-            frame: win.durationInFrames,
-            scale: isPortrait ? 1.12 : 1.05,
-            x: 0,
-            y: isPortrait ? -34 : -22,
+            y: isPortrait ? 16 : 8,
+            scale: isPortrait ? 0.72 : 1.04,
             rotateX: 2,
-            rotateY: -2,
+            rotateY: -1.5,
+            rotateZ: 0,
+          },
+          {
+            frame: W.durationInFrames - 1,
+            x: isPortrait ? -18 : -10,
+            y: isPortrait ? -8 : 0,
+            scale: isPortrait ? 0.76 : 1.08,
+            rotateX: 1,
+            rotateY: 1.5,
+            rotateZ: 0,
           },
         ]}
         canvasWidth={1440}
         canvasHeight={960}
-        surfaceBase={AGY.windowBg}
-        borderColor="rgba(255,255,255,0.12)"
+        surfaceBase="#111214"
+        borderColor="rgba(255, 255, 255, 0.09)"
+        textColor="#e8eaed"
         fontFamily={SANS}
-        fStop={6.4}
+        motionCurve="smooth-cinematic"
         perceptualZoom
+        tiltShiftDof={false}
+        breathingAmplitude={0.35}
       >
-        <AntigravityIdeStage
-          scenario={scenario}
-          typedChars={typedChars}
-          dataMode="censored"
-          fixApplied={fixApplied}
-        />
+        <AntigravityIdeStage scenario={scenario} typedChars={180} dataMode="censored" fixApplied />
       </UnifiedPageCamera>
 
-      <DirectorModeStrip
-        sceneId="02"
-        title="Antigravity 2.0 · Preflight Audit, Session Brain & Reuse"
-        modes={[
-          { flag: "--preflight_ui_audit", activeFrom: bugCue - 14 },
-          { flag: "--session_brain", activeFrom: sessionCue - 10 },
-          { flag: "--reuse_skills", activeFrom: ulangCue - 10 },
-          { flag: "--reuse_remotion", activeFrom: ulangCue },
-          { flag: "--duration", activeFrom: 4 },
-        ]}
-        accent={AGY.blue}
-        durationFrames={win.durationInFrames}
+      <CornerModeSpec
+        flags={["--session_brain", "--preflight_ui_audit", "--reuse_skills", "--reuse_remotion"]}
         aspect={aspect}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 185 : 210}
+        y={isPortrait ? 805 : 445}
+        dx={isPortrait ? 40 : 34}
+        dy={isPortrait ? -248 : 88}
+        label="--session_brain"
+        sublabel="Ringkasan route & token CSS ter-cache"
+        startFrame={brainCue}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 560 : 780}
+        y={isPortrait ? 920 : 562}
+        dx={isPortrait ? -30 : 38}
+        dy={isPortrait ? 165 : 54}
+        label="--preflight_ui_audit"
+        sublabel="Deteksi dini overlap & raw native inputs"
+        startFrame={Math.max(36, brainCue + 22)}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 820 : 1240}
+        y={isPortrait ? 860 : 680}
+        dx={isPortrait ? -40 : -36}
+        dy={isPortrait ? -300 : 72}
+        label="--reuse_skills · --reuse_remotion"
+        sublabel="Tanpa unduh ulang binary maupun skill lokal"
+        startFrame={skillsCue}
+        durationFrames={W.durationInFrames}
       />
     </AbsoluteFill>
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/* S03: --promo / --promotion (142 BPM Extreme) + Kinetic FX + Outline Beam   */
-/* -------------------------------------------------------------------------- */
-export const S03_ModePromotionExtreme: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S03_ExtremeKineticAndDiff: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const win = getSceneWindow("S03_ModePromotionExtreme");
   const isPortrait = aspect === "portrait";
+  const W = getSceneWindow("S03_ExtremeKineticAndDiff");
+  const scrambleCue = localCue(W, "scramble", 18);
+  const rollCue = localCue(W, "roll", 54);
+  const diffCue = localCue(W, "diff", 96);
 
-  const promoCue = localCue(win, "promotion", 34);
-  const bpmCue = localCue(win, "BPM", 92);
-  const kinetikCue = localCue(win, "kinetik", 150);
-  const tepiCue = localCue(win, "tepi", 215);
-
-  // Beat pulse strictly synced to 142 BPM (~12.68 frames/beat)
-  const beatPhase = (frame % 13) / 13;
-  const beatPulse = Math.exp(-beatPhase * 4.5);
-  const enter = spring({ frame: Math.max(0, frame - 8), fps, config: { damping: 14, stiffness: 210 } });
+  const cardIn = spring({ frame: Math.max(0, frame - 4), fps, config: { damping: 18, stiffness: 155 } });
+  const activeTempoIndex = frame < rollCue ? 0 : frame < diffCue ? 1 : 2;
+  const tempos = [
+    { flag: "--slow_mode", bpm: "96 BPM", desc: "Tutorial & langkah detail" },
+    { flag: "--regular_mode", bpm: "120 BPM", desc: "Pacing pemasaran standar" },
+    { flag: "--extream_mode", bpm: "142 BPM", desc: "Cut cepat 10f & kinetic punch" },
+  ];
 
   return (
     <AbsoluteFill>
-      <StudioStageBackdrop variant="editorial-spotlight" accent={T.danger} />
+      <StudioStageBackdrop variant="editorial-spotlight" accent={T.cyan} />
 
-      <FloatingHeroFrame
+      <CornerModeSpec
+        flags={["--extream_mode", "--regular_mode", "--slow_mode", "--motion_curve=smooth-cinematic"]}
         aspect={aspect}
-        topOffsetPortrait={165}
-        topOffsetLandscape={76}
-        maxWidthPortrait={920}
-        maxWidthLandscape={1320}
-        zIndex={20}
+        durationFrames={W.durationInFrames}
+      />
+
+      <AbsoluteFill
+        style={{
+          padding: isPortrait ? "140px 44px 120px" : "88px 80px 64px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: isPortrait ? 24 : 28,
+        }}
       >
-        {/* Top Mode & Tempo Pill */}
         <div
           style={{
+            width: "100%",
+            maxWidth: isPortrait ? 920 : 1240,
+            borderRadius: 22,
+            backgroundColor: T.surfaceRaised,
+            border: `1px solid ${T.border}`,
+            boxShadow: T.shadowRaised,
+            padding: isPortrait ? "28px 28px" : "34px 44px",
             display: "flex",
-            alignItems: "center",
-            gap: 12,
-            flexWrap: "wrap",
-            justifyContent: "center",
-            marginBottom: 22,
-            transform: `scale(${(1 + 0.028 * beatPulse).toFixed(4)})`,
+            flexDirection: "column",
+            gap: isPortrait ? 24 : 26,
+            opacity: cardIn,
+            transform: `translate3d(0, ${(1 - cardIn) * 20}px, 0)`,
           }}
         >
-          <span style={{ fontFamily: MONO, fontSize: 15, fontWeight: 700, padding: "8px 16px", borderRadius: 9999, backgroundColor: "rgba(244,63,94,0.18)", border: `1.5px solid ${T.danger}`, color: "#fecdd3" }}>
-            --promo &amp; --promotion
-          </span>
-          <span style={{ fontFamily: MONO, fontSize: 15, fontWeight: 700, padding: "8px 16px", borderRadius: 9999, backgroundColor: frame >= bpmCue ? T.danger : T.surfaceRaised, color: "#ffffff", border: `1px solid ${T.danger}` }}>
-            142 BPM · --extream_mode
-          </span>
-        </div>
+          <div style={{ paddingBottom: 18, borderBottom: `1px solid ${T.border}` }}>
+            <div style={{ fontFamily: MONO, fontSize: 12, color: T.textMuted, marginBottom: 8 }}>
+              SCRAMBLE REVEAL
+            </div>
+            <KineticTextFX
+              variant="scramble"
+              text="Omzet Sinkron: Rp 48.750.000"
+              startFrame={scrambleCue}
+              durationFrames={26}
+              accentColor={T.cyan}
+              textColor={T.text}
+              fontSize={isPortrait ? 36 : 44}
+              fontFamily={DISPLAY}
+            />
+          </div>
 
-        {/* High-energy Kinetic Headline */}
-        <div style={{ textAlign: "center", marginBottom: isPortrait ? 34 : 30 }}>
-          <KineticTextFX
-            variant="scramble"
-            text="AKSELERASI KONVERSI +42%"
-            startFrame={Math.max(4, promoCue - 12)}
-            durationFrames={26}
-            fontSize={isPortrait ? 46 : 64}
-            fontFamily={DISPLAY}
-            accentColor={T.danger}
-            textColor="#ffffff"
-          />
-          <div style={{ marginTop: 12 }}>
+          <div style={{ paddingBottom: 18, borderBottom: `1px solid ${T.border}` }}>
+            <div style={{ fontFamily: MONO, fontSize: 12, color: T.textMuted, marginBottom: 8 }}>
+              3D SLOT ROLL
+            </div>
             <KineticTextFX
               variant="roll3d"
-              text="CUT 10 FRAME · ZERO FULL-BEAM NOISE"
-              startFrame={Math.max(24, kinetikCue - 20)}
-              durationFrames={26}
-              fontSize={isPortrait ? 24 : 28}
-              fontFamily={MONO}
-              accentColor={T.cyan}
-              textColor={T.textMuted}
+              text="186 Varian Gudang Terpetakan"
+              startFrame={rollCue}
+              durationFrames={24}
+              accentColor={T.primarySoft}
+              textColor={T.text}
+              fontSize={isPortrait ? 34 : 42}
+              fontFamily={DISPLAY}
+            />
+          </div>
+
+          <div>
+            <div style={{ fontFamily: MONO, fontSize: 12, color: T.textMuted, marginBottom: 8 }}>
+              DIFF TRANSITION
+            </div>
+            <KineticTextFX
+              variant="diff"
+              previousText="Render Manual CPU"
+              text="GPU Lokal · 27,1 Detik"
+              startFrame={diffCue}
+              durationFrames={28}
+              accentColor={T.success}
+              textColor={T.text}
+              mutedColor={T.textDim}
+              fontSize={isPortrait ? 34 : 42}
+              fontFamily={DISPLAY}
             />
           </div>
         </div>
 
-        {/* Two Clean Stroke-Only Outline Beam Buttons + RimSweep Card */}
+        {/* Clean Adaptive BPM Track */}
         <div
           style={{
             width: "100%",
-            maxWidth: isPortrait ? 860 : 1080,
-            padding: isPortrait ? 28 : 34,
-            borderRadius: 26,
-            backgroundColor: T.surfaceRaised,
-            border: `1px solid ${T.border}`,
-            boxShadow: T.shadowFloating,
-            opacity: enter,
-            transform: `translate3d(0, ${(1 - enter) * 24}px, 0)`,
-            display: "flex",
-            flexDirection: "column",
-            gap: 24,
-            alignItems: "center",
+            maxWidth: isPortrait ? 920 : 1240,
+            display: "grid",
+            gridTemplateColumns: isPortrait ? "1fr" : "repeat(3, 1fr)",
+            gap: isPortrait ? 12 : 16,
           }}
         >
-          <div style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-            <div>
-              <div style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: T.cyan }}>
-                VELOLYNX CAMPAIGN EXPORT · --outline_beam
+          {tempos.map((t, idx) => {
+            const active = idx === activeTempoIndex;
+            return (
+              <div
+                key={t.flag}
+                style={{
+                  padding: "16px 20px",
+                  borderRadius: 16,
+                  backgroundColor: active ? T.surfaceRaisedHover : T.surfaceRaised,
+                  border: `1px solid ${active ? "rgba(96, 165, 250, 0.42)" : T.border}`,
+                  boxShadow: T.shadowRaised,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <div>
+                  <div style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 700, color: active ? T.primarySoft : T.text }}>
+                    {t.flag}
+                  </div>
+                  <div style={{ fontFamily: SANS, fontSize: 12.5, color: T.textMuted, marginTop: 3 }}>
+                    {t.desc}
+                  </div>
+                </div>
+                <div style={{ fontFamily: MONO, fontSize: 14, fontWeight: 700, color: active ? T.cyan : T.textDim }}>
+                  {t.bpm}
+                </div>
               </div>
-              <div style={{ fontSize: isPortrait ? 20 : 22, fontWeight: 700, marginTop: 4 }}>
-                Tombol Inti Tetap Opaque · Cahaya Fokus Hanya di Tepi Outline
-              </div>
-            </div>
-            <BorderBeamCard width="auto" padding="10px 18px" borderRadius={14} borderWidth={2.2} startFrame={bpmCue} beamColor={T.danger} secondaryBeamColor={T.warning} surfaceBg={T.surfaceInset} baseBorderColor={T.border}>
-              <div style={{ fontFamily: MONO, fontSize: 15, fontWeight: 700, color: T.warning }}>
-                142 BPM LOCK
-              </div>
-            </BorderBeamCard>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              flexDirection: isPortrait ? "column" : "row",
-              gap: 22,
-              alignItems: "center",
-              justifyContent: "center",
-              width: "100%",
-            }}
-          >
-            <TouchEffectSurface
-              effects={["highlighted_animated_prismatic_line", "tactile_touch", "pudding_touch"]}
-              pressFrame={tepiCue - 20}
-              borderRadius={16}
-              borderWidth={2.5}
-              surfaceBg="#182235"
-              accentColor={T.cyan}
-            >
-              <div style={{ padding: "16px 34px", fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, color: "#ffffff", letterSpacing: "-0.01em" }}>
-                Generate Iklan 142 BPM
-              </div>
-            </TouchEffectSurface>
-
-            <TouchEffectSurface
-              effects={["highlighted_animated_prismatic_line", "water_ripple"]}
-              pressFrame={tepiCue + 8}
-              borderRadius={16}
-              borderWidth={2.5}
-              surfaceBg="#1e1b2e"
-              accentColor={T.danger}
-            >
-              <div style={{ padding: "16px 34px", fontFamily: DISPLAY, fontSize: 20, fontWeight: 800, color: "#ffffff", letterSpacing: "-0.01em" }}>
-                Sinkronkan Katalog Promo
-              </div>
-            </TouchEffectSurface>
-          </div>
+            );
+          })}
         </div>
-      </FloatingHeroFrame>
+      </AbsoluteFill>
 
-      <DirectorModeStrip
-        sceneId="03"
-        title="Mode Promo & Promotion (142 BPM Extreme)"
-        modes={[
-          { flag: "--promo", activeFrom: 0 },
-          { flag: "--promotion", activeFrom: promoCue },
-          { flag: "--extream_mode", activeFrom: bpmCue },
-          { flag: "--kinetic_text_fx", activeFrom: kinetikCue - 12 },
-          { flag: "--outline_beam", activeFrom: tepiCue - 14 },
-        ]}
-        accent={T.danger}
-        durationFrames={win.durationInFrames}
-        aspect={aspect}
+      <SpatialModePin
+        x={isPortrait ? 780 : 1240}
+        y={isPortrait ? 682 : 318}
+        dx={isPortrait ? -28 : 40}
+        dy={isPortrait ? -68 : -16}
+        label="--kinetic_text_fx=scramble"
+        startFrame={scrambleCue + 4}
+        durationFrames={W.durationInFrames}
+      />
+      <SpatialModePin
+        x={isPortrait ? 780 : 1240}
+        y={isPortrait ? 862 : 445}
+        dx={isPortrait ? -28 : 40}
+        dy={isPortrait ? -38 : -12}
+        label="--kinetic_text_fx=roll3d"
+        startFrame={rollCue + 4}
+        durationFrames={W.durationInFrames}
+      />
+      <SpatialModePin
+        x={isPortrait ? 780 : 1240}
+        y={isPortrait ? 1046 : 572}
+        dx={isPortrait ? -28 : 40}
+        dy={isPortrait ? -38 : -10}
+        label="--kinetic_text_fx=diff · --extream_mode"
+        startFrame={diffCue + 4}
+        durationFrames={W.durationInFrames}
       />
     </AbsoluteFill>
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/* S04: --explainer / --explain (120 BPM) + SynergyNodeGraph + ChartCrosshair */
-/* -------------------------------------------------------------------------- */
-export const S04_ModeExplainArchitecture: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S04_ExplainNodesAndCharts: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const frame = useCurrentFrame();
-  const win = getSceneWindow("S04_ModeExplainArchitecture");
   const isPortrait = aspect === "portrait";
+  const W = getSceneWindow("S04_ExplainNodesAndCharts");
+  const pulseCue = localCue(W, "pulse", 24);
+  const crosshairCue = localCue(W, "crosshair", 68);
+  const liquidCue = localCue(W, "liquid", 124);
 
-  const explainCue = localCue(win, "explain", 24);
-  const arsitekturCue = localCue(win, "arsitektur", 112);
-  const grafikCue = localCue(win, "grafik", 205);
+  const chartData = [
+    { label: "Sen", value: 32 },
+    { label: "Sel", value: 44 },
+    { label: "Rab", value: 39 },
+    { label: "Kam", value: 58 },
+    { label: "Jum", value: 74 },
+  ];
 
-  const activeNodeId =
-    frame >= grafikCue - 12 ? "telemetry" : frame >= arsitekturCue ? "brain" : "source";
+  const barRatio = interpolate(frame, [20, 72], [0, 1], clamp);
 
   return (
     <AbsoluteFill>
-      <StudioStageBackdrop variant="obsidian-grid" accent={T.cyan} />
+      <StudioStageBackdrop variant="obsidian" accent={T.success} />
 
-      <FloatingHeroFrame
+      <CornerModeSpec
+        flags={["--explain", "--explainer", "--node_animation", "--chart_animation", "--chart_crosshair", "--liquid_card"]}
         aspect={aspect}
-        topOffsetPortrait={116}
-        topOffsetLandscape={52}
-        maxWidthPortrait={960}
-        maxWidthLandscape={1420}
-        zIndex={20}
-      >
-        <div style={{ textAlign: "center", marginBottom: isPortrait ? 22 : 20 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, padding: "6px 15px", borderRadius: 9999, backgroundColor: "rgba(34, 211, 238, 0.14)", border: `1px solid ${T.cyan}66`, marginBottom: 10 }}>
-            <span style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 700, color: T.cyan }}>
-              --explainer &amp; --explain · 120 BPM REGULAR
-            </span>
-          </div>
-          <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 40 : 44, fontWeight: 800, letterSpacing: "-0.035em" }}>
-            Bedah Arsitektur &amp; Telemetri Dari Source Code
-          </div>
-        </div>
+        durationFrames={W.durationInFrames}
+      />
 
+      <AbsoluteFill
+        style={{
+          padding: isPortrait ? "128px 42px 92px" : "80px 64px 56px",
+          display: "grid",
+          gridTemplateColumns: isPortrait ? "1fr" : "1.12fr 0.88fr",
+          gap: isPortrait ? 22 : 28,
+          alignItems: "center",
+        }}
+      >
         <div
           style={{
-            width: "100%",
-            display: "grid",
-            gridTemplateColumns: isPortrait ? "1fr" : "1.12fr 0.88fr",
-            gap: isPortrait ? 20 : 26,
+            borderRadius: 22,
+            backgroundColor: T.surfaceRaised,
+            border: `1px solid ${T.border}`,
+            boxShadow: T.shadowRaised,
+            padding: 18,
+            display: "flex",
+            flexDirection: "column",
             alignItems: "center",
-            justifyItems: "center",
           }}
         >
           <SynergyNodeGraph
-            width={isPortrait ? 900 : 730}
-            height={isPortrait ? 460 : 470}
-            activeNodeId={activeNodeId}
-            fStop={5.2}
-            startFrame={6}
-            surfaceBg={T.surfaceRaised}
+            width={isPortrait ? 920 : 880}
+            height={isPortrait ? 470 : 540}
+            cameraAngle="isometric"
+            fStop={2.4}
+            surfaceBg={T.surfaceInset}
             borderColor={T.border}
             fontFamily={SANS}
+            activeNodeId={frame < crosshairCue ? "sku" : "finance"}
             nodes={[
-              { id: "source", xPct: 20, yPct: 28, label: "Source TSX", subtitle: "AppRouter & UI", accentColor: T.primarySoft },
-              { id: "brain", xPct: 54, yPct: 24, label: "Session Brain", subtitle: "AST & CSS Tokens", accentColor: T.cyan },
-              { id: "erp", xPct: 24, yPct: 74, label: "Velolynx API", subtitle: "WMS & Order HPP", accentColor: T.violet },
-              { id: "telemetry", xPct: 76, yPct: 70, label: "Motion Engine", subtitle: "4K Remotion GPU", accentColor: T.success },
+              { id: "api", xPct: 18, yPct: 30, label: "Marketplace API", subtitle: "Sync Resmi", accentColor: T.shopee },
+              { id: "sku", xPct: 52, yPct: 24, label: "Master SKU", subtitle: "Barcode 82EBS", accentColor: T.cyan },
+              { id: "hpp", xPct: 36, yPct: 72, label: "Valuasi HPP", subtitle: "Isolasi Gudang", accentColor: T.violet },
+              { id: "finance", xPct: 78, yPct: 68, label: "Laba Bersih", subtitle: "Settlement 100%", accentColor: T.success },
             ]}
             edges={[
-              { from: "source", to: "brain", label: "Parse 1:1", color: T.cyan, activeAtFrame: 12 },
-              { from: "erp", to: "source", label: "Live Data", color: T.violet, activeAtFrame: explainCue },
-              { from: "brain", to: "telemetry", label: "Choreography", color: T.success, activeAtFrame: arsitekturCue },
-              { from: "erp", to: "telemetry", label: "Telemetry", color: T.primarySoft, activeAtFrame: grafikCue - 20 },
+              { from: "api", to: "sku", label: "Order ID", color: T.cyan, activeAtFrame: pulseCue },
+              { from: "sku", to: "hpp", label: "COGS", color: T.violet, activeAtFrame: pulseCue + 12 },
+              { from: "hpp", to: "finance", label: "Escrow", color: T.success, activeAtFrame: pulseCue + 24 },
             ]}
           />
+        </div>
 
+        <div style={{ display: "flex", flexDirection: "column", gap: isPortrait ? 18 : 20 }}>
           <ChartCrosshairLens
-            title="Telemetri Omzet Channel (Velolynx)"
-            unitLabel="Juta IDR"
+            title="Tren Escrow Marketplace"
+            unitLabel="Mingguan (Rp Jt)"
             valuePrefix="Rp "
-            startFrame={Math.max(12, arsitekturCue)}
-            sweepFrames={Math.max(75, win.durationInFrames - arsitekturCue - 20)}
-            width={isPortrait ? 900 : 590}
-            height={isPortrait ? 430 : 470}
+            data={chartData}
+            startFrame={crosshairCue - 18}
+            sweepFrames={76}
+            width={isPortrait ? 960 : 640}
+            height={isPortrait ? 280 : 256}
             accentColor={T.success}
             surfaceBg={T.surfaceRaised}
             borderColor={T.border}
+            textColor={T.text}
+            mutedColor={T.textMuted}
             fontFamily={SANS}
-            data={[
-              { label: "Sen", value: 42 },
-              { label: "Sel", value: 58 },
-              { label: "Rab", value: 51 },
-              { label: "Kam", value: 79 },
-              { label: "Jum", value: 94 },
-              { label: "Sab", value: 118 },
-              { label: "Min", value: 148 },
-            ]}
           />
-        </div>
-      </FloatingHeroFrame>
 
-      <DirectorModeStrip
-        sceneId="04"
-        title="Mode Explainer & Explain (120 BPM Regular)"
-        modes={[
-          { flag: "--explainer", activeFrom: 0 },
-          { flag: "--explain", activeFrom: explainCue },
-          { flag: "--regular_mode", activeFrom: 8 },
-          { flag: "--node_animation", activeFrom: arsitekturCue - 12 },
-          { flag: "--chart_crosshair", activeFrom: grafikCue - 14 },
-        ]}
-        accent={T.cyan}
-        durationFrames={win.durationInFrames}
-        aspect={aspect}
-      />
-    </AbsoluteFill>
-  );
-};
-
-/* -------------------------------------------------------------------------- */
-/* S05: --tutorial (96 BPM) + ScrollPopupSelect + Precision Cursor + Caption  */
-/* -------------------------------------------------------------------------- */
-export const S05_ModeTutorialGuided: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
-  const frame = useCurrentFrame();
-  const win = getSceneWindow("S05_ModeTutorialGuided");
-  const isPortrait = aspect === "portrait";
-
-  const tutorialCue = localCue(win, "tutorial", 30);
-  const filterCue = localCue(win, "filter", 92);
-  const kursorCue = localCue(win, "kursor", 172);
-  const subtitleCue = localCue(win, "subtitle", 252);
-
-  // Exact dead-center button coordinates matched between DOM layout and CursorSpotOverlay
-  const selectLeft = isPortrait ? 190 : 340;
-  const selectTop = isPortrait ? 380 : 320;
-  const selectWidth = isPortrait ? 700 : 430;
-  const triggerCenterX = selectLeft + selectWidth / 2;
-  const triggerCenterY = selectTop + 44;
-  const optionTargetY = selectTop + 190;
-
-  const addBtnCenterX = isPortrait ? 540 : 1200;
-  const addBtnCenterY = isPortrait ? 990 : 385;
-  const addBtnW = 280;
-  const addBtnH = 66;
-  const clickFrame = kursorCue + 14;
-  const isSaved = frame >= clickFrame + 16;
-
-  const waypoints: CursorWaypoint[] = [
-    { frame: Math.max(6, tutorialCue), x: triggerCenterX, y: triggerCenterY },
-    { frame: filterCue + 12, x: triggerCenterX, y: optionTargetY, click: true },
-    { frame: kursorCue - 8, x: addBtnCenterX, y: addBtnCenterY },
-    { frame: clickFrame, x: addBtnCenterX, y: addBtnCenterY, click: true },
-  ];
-
-  // Re-zero VOICEOVER_CLIPS timing into this local Sequence [0..win.durationInFrames]
-  const rawClip = VOICEOVER_CLIPS.find((c) => c.sceneKey === "S05_ModeTutorialGuided");
-  const localWinSec = win.startSec;
-  const shiftedClips = rawClip
-    ? [
-        {
-          id: rawClip.id,
-          startSec: rawClip.startSec - localWinSec,
-          durationSec: rawClip.durationSec,
-          text: rawClip.text,
-          wordTimings: (rawClip.wordTimings || []).map((wt) => ({
-            word: wt.word,
-            startSec: wt.startSec - localWinSec,
-            endSec: wt.endSec - localWinSec,
-          })),
-        },
-      ]
-    : [];
-
-  return (
-    <AbsoluteFill>
-      <StudioStageBackdrop variant="obsidian-grid" accent={T.success} />
-
-      {/* Top Guided Header Banner */}
-      <div
-        style={{
-          position: "absolute",
-          top: isPortrait ? 105 : 54,
-          left: "50%",
-          transform: "translateX(-50%)",
-          width: isPortrait ? 900 : 1280,
-          padding: isPortrait ? "20px 24px" : "18px 28px",
-          borderRadius: 20,
-          backgroundColor: T.surfaceRaised,
-          border: `1.5px solid ${T.success}55`,
-          boxShadow: T.shadowRaised,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 16,
-          flexWrap: "wrap",
-          zIndex: 15,
-        }}
-      >
-        <div>
-          <div style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: T.success }}>
-            ROUTE ASLI /inventory · --tutorial · 96 BPM (--slow_mode)
-          </div>
-          <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 28 : 30, fontWeight: 800, marginTop: 4 }}>
-            Langkah 1: Pilih Kanal Marketplace Lalu Tambah SKU Baru
-          </div>
-        </div>
-        <span style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 700, padding: "7px 14px", borderRadius: 12, backgroundColor: "rgba(16,185,129,0.16)", color: T.success }}>
-          {isSaved ? "STEP SELESAI" : "PANDUAN AKTIF"}
-        </span>
-      </div>
-
-      {/* Left/Upper Interactive Filter Dropdown */}
-      <div style={{ position: "absolute", left: selectLeft, top: selectTop, width: selectWidth, zIndex: 25 }}>
-        <ScrollPopupSelect
-          label="Filter Kanal Fulfillment"
-          options={[
-            { value: "all", label: "Semua Kanal", hint: "4 toko" },
-            { value: "shopee", label: "Shopee Mall Official", hint: "312 SKU" },
-            { value: "tiktok", label: "TikTok Shop Live", hint: "184 SKU" },
-            { value: "tokopedia", label: "Tokopedia Power", hint: "96 SKU" },
-          ]}
-          selectedIndex={2}
-          openFrame={Math.max(12, filterCue - 12)}
-          lockFrame={filterCue + 30}
-          closeFrame={kursorCue - 12}
-          width={selectWidth}
-          accentColor={T.cyan}
-          surfaceRaised={T.surfaceRaised}
-          surfaceMenu="#141c2f"
-          borderColor={T.border}
-          fontSans={SANS}
-          fontMono={MONO}
-          motionCurve="ease-bicubic"
-        />
-      </div>
-
-      {/* Mathematically Exact Target Button Center (+ Tambah Produk) */}
-      <div
-        style={{
-          position: "absolute",
-          left: addBtnCenterX - addBtnW / 2,
-          top: addBtnCenterY - addBtnH / 2,
-          width: addBtnW,
-          height: addBtnH,
-          zIndex: 24,
-        }}
-      >
-        <TouchEffectSurface
-          effects={["tactile_touch", "water_ripple", "highlighted_animated_prismatic_line"]}
-          pressFrame={clickFrame}
-          borderRadius={16}
-          borderWidth={2.5}
-          surfaceBg={isSaved ? "#064e3b" : "#1d4ed8"}
-          accentColor={isSaved ? T.success : T.cyan}
-        >
           <div
             style={{
-              width: "100%",
-              height: "100%",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontFamily: DISPLAY,
-              fontSize: 20,
-              fontWeight: 800,
-              color: "#ffffff",
+              display: "grid",
+              gridTemplateColumns: "1fr 1fr",
+              gap: 16,
             }}
           >
-            {isSaved ? "SKU Siap Ditambahkan" : "+ Tambah Produk"}
+            <LiquidMetricCard
+              label="Margin Kanal"
+              value="28,4%"
+              fillPercent={74}
+              sublabel="Net escrow terverifikasi"
+              startFrame={liquidCue - 24}
+              durationFrames={56}
+              accentColor={T.success}
+              surfaceBg={T.surfaceRaised}
+              borderColor={T.border}
+              textColor={T.text}
+              mutedColor={T.textMuted}
+              width="100%"
+              height={isPortrait ? 195 : 185}
+              fontFamily={SANS}
+            />
+
+            <div
+              style={{
+                borderRadius: 20,
+                backgroundColor: T.surfaceRaised,
+                border: `1px solid ${T.border}`,
+                boxShadow: T.shadowRaised,
+                padding: "16px 18px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                height: isPortrait ? 195 : 185,
+                boxSizing: "border-box",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: 12.5, fontWeight: 600, color: T.textMuted }}>
+                  Total Pendapatan
+                </div>
+                <div style={{ fontFamily: MONO, fontSize: isPortrait ? 24 : 26, fontWeight: 700, color: T.text, marginTop: 6 }}>
+                  <AnimatedNumber value={48750000} from={12400000} startFrame={16} durationFrames={54} prefix="Rp " />
+                </div>
+              </div>
+              <CinematicChart
+                variant="bar"
+                data={chartData.map((d) => ({
+                  label: d.label,
+                  value: Math.round(d.value * barRatio),
+                  color: T.primarySoft,
+                }))}
+                startFrame={16}
+                durationFrames={48}
+                width={isPortrait ? 410 : 270}
+                height={74}
+                accentColor={T.primarySoft}
+                secondaryColor={T.cyan}
+                textColor={T.text}
+                mutedColor={T.textMuted}
+              />
+            </div>
           </div>
-        </TouchEffectSurface>
-      </div>
-
-      {/* Confirmation Live SKU Row right below + Tambah Produk button */}
-      <div
-        style={{
-          position: "absolute",
-          left: addBtnCenterX - (isPortrait ? 340 : 250),
-          top: addBtnCenterY + 62,
-          width: isPortrait ? 680 : 500,
-          padding: "18px 22px",
-          borderRadius: 18,
-          backgroundColor: T.surfaceRaised,
-          border: `1.5px solid ${isSaved ? T.success : T.border}`,
-          boxShadow: T.shadowRaised,
-          opacity: interpolate(frame, [clickFrame - 10, clickFrame + 14], [0.55, 1], clamp),
-          zIndex: 20,
-        }}
-      >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-          <span style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: isSaved ? T.success : T.textMuted }}>
-            {isSaved ? "DRAFT TERKUNCI KE TIKTOK SHOP" : "MENUNGGU KONFIRMASI KANAL"}
-          </span>
-          <span style={{ fontFamily: MONO, fontSize: 13, color: T.cyan }}>82EBS</span>
         </div>
-        <div style={{ fontSize: 19, fontWeight: 700, color: T.text }}>
-          RUBELLE TOP · Warna Ivory · HPP {rupiah(68500)}
-        </div>
-      </div>
+      </AbsoluteFill>
 
-      {/* Precision Cursor Spotlight landing dead center on both interactive targets */}
-      <CursorSpotOverlay
-        waypoints={waypoints}
-        effect="water_ripple"
-        spotRadius={56}
-        spotColor="rgba(59, 130, 246, 0.20)"
-        accentColor={T.cyan}
-        cursorSize={32}
-        zIndex={65}
+      <SpatialModePin
+        x={isPortrait ? 480 : 540}
+        y={isPortrait ? 240 : 260}
+        dx={46}
+        dy={-46}
+        label="--explainer · --node_animation"
+        startFrame={pulseCue}
+        durationFrames={W.durationInFrames}
       />
 
-      {/* Exact WordBoundary Synchronized Caption above DirectorModeStrip */}
-      <SyncedCaptionOverlay
-        clips={shiftedClips}
-        show={true}
-        fontSans={DISPLAY}
-        accentColor={T.success}
-        bottomOffset={isPortrait ? 205 : 118}
+      <SpatialModePin
+        x={isPortrait ? 740 : 1480}
+        y={isPortrait ? 1175 : 320}
+        dx={-34}
+        dy={isPortrait ? -74 : -52}
+        label="--chart_crosshair · --chart_animation"
+        startFrame={crosshairCue}
+        durationFrames={W.durationInFrames}
       />
 
-      <DirectorModeStrip
-        sceneId="05"
-        title="Mode Tutorial (96 BPM) + Scroll Dropdown, Precision Cursor & Caption"
-        modes={[
-          { flag: "--tutorial", activeFrom: 0 },
-          { flag: "--slow_mode", activeFrom: tutorialCue },
-          { flag: "--scroll_pop_up", activeFrom: filterCue - 12 },
-          { flag: "--cursor_spot", activeFrom: kursorCue - 8 },
-          { flag: "--caption", activeFrom: subtitleCue - 20 },
-        ]}
-        accent={T.success}
-        durationFrames={win.durationInFrames}
-        aspect={aspect}
+      <SpatialModePin
+        x={isPortrait ? 380 : 1315}
+        y={isPortrait ? 1665 : 628}
+        dx={isPortrait ? 40 : -32}
+        dy={isPortrait ? 64 : -44}
+        label="--liquid_card · --number_animation"
+        startFrame={liquidCue}
+        durationFrames={W.durationInFrames}
       />
     </AbsoluteFill>
   );

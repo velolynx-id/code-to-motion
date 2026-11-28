@@ -61,33 +61,41 @@ Every recent revision and curated 6-site component is selectable directly as a `
 - **Camera & Optics Defaults**: `--tilt_shift_macro` (aliases `--tilt_zoom`, `--tilt_shift`, `--macro_tilt`; opt-out `--flat_focus`) enables 50mm full-bleed macro framing + 2-layer oblique focal-plane DoF; `--smooth_camera` locks `smooth-cinematic` C1 curves; `--macro_popup=center-card|bottom-sheet` triggers a two-beat macro dive into an elevated 3D pop-up or bottom sheet (`MacroZoomPopupStage`).
 - **Showcase Cards & Carousels**: `--carousel_3d` (`Carousel3DRing`), `--arc_fan=fan|arc` (`ArcFanShowcase`), `--border_beam` (`BorderBeamCard` with strict outline-only conic mask), `--liquid_card` (`LiquidMetricCard`), `--stacked_notifications` (`StackedPopupDeck`), `--bottom_sheet` (`DetentBottomSheet`).
 - **Controls, Charts & Backdrops**: `--morph_button` (`MorphStateButton` with outline-only SVG beam & C1 spring click), `--kinetic_text_fx=scramble|roll3d|diff` (`KineticTextFX`), `--glass_tabs` (`RefractiveGlassTabs`), `--chart_crosshair` (`ChartCrosshairLens`), `--dock_magnify` (`TactileGravityDock`), `--particle_globe` (`ParticleGlobeStage`), and `--edge_blur` (`ProgressiveEdgeBlur` for scrolling feeds only, never over 3D phones/popups).
-- **Typography & Runtime Defaults**: `--kinetic_scrim` (proportional sizing + 3-layer scrim + `clipPath` reveal), `--outline_beam`, `--nvidia_gpu`, `--reuse_remotion`, `--auto_cleanup`, `--session_brain` (cached `.code-to-motion/brain.json`), `--preflight_ui_audit` (static UI/UX bug scan), and `--reuse_skills` (zero companion re-downloads).
+- **Typography & Runtime Defaults**: `--kinetic_scrim` (proportional sizing + 3-layer scrim + `clipPath` reveal), `--outline_beam`, `--hardware_gpu`, `--reuse_remotion`, `--auto_cleanup`, `--session_brain` (cached `.code-to-motion/brain.json`), `--preflight_ui_audit` (static UI/UX bug scan), and `--reuse_skills` (zero companion re-downloads).
 - **Multi-Segment Adaptive BPM**: Supply `"bpmSegments": [{ "startSec": 0, "endSec": 24, "bpm": 96 }, ...]` in `storyboard.json` so `audio_studio.py build` crossfades seamlessly across tempo shifts (`96 -> 120 -> 142 BPM`) inside one master WAV.
+
+### 2.5 Visual Styling, Anti-Slop & Multimodal Audio Discipline (Enterprise Director Standard)
+- **Light & Dark Surface Elevation Parity**: Light Mode cards (`#ffffff` / `#f8fafc`) MUST use soft blue-slate ambient shadows (`0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9)`). NEVER paint heavy dark `rgba(0, 0, 0, 0.5+)` shadows or `rgba(3, 5, 10, 0.25)` gradient smudges across white or light cards.
+- **Zero AI Slop Decoration**: Ban eyebrow capsule badges above headlines, `SCENE XX/XX` bottom telemetry bars, debug headers inside UI cards, `10px` colored left stripes on list items, background dot or wireframe grids, and muddy neon aura blooms.
+- **Architectural Spatial `--flag` Pointers**: Anchor `--mode_name` labels right next to the UI widget executing each mode via crisp `1px` hairline leaders + neutral matte monospace tags (plus quiet top-left plain monospace scene spec when useful).
+- **Zero Gradient Interior Bleed & Toolbar Parity**: Active outline beams (`BorderBeamCard`, `MorphStateButton`, `TouchEffectSurface`) keep stroke isolation without wash bleed; primary CTA buttons stay anchored inside their authentic toolbar (`Search & Actions Bar`) rather than floating alone in empty space.
+- **Self-Evaluation Before Delivery**: Listen to an `.mp3` excerpt via `read_file` AND inspect single-frame JPEG stills + 100%-scene contact sheets before claiming completion.
 
 ---
 
-## 3. Multi-Provider Voiceover & Commercial Compliance Matrix
+## 3. Multi-Provider Audio, Foley & Commercial Compliance Matrix
 
 | Provider | CLI / Storyboard Value | Key / Setup | Commercial & ToS Notes |
 | :--- | :--- | :--- | :--- |
+| **Studio UI Micro-Foley** | `--provider foley` | Built-in DSP SFX (`tactile_click`, `soft_pop`, `glass_tick`, `confirm_chime`) | Clean pure UI sound design with `enableMusic: false`, `enableTransitionWhoosh: false`, and zero synthetic speech. |
 | **ElevenLabs** | `--provider elevenlabs` | `ELEVENLABS_API_KEY` + voice ID | Commercial API usage subject to user's ElevenLabs subscription plan; natural expressive studio voices. |
 | **OpenAI TTS** | `--provider openai` | `OPENAI_API_KEY` (`gpt-4o-mini-tts`) | Supports `instructions` for exact gender (`female`/`male`/`neutral`) & tone (`cheerful`/`energetic`/`calm`/`serious`). |
 | **Local Offline TTS** | `--provider local` | `--local-tts-cmd` (Piper, Kokoro, Coqui, OS CLI) | Zero external cloud transmission, zero third-party API ToS limits, ideal for private enterprise repos & offline runs. |
 | **Custom Pre-Recorded** | `--provider custom-wav` | Scene `"audioFile"` or `<cache-dir>/<id>.wav` | Highest authenticity using real human recordings, mixed with `audio_studio.py` music + SFX + sidechain ducking. |
 | **Gemini TTS (Opt-In Only)** | `--provider gemini --accept-gemini-tos` | `GEMINI_API_KEY` + explicit user consent | **Unpaid free tier warning**: Google AI Studio unpaid tier inputs/responses may be reviewed by humans & used for model training, and unpaid tier is restricted for EEA, UK, and Switzerland users. Commercial or confidential projects should use Paid Cloud Billing or an alternate provider. |
 
-Always confirm **Voice Gender** (`female`, `male`, `neutral`) and **Delivery Tone** (`cheerful`, `energetic`, `calm`, `serious`, `warm`, `dramatic`) via `ask_question` before synthesizing!
+Always confirm **Audio Mode (`foley` vs speech provider)**, **Voice Gender**, and **Delivery Tone** via `ask_question` before synthesizing, and verify natural audio quality by ear before shipping!
 
 ---
 
-## 4. Existing Remotion Reuse, Windows Hybrid NVIDIA dGPU & Cloud Compliance
+## 4. Existing Remotion Reuse, Hybrid dGPU Acceleration & Cloud Compliance
 
 1. **Reuse Existing Remotion Workspaces (`detect` before installing)**: Never run `npx create-video`, reinstall Remotion, or re-download `chrome-headless-shell` when `render_director.py detect` finds `existingRemotionProjects` (`recommendedProjectDir`). Reuse that workspace directly (`src/<slug>/` + registering new compositions in `src/Root.tsx`).
-2. **Windows 10/11 Hybrid Laptop NVIDIA dGPU Forcing**: On AMD/Intel + NVIDIA hybrid laptops, Windows Graphics Settings overrides NVIDIA Control Panel for `chrome-headless-shell.exe`, causing Remotion `--gl=angle` to default to the integrated GPU (and `--gl=vulkan` to fall back to Microsoft Basic Render Driver). `render_director.py render` and `render_director.py set-gpu-pref` automatically combine `--gl=angle`, `--chromium-flags={"force_high_performance_gpu":true}` (Remotion >= 4.0.543), and per-user `HKCU\Software\Microsoft\DirectX\UserGpuPreferences` (`GpuPreference=2;`) on `chrome-headless-shell.exe` + `ffmpeg.exe`. Verify anytime with `uv run scripts/render_director.py check-gpu --project-dir <remotion-dir>`.
+2. **Windows Hybrid Laptop Dedicated GPU Forcing**: On hybrid-graphics Windows laptops, Windows Graphics Settings overrides GPU control panels for `chrome-headless-shell.exe`, causing Remotion `--gl=angle` to default to the integrated GPU (and `--gl=vulkan` to fall back to Microsoft Basic Render Driver). `render_director.py render` and `render_director.py set-gpu-pref` automatically combine `--gl=angle`, `--chromium-flags={"force_high_performance_gpu":true}` (Remotion >= 4.0.543), and per-user `HKCU\Software\Microsoft\DirectX\UserGpuPreferences` (`GpuPreference=2;`) on `chrome-headless-shell.exe` + `ffmpeg.exe`. Verify anytime with `uv run scripts/render_director.py check-gpu --project-dir <remotion-dir>`.
 
 | Mode | Behavior (`render_director.py`) | Safety & AUP Policy |
 | :--- | :--- | :--- |
-| **Local GPU / Apple Silicon** (`--mode auto`) | `--hardware-acceleration=if-possible --gl=angle --chromium-flags={"force_high_performance_gpu":true}` (Windows NVIDIA) | Fastest and zero external compute risk (~27s on GTX 1650 Ti benchmark; 7.5x faster than shared 2-vCPU CI). |
+| **Local GPU / Apple Silicon** (`--mode auto`) | `--hardware-acceleration=if-possible --gl=angle --chromium-flags={"force_high_performance_gpu":true}` | Fastest and zero external compute risk (~27.1s benchmark on warm Chromium; 7.5x faster than shared 2-vCPU CI). |
 | **Local CPU SwANGLE** (`--mode auto` on low-spec) | `--gl=swangle --hardware-acceleration=disable --concurrency=1..2` | Safe fallback on CPU-only laptops without abusing third-party CI quotas. |
 | **GitHub Actions Cloud (`--mode github`)** | Strictly blocked unless `--confirm-github-tos` AND workflow input `confirm_aup_compliance=true` are supplied explicitly. | **GitHub AUP Warning**: Exploiting free/shared GitHub Actions runners as dedicated heavy video rendering farms violates GitHub's disproportionate-burden rules and risks workflow cancellation, revoked minutes, or account suspension. Always prefer local machines or `self-hosted` runners for recurring heavy renders. |
 

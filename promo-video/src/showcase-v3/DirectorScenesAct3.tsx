@@ -1,606 +1,572 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { CodeToMotionLogo } from "../components/CodeToMotionLogo";
 import { Gallery3DMotion } from "../components/Gallery3DMotion";
 import { Mobile3DMockup } from "../components/Mobile3DMockup";
 import { MobileContextSwitcher } from "../components/MobileContextSwitcher";
 import {
   ArcFanShowcase,
+  BorderBeamCard,
   Carousel3DRing,
-  DetentBottomSheet,
   ParticleGlobeStage,
   RefractiveGlassTabs,
   TactileGravityDock,
 } from "../components/MotionShowcasePrimitives";
-import { IconBell, IconBox, IconGrid, IconWallet } from "../ui/icons";
+import { SlideFocusDeck, StackingProductDeck } from "../components/SlideAndStackChoreography";
 import { VelolynxRealMobile } from "../ui/VelolynxRealMobile";
-import { AGY, AntigravityIdeStage, AntigravityPrismMark } from "./AntigravityIdeStage";
-import { DirectorModeStrip, FloatingHeroFrame, StudioStageBackdrop } from "./RealCaseChrome";
+import { IconBell, IconBox, IconGrid, IconStore, IconWallet } from "../ui/icons";
+import { CornerModeSpec, SpatialModePin, StudioStageBackdrop } from "./RealCaseChrome";
 import { S10LogoAndCtaOutro } from "./S10LogoAndCtaOutro";
 import {
-  clamp,
   DISPLAY,
   getSceneWindow,
   localCue,
   MONO,
-  rupiah,
   SANS,
   type ShowcaseAspect,
   T,
+  VELOLYNX_LIGHT,
 } from "./theme";
 
-/* -------------------------------------------------------------------------- */
-/* S10: Deep-Space 3D Carousel + Arc Fan + Orbital Gallery + Particle Globe   */
-/* -------------------------------------------------------------------------- */
-export const S10_CarouselFanAndGlobe: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
-  const frame = useCurrentFrame();
-  const win = getSceneWindow("S10_CarouselFanAndGlobe");
+export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const isPortrait = aspect === "portrait";
+  const W = getSceneWindow("S09_NavigationTabsAndDock");
 
-  const carouselCue = localCue(win, "carousel", 16);
-  const kipasCue = localCue(win, "kipas", 60);
-  const orbitCue = localCue(win, "orbit", 120);
-  const globeCue = localCue(win, "globe", 168);
+  const tabCue = localCue(W, "tab", 28);
+  const stackCue = localCue(W, "stack", 68);
+  const dockCue = localCue(W, "dock", 108);
 
-  const ringCard = (tag: string, title: string, value: string, color: string) => (
-    <div style={{ width: "100%", height: "100%", padding: 18, boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-      <span style={{ fontFamily: MONO, fontSize: 11.5, fontWeight: 700, color }}>{tag}</span>
-      <div>
-        <div style={{ fontFamily: DISPLAY, fontSize: 19, fontWeight: 800, color: T.text }}>{title}</div>
-        <div style={{ fontFamily: MONO, fontSize: 16.5, fontWeight: 700, color, marginTop: 6 }}>{value}</div>
+  const skuCards = [
+    {
+      name: "RUBELLE TOP",
+      barcode: "82EBS",
+      stock: "148 pcs",
+      hpp: "Rp 64.500",
+      accent: VELOLYNX_LIGHT.primary,
+    },
+    {
+      name: "MAURA BLOUSE",
+      barcode: "44MPS",
+      stock: "86 pcs",
+      hpp: "Rp 72.000",
+      accent: VELOLYNX_LIGHT.success,
+    },
+    {
+      name: "CALISTA SET",
+      barcode: "19KLD",
+      stock: "210 pcs",
+      hpp: "Rp 98.000",
+      accent: VELOLYNX_LIGHT.cyan,
+    },
+  ].map((item) => (
+    <div
+      key={item.barcode}
+      style={{
+        width: "100%",
+        height: "100%",
+        borderRadius: 20,
+        backgroundColor: VELOLYNX_LIGHT.surfaceRaised,
+        border: `1px solid ${VELOLYNX_LIGHT.border}`,
+        boxShadow: VELOLYNX_LIGHT.shadowRaised,
+        padding: "22px 24px",
+        boxSizing: "border-box",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "space-between",
+      }}
+    >
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ fontFamily: MONO, fontSize: 12.5, fontWeight: 700, color: item.accent }}>
+          BARCODE: {item.barcode}
+        </span>
+        <span style={{ fontFamily: MONO, fontSize: 12.5, color: VELOLYNX_LIGHT.textMuted }}>
+          {item.stock}
+        </span>
+      </div>
+      <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: VELOLYNX_LIGHT.text }}>
+        {item.name}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingTop: 12, borderTop: `1px solid ${VELOLYNX_LIGHT.border}` }}>
+        <span style={{ fontSize: 12.5, color: VELOLYNX_LIGHT.textMuted }}>HPP Valuasi Gudang</span>
+        <span style={{ fontFamily: MONO, fontSize: 17, fontWeight: 700, color: VELOLYNX_LIGHT.text }}>
+          {item.hpp}
+        </span>
       </div>
     </div>
-  );
+  ));
 
   return (
     <AbsoluteFill>
-      <StudioStageBackdrop variant="deep-space" accent={T.violet} />
+      <StudioStageBackdrop variant="velolynx-light" />
 
-      {/* Centered Rotating Fibonacci 3D Particle Globe Stage */}
+      <CornerModeSpec
+        flags={["--glass_tabs", "--slide_animation", "--stacking_content", "--dock_magnify"]}
+        aspect={aspect}
+        lightSurface
+        durationFrames={W.durationInFrames}
+      />
+
+      <AbsoluteFill
+        style={{
+          padding: isPortrait ? "128px 42px 92px" : "84px 72px 64px",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: isPortrait ? 24 : 26,
+        }}
+      >
+        <RefractiveGlassTabs
+          tabs={[
+            { id: "all", label: "Semua Gudang" },
+            { id: "sku", label: "Master SKU" },
+            { id: "map", label: "Mapping MP" },
+          ]}
+          switchFrames={[tabCue, stackCue + 12]}
+          transitionFrames={18}
+          curve="ease-bicubic"
+          tabWidth={isPortrait ? 190 : 210}
+          tabHeight={48}
+          trackBg={VELOLYNX_LIGHT.surfaceInset}
+          lensBg={VELOLYNX_LIGHT.surfaceRaised}
+          accentColor={VELOLYNX_LIGHT.primary}
+          activeTextColor={VELOLYNX_LIGHT.text}
+          mutedTextColor={VELOLYNX_LIGHT.textMuted}
+          fontFamily={SANS}
+        />
+
+        <div
+          style={{
+            width: "100%",
+            maxWidth: isPortrait ? 880 : 1200,
+            display: "grid",
+            gridTemplateColumns: isPortrait ? "1fr" : "1fr 1fr",
+            gap: isPortrait ? 24 : 36,
+            alignItems: "center",
+          }}
+        >
+          <SlideFocusDeck
+            slides={skuCards}
+            switchFrames={[tabCue + 14, stackCue + 20]}
+            direction="left"
+            fStop={2.4}
+            width="100%"
+            height={isPortrait ? 210 : 250}
+            borderRadius={20}
+          />
+
+          <StackingProductDeck
+            cards={skuCards}
+            switchFrames={[stackCue, stackCue + 46]}
+            fStop={2.6}
+            maxVisibleBehind={2}
+            stackOffsetY={20}
+            width="100%"
+            height={isPortrait ? 255 : 275}
+          />
+        </div>
+
+        <TactileGravityDock
+          items={[
+            { id: "dash", label: "Dashboard", accentColor: VELOLYNX_LIGHT.primary, icon: <IconGrid size={22} color={VELOLYNX_LIGHT.primary} /> },
+            { id: "inv", label: "Inventory", accentColor: VELOLYNX_LIGHT.cyan, icon: <IconBox size={22} color={VELOLYNX_LIGHT.cyan} /> },
+            { id: "mp", label: "Marketplace", accentColor: VELOLYNX_LIGHT.success, icon: <IconStore size={22} color={VELOLYNX_LIGHT.success} /> },
+            { id: "fin", label: "Finance", accentColor: VELOLYNX_LIGHT.violet, icon: <IconWallet size={22} color={VELOLYNX_LIGHT.violet} /> },
+            { id: "bell", label: "Alerts", accentColor: VELOLYNX_LIGHT.warning, icon: <IconBell size={22} color={VELOLYNX_LIGHT.warning} /> },
+          ]}
+          sweepStartFrame={Math.max(18, dockCue - 42)}
+          sweepDurationFrames={84}
+          itemSize={52}
+          maxBoostPx={20}
+          gap={14}
+          shellBg={VELOLYNX_LIGHT.surfaceRaised}
+          shellBorderColor={VELOLYNX_LIGHT.borderStrong}
+        />
+      </AbsoluteFill>
+
+      <SpatialModePin
+        x={isPortrait ? 540 : 1165}
+        y={isPortrait ? 190 : 108}
+        dx={isPortrait ? 40 : 48}
+        dy={isPortrait ? 54 : 26}
+        label="--glass_tabs"
+        lightSurface
+        startFrame={tabCue}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 310 : 520}
+        y={isPortrait ? 700 : 416}
+        dx={40}
+        dy={-46}
+        label="--slide_animation"
+        lightSurface
+        startFrame={tabCue + 12}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 650 : 1420}
+        y={isPortrait ? 1160 : 408}
+        dx={-38}
+        dy={-46}
+        label="--stacking_content"
+        lightSurface
+        startFrame={stackCue}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 560 : 1080}
+        y={isPortrait ? 1740 : 930}
+        dx={40}
+        dy={-52}
+        label="--dock_magnify"
+        lightSurface
+        startFrame={dockCue - 12}
+        durationFrames={W.durationInFrames}
+      />
+    </AbsoluteFill>
+  );
+};
+
+export const S10_CarouselFanAndGlobe: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+  const isPortrait = aspect === "portrait";
+  const W = getSceneWindow("S10_CarouselFanAndGlobe");
+  const fanCue = localCue(W, "fan", 36);
+  const orbitCue = localCue(W, "orbit", 88);
+
+  const ringItems = [
+    { id: "r1", title: "Inventory SKU", subtitle: "Barcode 82EBS · Rak B2", val: "186 Varian" },
+    { id: "r2", title: "Escrow Shopee", subtitle: "Rekonsiliasi API resmi", val: "Rp 48,7 Jt" },
+    { id: "r3", title: "Valuasi HPP", subtitle: "Isolasi biaya produksi", val: "Rp 64.500" },
+    { id: "r4", title: "Multi-Tenant", subtitle: "Skema terisolasi per toko", val: "100% Aman" },
+  ].map((card) => ({
+    id: card.id,
+    title: card.title,
+    content: (
+      <div style={{ padding: 20, height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", boxSizing: "border-box" }}>
+        <div>
+          <div style={{ fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: T.text }}>{card.title}</div>
+          <div style={{ fontSize: 12.5, color: T.textMuted, marginTop: 4 }}>{card.subtitle}</div>
+        </div>
+        <div style={{ fontFamily: MONO, fontSize: 18, fontWeight: 700, color: T.cyan }}>{card.val}</div>
+      </div>
+    ),
+  }));
+
+  return (
+    <AbsoluteFill>
+      <StudioStageBackdrop variant="deep-space" />
+
       <div
         style={{
           position: "absolute",
-          left: "50%",
-          top: isPortrait ? "47%" : "50%",
-          transform: "translate(-50%, -50%)",
-          opacity: interpolate(frame, [0, globeCue], [0.42, 0.72], clamp),
+          inset: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: 0.72,
           pointerEvents: "none",
-          zIndex: 5,
         }}
       >
         <ParticleGlobeStage
-          size={isPortrait ? 680 : 760}
-          pointCount={220}
-          speedDegPerFrame={0.55}
+          size={isPortrait ? 520 : 540}
+          pointCount={180}
+          speedDegPerFrame={0.5}
+          tiltXDeg={18}
           dotColor={T.cyan}
-          highlightColor={T.success}
+          highlightColor={T.violet}
           showRings
         />
       </div>
 
-      <FloatingHeroFrame
+      <CornerModeSpec
+        flags={["--carousel_3d", "--arc_fan=fan", "--3D_galery_motion", "--particle_globe", "--border_beam"]}
         aspect={aspect}
-        topOffsetPortrait={92}
-        topOffsetLandscape={42}
-        maxWidthPortrait={960}
-        maxWidthLandscape={1420}
-        zIndex={20}
+        durationFrames={W.durationInFrames}
+      />
+
+      <AbsoluteFill
+        style={{
+          padding: isPortrait ? "136px 36px 96px" : "80px 58px 64px",
+          display: "grid",
+          gridTemplateColumns: isPortrait ? "1fr" : "1fr 1fr",
+          gap: isPortrait ? 20 : 28,
+          alignItems: "center",
+        }}
       >
-        <div style={{ textAlign: "center", marginBottom: isPortrait ? 18 : 14 }}>
-          <div style={{ display: "inline-flex", padding: "6px 14px", borderRadius: 9999, backgroundColor: "rgba(167, 139, 250, 0.16)", border: `1px solid ${T.violet}66`, fontFamily: MONO, fontSize: 13, fontWeight: 700, color: T.violet, marginBottom: 8 }}>
-            DEEP SPACE · 3D CAROUSEL, FAN DECK, ORBIT &amp; FIBONACCI GLOBE
-          </div>
-          <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 40 : 44, fontWeight: 800, letterSpacing: "-0.035em" }}>
-            Galeri Tiga Dimensi Mengelilingi Globe Partikel
-          </div>
-        </div>
-
-        <div
-          style={{
-            width: "100%",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: isPortrait ? 24 : 18,
-          }}
-        >
-          {/* Upper Band: Clean Side-by-Side --carousel_3d & --arc_fan */}
-          <div
-            style={{
-              width: "100%",
-              display: "grid",
-              gridTemplateColumns: isPortrait ? "1fr" : "1fr 1fr",
-              gap: isPortrait ? 52 : 32,
-              alignItems: "center",
-              justifyItems: "center",
-            }}
-          >
-            <Carousel3DRing
-              width={isPortrait ? 860 : 620}
-              height={isPortrait ? 310 : 320}
-              radius={isPortrait ? 205 : 210}
-              cardWidth={isPortrait ? 174 : 180}
-              cardHeight={isPortrait ? 196 : 215}
-              speedDegPerFrame={0.85}
-              fStop={3.4}
-              surfaceBg="rgba(17, 22, 34, 0.94)"
-              borderColor={T.border}
-              accentColor={T.cyan}
-              items={[
-                { id: "wms", content: ringCard("GUDANG WMS", "Master SKU", "1.428 Aktif", T.cyan) },
-                { id: "oms", content: ringCard("KANAL OMS", "Order Masuk", "842 Hari Ini", T.shopee) },
-                { id: "hpp", content: ringCard("FINANCE HPP", "Laba Bersih", "Rp 48,2 Jt", T.success) },
-                { id: "live", content: ringCard("LIVE CREATOR", "Sesi Aktif", "12 Host", T.violet) },
-              ]}
-            />
-
-            <ArcFanShowcase
-              variant="fan"
-              switchFrames={[Math.max(14, carouselCue + 10), kipasCue + 10, orbitCue + 10]}
-              cardWidth={isPortrait ? 215 : 205}
-              cardHeight={isPortrait ? 260 : 260}
-              width={isPortrait ? 860 : 620}
-              height={isPortrait ? 340 : 340}
-              accentColor={T.success}
-              surfaceBg={T.surfaceRaised}
-              borderColor={T.border}
-              fontFamily={DISPLAY}
-              items={[
-                {
-                  id: "sku-a",
-                  title: "RUBELLE TOP · 82EBS",
-                  content: (
-                    <div style={{ width: "100%", height: "100%", padding: 18, boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                      <span style={{ fontFamily: MONO, fontSize: 12, color: T.cyan }}>HPP TERKUNCI</span>
-                      <div style={{ fontFamily: MONO, fontSize: 21, fontWeight: 700, color: T.success }}>{rupiah(149000)}</div>
-                    </div>
-                  ),
-                },
-                {
-                  id: "sku-b",
-                  title: "MAURA BLOUSE · 44MPS",
-                  content: (
-                    <div style={{ width: "100%", height: "100%", padding: 18, boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                      <span style={{ fontFamily: MONO, fontSize: 12, color: T.warning }}>RESTOCK H-2</span>
-                      <div style={{ fontFamily: MONO, fontSize: 21, fontWeight: 700, color: T.primarySoft }}>{rupiah(175000)}</div>
-                    </div>
-                  ),
-                },
-                {
-                  id: "sku-c",
-                  title: "ALANA CARDI · 19KLT",
-                  content: (
-                    <div style={{ width: "100%", height: "100%", padding: 18, boxSizing: "border-box", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                      <span style={{ fontFamily: MONO, fontSize: 12, color: T.violet }}>BEST SELLER LIVE</span>
-                      <div style={{ fontFamily: MONO, fontSize: 21, fontWeight: 700, color: T.text }}>{rupiah(219000)}</div>
-                    </div>
-                  ),
-                },
-              ]}
-            />
-          </div>
-
-          {/* Lower Dedicated Band: Clean Orbital --3D_galery_motion with zero card overlap */}
-          <Gallery3DMotion
-            width={isPortrait ? 860 : 980}
-            height={isPortrait ? 270 : 230}
-            orbitRadiusX={isPortrait ? 255 : 325}
-            orbitRadiusY={isPortrait ? 78 : 58}
-            cardWidth={154}
-            explodeFrame={Math.max(8, orbitCue - 30)}
-            fStop={3.2}
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+          <ArcFanShowcase
+            items={ringItems}
+            variant="fan"
+            switchFrames={[16, fanCue, orbitCue]}
+            cardWidth={isPortrait ? 210 : 210}
+            cardHeight={isPortrait ? 245 : 265}
+            accentColor={T.cyan}
             surfaceBg={T.surfaceRaised}
             borderColor={T.border}
-            centerContent={
-              <div style={{ padding: "10px 18px", borderRadius: 14, backgroundColor: T.primary, fontFamily: MONO, fontSize: 13.5, fontWeight: 700, color: "#fff" }}>
-                VELOLYNX CORE
-              </div>
-            }
+            textColor={T.text}
+            fontFamily={SANS}
+            width={isPortrait ? 860 : 720}
+            height={isPortrait ? 330 : 350}
+          />
+
+          <BorderBeamCard
+            width={isPortrait ? 660 : 540}
+            padding="14px 20px"
+            borderRadius={16}
+            startFrame={10}
+            beamColor={T.cyan}
+            secondaryBeamColor={T.primary}
+            surfaceBg={T.surfaceRaised}
+            baseBorderColor={T.border}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <span style={{ fontFamily: DISPLAY, fontSize: 16, fontWeight: 700, color: T.text }}>
+                Orbiting Perimeter Beam
+              </span>
+              <span style={{ fontFamily: MONO, fontSize: 12.5, color: T.cyan }}>
+                fill=&quot;none&quot; · maskComposite: exclude
+              </span>
+            </div>
+          </BorderBeamCard>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 18 }}>
+          <Carousel3DRing
+            items={ringItems}
+            radius={isPortrait ? 235 : 240}
+            cardWidth={isPortrait ? 185 : 190}
+            cardHeight={isPortrait ? 215 : 225}
+            speedDegPerFrame={0.85}
+            fStop={3.2}
+            width={isPortrait ? 880 : 740}
+            height={isPortrait ? 280 : 285}
+            surfaceBg={T.surfaceRaised}
+            borderColor={T.border}
+            accentColor={T.primarySoft}
+          />
+
+          <Gallery3DMotion
+            width={isPortrait ? 860 : 720}
+            height={isPortrait ? 255 : 240}
+            cardWidth={150}
+            orbitRadiusX={230}
+            orbitRadiusY={76}
+            explodeFrame={12}
+            fStop={2.4}
+            surfaceBg={T.surfaceRaised}
+            borderColor={T.border}
+            fontFamily={SANS}
+            centerContent={<CodeToMotionLogo size={68} />}
             features={[
-              { id: "f1", label: "Scan Rak", accentColor: T.cyan, icon: <IconBox size={16} color={T.cyan} /> },
-              { id: "f2", label: "Laba OMS", accentColor: T.success, icon: <IconWallet size={16} color={T.success} /> },
-              { id: "f3", label: "Sync API", accentColor: T.violet, icon: <IconGrid size={16} color={T.violet} /> },
+              { id: "g1", label: "Inventory", accentColor: T.cyan, icon: <IconBox size={18} color={T.cyan} /> },
+              { id: "g2", label: "Marketplace", accentColor: T.shopee, icon: <IconStore size={18} color={T.shopee} /> },
+              { id: "g3", label: "Keuangan", accentColor: T.success, icon: <IconWallet size={18} color={T.success} /> },
             ]}
           />
         </div>
-      </FloatingHeroFrame>
+      </AbsoluteFill>
 
-      <DirectorModeStrip
-        sceneId="10"
-        title="Panggung 3D · Carousel, Kipas Kartu, Orbit & Particle Globe"
-        modes={[
-          { flag: "--carousel_3d", activeFrom: carouselCue },
-          { flag: "--arc_fan", activeFrom: kipasCue - 12 },
-          { flag: "--3D_galery_motion", activeFrom: orbitCue - 14 },
-          { flag: "--particle_globe", activeFrom: globeCue - 20 },
-        ]}
-        accent={T.violet}
-        durationFrames={win.durationInFrames}
-        aspect={aspect}
+      <SpatialModePin
+        x={isPortrait ? 310 : 480}
+        y={isPortrait ? 320 : 270}
+        dx={42}
+        dy={-46}
+        label="--arc_fan · --border_beam"
+        startFrame={fanCue}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 620 : 1220}
+        y={isPortrait ? 1140 : 270}
+        dx={40}
+        dy={-44}
+        label="--carousel_3d · --particle_globe"
+        startFrame={orbitCue - 24}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 540 : 1380}
+        y={isPortrait ? 1560 : 790}
+        dx={-34}
+        dy={46}
+        label="--3D_galery_motion"
+        startFrame={orbitCue}
+        durationFrames={W.durationInFrames}
       />
     </AbsoluteFill>
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/* S11: Dual Portrait/Landscape + Mobile3D Swipe + Sheet + GlassTabs + Dock   */
-/* -------------------------------------------------------------------------- */
-export const S11_NavigationAndMobile3D: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S11_Mobile3DSwipesAndGpu: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const frame = useCurrentFrame();
-  const win = getSceneWindow("S11_NavigationAndMobile3D");
   const isPortrait = aspect === "portrait";
+  const W = getSceneWindow("S11_Mobile3DSwipesAndGpu");
 
-  const portraitCue = localCue(win, "portrait", 20);
-  const ponselCue = localCue(win, "ponsel", 96);
-  const sheetCue = localCue(win, "sheet", 190);
-  const dockCue = localCue(win, "dock", 248);
+  const swipeCue = localCue(W, "swipe", 40);
+  const tapBtnCue = localCue(W, "tapBtn", 94);
+  const useButtonMode = frame >= tapBtnCue - 12;
 
-  const rotateY = interpolate(frame, [0, 140, win.durationInFrames], [-14, 12, -5], clamp);
+  const angleY = Math.sin(frame * 0.032) * 14 * (frame < swipeCue ? 1 : 0.35);
+
+  const panels = [
+    {
+      id: "ring",
+      label: "Ringkasan",
+      buttonLabel: "Ringkasan",
+      accentColor: T.primary,
+      content: <VelolynxRealMobile screen="dashboard" privacyMode="censored" activeDockIndex={0} extraBottomPad={44} />,
+    },
+    {
+      id: "sku",
+      label: "Katalog",
+      buttonLabel: "Katalog",
+      accentColor: T.cyan,
+      content: <VelolynxRealMobile screen="inventory" privacyMode="censored" activeDockIndex={1} extraBottomPad={44} countFrom={0} />,
+    },
+    {
+      id: "mp",
+      label: "Finance",
+      buttonLabel: "Finance",
+      accentColor: T.success,
+      content: <VelolynxRealMobile screen="finance" privacyMode="censored" activeDockIndex={2} extraBottomPad={44} countFrom={0} />,
+    },
+  ];
 
   return (
     <AbsoluteFill>
-      <StudioStageBackdrop variant="editorial-spotlight" accent={T.primarySoft} />
+      <StudioStageBackdrop variant="obsidian" accent={T.primary} />
 
-      {/* Top Aspect Indicator Banner */}
-      <div
-        style={{
-          position: "absolute",
-          top: isPortrait ? 92 : 42,
-          left: "50%",
-          transform: "translateX(-50%)",
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          flexWrap: "wrap",
-          justifyContent: "center",
-          zIndex: 30,
-        }}
-      >
-        <span style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 700, padding: "7px 15px", borderRadius: 9999, backgroundColor: "rgba(34,211,238,0.16)", border: `1px solid ${T.cyan}`, color: T.cyan }}>
-          9:16 PORTRAIT (--portrait)
-        </span>
-        <span style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 700, padding: "7px 15px", borderRadius: 9999, backgroundColor: "rgba(167,139,250,0.16)", border: `1px solid ${T.violet}`, color: T.violet }}>
-          16:9 LANDSCAPE (--landscape)
-        </span>
-      </div>
+      <CornerModeSpec
+        flags={["--portrait", "--landscape", "--swipe_action", "--swipe_use_button", "--hardware_gpu", "--auto_cleanup", "--duration=75s"]}
+        aspect={aspect}
+        durationFrames={W.durationInFrames}
+      />
 
-      {/* Standalone Full-Viewport ThreeJS Mobile3DMockup Positioned Off-Center without Colliding */}
+      {/* Mobile3DMockup MUST live inside full-viewport AbsoluteFill so ThreeCanvas & OLED glass stay pixel-locked */}
       <Mobile3DMockup
-        width={isPortrait ? 310 : 350}
-        translateX={isPortrait ? 0 : -460}
-        translateY={isPortrait ? 260 : 8}
-        rotateX={6}
-        rotateY={rotateY}
-        rotateZ={isPortrait ? 0 : -2}
-        glareStartFrame={Math.max(10, ponselCue - 20)}
-        accentColor={T.cyan}
+        width={isPortrait ? 380 : 330}
+        translateX={isPortrait ? 0 : -430}
+        translateY={isPortrait ? -245 : 14}
+        rotateX={3}
+        rotateY={angleY}
+        rotateZ={0}
+        accentColor={T.primary}
         screenBg={T.surfaceBase}
         fontFamily={SANS}
       >
         <MobileContextSwitcher
-          mode="swipe_action"
-          switchFrames={[Math.max(18, ponselCue - 12), sheetCue]}
-          height={844}
-          accentColor={T.cyan}
-          surfaceBg={T.surfaceBase}
-          borderColor="transparent"
-          style={{ width: 390, height: 844 }}
-          panels={[
-            {
-              id: "m1",
-              label: "Ringkasan ERP",
-              content: (
-                <div style={{ margin: -18, width: 390, height: 844 }}>
-                  <VelolynxRealMobile
-                    privacyMode="censored"
-                    countFrom={6}
-                    chartProgress={interpolate(frame, [10, 80], [0.2, 1], clamp)}
-                    activeDockIndex={0}
-                  />
-                </div>
-              ),
-            },
-            {
-              id: "m2",
-              label: "Stok Kritis WMS",
-              content: (
-                <div style={{ padding: "58px 8px 24px", display: "flex", flexDirection: "column", gap: 14, color: T.text }}>
-                  <div style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: T.warning }}>STOK KRITIS GUDANG</div>
-                  <div style={{ padding: 18, borderRadius: 16, backgroundColor: T.surfaceRaised, border: `1px solid ${T.border}` }}>
-                    <div style={{ fontWeight: 700, fontSize: 18 }}>RUBELLE TOP (82EBS)</div>
-                    <div style={{ fontFamily: MONO, color: T.danger, marginTop: 6 }}>Sisa 6 pcs · Restock Segera</div>
-                  </div>
-                  <div style={{ padding: 18, borderRadius: 16, backgroundColor: T.surfaceRaised, border: `1px solid ${T.border}` }}>
-                    <div style={{ fontWeight: 700, fontSize: 18 }}>MAURA BLOUSE (44MPS)</div>
-                    <div style={{ fontFamily: MONO, color: T.warning, marginTop: 6 }}>Sisa 11 pcs · Dalam Perjalanan</div>
-                  </div>
-                </div>
-              ),
-            },
-          ]}
+          mode={useButtonMode ? "swipe_use_button" : "swipe_action"}
+          panels={panels}
+          switchFrames={[swipeCue, tapBtnCue]}
+          transitionFrames={18}
+          motionCurve="smooth-cinematic"
+          touchEffects={["tactile_touch", "water_ripple"]}
+          accentColor={T.primary}
+          surfaceBg={T.surfaceRaised}
+          borderColor={T.border}
+          bleedFullScreen
+          switcherBottomOffset={82}
+          height="100%"
+          fontFamily={SANS}
         />
       </Mobile3DMockup>
 
-      {/* Isolated Interactive UI Companion Stack (Right half on 16:9, Top clear zone on 9:16) */}
+      {/* Clean Local GPU + Zero-Bloat Cleanup Card */}
       <div
         style={{
           position: "absolute",
-          top: isPortrait ? 168 : 168,
-          right: isPortrait ? undefined : 110,
-          left: isPortrait ? "50%" : undefined,
-          transform: isPortrait ? "translateX(-50%)" : undefined,
-          width: isPortrait ? 860 : 760,
+          ...(isPortrait
+            ? { left: 48, right: 48, bottom: 92 }
+            : { right: 92, top: "50%", transform: "translateY(-50%)", width: 780 }),
+          borderRadius: 22,
+          backgroundColor: T.surfaceRaised,
+          border: `1px solid ${T.border}`,
+          boxShadow: T.shadowRaised,
+          padding: isPortrait ? "24px 26px" : "30px 34px",
           display: "flex",
           flexDirection: "column",
-          alignItems: "center",
-          gap: isPortrait ? 18 : 24,
-          zIndex: 24,
+          gap: 16,
+          zIndex: 18,
         }}
       >
-        <RefractiveGlassTabs
-          tabWidth={isPortrait ? 195 : 165}
-          tabHeight={48}
-          switchFrames={[Math.max(18, portraitCue + 10), sheetCue - 24, dockCue - 20]}
-          accentColor={T.cyan}
-          fontFamily={DISPLAY}
-          tabs={[
-            { id: "all", label: "Semua" },
-            { id: "shopee", label: "Shopee" },
-            { id: "tiktok", label: "TikTok" },
-            { id: "wms", label: "Gudang" },
-          ]}
-        />
-
-        <DetentBottomSheet
-          width={isPortrait ? 840 : 680}
-          height={isPortrait ? 310 : 360}
-          heightsPx={{ peek: 144, half: 224, full: isPortrait ? 276 : 312 }}
-          detents={["peek", "half", "full"]}
-          switchFrames={[Math.max(20, portraitCue + 18), Math.max(48, ponselCue + 12)]}
-          sheetBg={T.surfaceRaised}
-          borderColor={T.border}
-          backgroundContent={
-            <div style={{ padding: 20, color: T.textMuted, fontFamily: MONO, fontSize: 13 }}>
-              FILTER AKTIF MOBILE · --bottom_sheet=peek|half|full
-            </div>
-          }
-        >
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 800 }}>Filter Pengiriman Gudang</span>
-              <span style={{ fontFamily: MONO, fontSize: 13, color: T.success }}>842 Resi</span>
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-              <div style={{ padding: 12, borderRadius: 12, backgroundColor: T.surfaceInset, fontFamily: MONO, fontSize: 13.5 }}>
-                Prioritas: Shopee Instant
-              </div>
-              <div style={{ padding: 12, borderRadius: 12, backgroundColor: T.surfaceInset, fontFamily: MONO, fontSize: 13.5, color: T.cyan }}>
-                Manifest Pengiriman Siap
-              </div>
-            </div>
-          </div>
-        </DetentBottomSheet>
-
-        <TactileGravityDock
-          sweepStartFrame={Math.max(30, dockCue - 65)}
-          sweepDurationFrames={95}
-          itemSize={50}
-          maxBoostPx={22}
-          items={[
-            { id: "d1", label: "Dashboard", accentColor: T.cyan, icon: <IconGrid size={22} color={T.cyan} /> },
-            { id: "d2", label: "Gudang", accentColor: T.primarySoft, icon: <IconBox size={22} color={T.primarySoft} /> },
-            { id: "d3", label: "Finance", accentColor: T.success, icon: <IconWallet size={22} color={T.success} /> },
-            { id: "d4", label: "Audit", accentColor: T.warning, icon: <IconBell size={22} color={T.warning} /> },
-          ]}
-        />
-      </div>
-
-      <DirectorModeStrip
-        sceneId="11"
-        title="Dual Aspect 9:16 & 16:9 · Ponsel 3D, Bottom Sheet, Tabs & Dock"
-        modes={[
-          { flag: "--portrait", activeFrom: 0 },
-          { flag: "--landscape", activeFrom: portraitCue },
-          { flag: "--swipe_action", activeFrom: ponselCue - 12 },
-          { flag: "--bottom_sheet", activeFrom: sheetCue - 20 },
-          { flag: "--glass_tabs", activeFrom: 24 },
-          { flag: "--dock_magnify", activeFrom: dockCue - 30 },
-        ]}
-        accent={T.primarySoft}
-        durationFrames={win.durationInFrames}
-        aspect={aspect}
-      />
-    </AbsoluteFill>
-  );
-};
-
-/* -------------------------------------------------------------------------- */
-/* S12: Hardware GPU Acceleration + Auto Cleanup + Pro Tip Model Rata Kanan   */
-/* -------------------------------------------------------------------------- */
-export const S12_GpuCleanupAndProTip: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
-  const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const win = getSceneWindow("S12_GpuCleanupAndProTip");
-  const isPortrait = aspect === "portrait";
-
-  const gpuCue = localCue(win, "GPU", 50);
-  const cacheCue = localCue(win, "cache", 118);
-  const kananCue = localCue(win, "kanan", 185);
-  const panelIn = spring({ frame: Math.max(0, frame - 8), fps, config: { damping: 17, stiffness: 165 } });
-  const kananLit = frame >= kananCue - 18;
-
-  const gpuBarPct = interpolate(frame, [Math.max(10, gpuCue - 20), gpuCue + 25], [15, 100], clamp);
-
-  return (
-    <AbsoluteFill>
-      <StudioStageBackdrop variant="antigravity-graphite" accent={AGY.green} />
-
-      {/* Subtle Native Antigravity Background Workbench Layer at low contrast */}
-      <AbsoluteFill style={{ opacity: 0.14, pointerEvents: "none" }}>
-        <AntigravityIdeStage scenario="hardware-gpu" typedChars={999} dataMode="censored" fixApplied />
-      </AbsoluteFill>
-
-      <FloatingHeroFrame
-        aspect={aspect}
-        topOffsetPortrait={135}
-        topOffsetLandscape={64}
-        maxWidthPortrait={920}
-        maxWidthLandscape={1320}
-        zIndex={20}
-      >
-        <div style={{ textAlign: "center", marginBottom: isPortrait ? 26 : 24 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 14px", borderRadius: 9999, backgroundColor: AGY.greenSoftBg, border: `1px solid ${AGY.green}66`, marginBottom: 12 }}>
-            <AntigravityPrismMark size={16} />
-            <span style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: AGY.green }}>
-              RENDER LOKAL GPU · CLEANUP OTOMATIS · TIPS ANTIGRAVITY
-            </span>
-          </div>
-          <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 42 : 48, fontWeight: 800, letterSpacing: "-0.035em", color: AGY.text }}>
-            Render Lokal Kencang &amp; Bersih Tanpa Sisa Sampah
-          </div>
+        <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 24 : 28, fontWeight: 800, color: T.text }}>
+          Render Lokal GPU &amp; Bebas Residu
+        </div>
+        <div style={{ fontSize: 14.5, color: T.textMuted, lineHeight: 1.55 }}>
+          Komposisi 16:9 dan 9:16 dirender lokal dengan akselerasi GPU ANGLE tanpa membakar kuota cloud, lalu cache sementara dibersihkan otomatis.
         </div>
 
         <div
           style={{
-            width: "100%",
-            display: "grid",
-            gridTemplateColumns: isPortrait ? "1fr" : "1fr 1fr",
-            gap: isPortrait ? 22 : 28,
-            opacity: panelIn,
-            transform: `translate3d(0, ${(1 - panelIn) * 24}px, 0)`,
+            padding: "14px 16px",
+            borderRadius: 14,
+            backgroundColor: T.surfaceInset,
+            boxShadow: T.shadowInset,
+            fontFamily: MONO,
+            fontSize: 12.5,
+            display: "flex",
+            flexDirection: "column",
+            gap: 6,
           }}
         >
-          {/* Left: Hardware GPU Speedup & Auto Cleanup Card */}
-          <div
-            style={{
-              padding: isPortrait ? 24 : 28,
-              borderRadius: 22,
-              backgroundColor: AGY.surface,
-              border: `1px solid ${AGY.borderStrong}`,
-              boxShadow: AGY.shadowModal,
-              display: "flex",
-              flexDirection: "column",
-              gap: 18,
-            }}
-          >
-            <div style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: AGY.green }}>
-              --hardware_gpu &amp; --auto_cleanup
-            </div>
-            <div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15, marginBottom: 8 }}>
-                <span style={{ color: AGY.text, fontWeight: 700 }}>Akselerasi GPU Lokal</span>
-                <span style={{ fontFamily: MONO, color: AGY.green, fontWeight: 700 }}>27,1 detik</span>
-              </div>
-              <div style={{ height: 12, borderRadius: 9999, backgroundColor: AGY.windowBg, overflow: "hidden" }}>
-                <div style={{ width: `${gpuBarPct.toFixed(1)}%`, height: "100%", borderRadius: 9999, background: `linear-gradient(90deg, ${AGY.blueSolid}, ${AGY.green})` }} />
-              </div>
-            </div>
-            <div>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 15, marginBottom: 8 }}>
-                <span style={{ color: AGY.textMuted }}>CPU Cloud Fallback</span>
-                <span style={{ fontFamily: MONO, color: AGY.red }}>205 detik</span>
-              </div>
-              <div style={{ height: 12, borderRadius: 9999, backgroundColor: AGY.windowBg, overflow: "hidden" }}>
-                <div style={{ width: "100%", height: "100%", borderRadius: 9999, backgroundColor: "rgba(242, 139, 130, 0.42)" }} />
-              </div>
-            </div>
-            <div style={{ padding: "12px 16px", borderRadius: 12, backgroundColor: AGY.codeBg, border: `1px solid ${frame >= cacheCue ? AGY.green : AGY.border}`, fontFamily: MONO, fontSize: 13.5, color: frame >= cacheCue ? AGY.green : AGY.textMuted }}>
-              {frame >= cacheCue ? "OK: Temp Chrome & PNG cache dibersihkan otomatis." : "Menyiapkan render_director.py cleanup..."}
-            </div>
-          </div>
-
-          {/* Right: Antigravity Model Selector Tip (Rightmost / Model Rata Kanan) */}
-          <div
-            style={{
-              padding: isPortrait ? 24 : 28,
-              borderRadius: 22,
-              backgroundColor: AGY.surface,
-              border: `1.5px solid ${kananLit ? AGY.amber : AGY.borderStrong}`,
-              boxShadow: AGY.shadowModal,
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              gap: 18,
-            }}
-          >
-            <div>
-              <div style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: AGY.amber }}>
-                TIPS HASIL MAKSIMAL DI ANTIGRAVITY
-              </div>
-              <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: AGY.text, marginTop: 6 }}>
-                Pilih Model Rata Kanan
-              </div>
-              <div style={{ fontSize: 16, color: AGY.textMuted, marginTop: 6, lineHeight: 1.45 }}>
-                Untuk penalaran kode kompleks dan detail sinematografi terbaik, gunakan opsi model paling kanan di selector Antigravity.
-              </div>
-            </div>
-
-            <div style={{ padding: 14, borderRadius: 16, backgroundColor: AGY.windowBg, border: `1px solid ${AGY.border}`, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
-              <div style={{ padding: "10px 8px", borderRadius: 10, backgroundColor: AGY.sidebarBg, textAlign: "center", fontFamily: MONO, fontSize: 12.5, color: AGY.textDim }}>
-                Fast
-              </div>
-              <div style={{ padding: "10px 8px", borderRadius: 10, backgroundColor: AGY.sidebarBg, textAlign: "center", fontFamily: MONO, fontSize: 12.5, color: AGY.textMuted }}>
-                Balanced
-              </div>
-              <div
-                style={{
-                  padding: "10px 8px",
-                  borderRadius: 10,
-                  backgroundColor: kananLit ? AGY.amberSoftBg : AGY.sidebarBg,
-                  border: `1.5px solid ${kananLit ? AGY.amber : AGY.border}`,
-                  textAlign: "center",
-                  fontFamily: MONO,
-                  fontSize: 12.5,
-                  fontWeight: 700,
-                  color: kananLit ? AGY.amber : AGY.text,
-                }}
-              >
-                Flagship Kanan
-              </div>
-            </div>
-          </div>
+          <div style={{ color: T.cyan }}>uv run render_director.py render --mode auto</div>
+          <div style={{ color: T.success }}>--hardware_gpu + --auto_cleanup + --duration=75s</div>
+          <div style={{ color: T.textMuted }}>Output: 1920x1080 &amp; 1080x1920 · 30 fps · H.264 + AAC</div>
         </div>
-      </FloatingHeroFrame>
+      </div>
 
-      <DirectorModeStrip
-        sceneId="12"
-        title="Akselerasi GPU Lokal, Cleanup Cache & Model Rata Kanan"
-        modes={[
-          { flag: "--hardware_gpu", activeFrom: gpuCue - 16 },
-          { flag: "--auto_cleanup", activeFrom: cacheCue - 12 },
-        ]}
-        accent={AGY.green}
-        durationFrames={win.durationInFrames}
-        aspect={aspect}
+      <SpatialModePin
+        x={isPortrait ? 540 : 530}
+        y={isPortrait ? 275 : 220}
+        dx={46}
+        dy={-46}
+        label="--portrait · --landscape · Mobile3DMockup"
+        startFrame={16}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 690 : 660}
+        y={isPortrait ? 1005 : 735}
+        dx={38}
+        dy={32}
+        label={useButtonMode ? "--swipe_use_button" : "--swipe_action"}
+        startFrame={swipeCue}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 640 : 1380}
+        y={isPortrait ? 1580 : 390}
+        dx={-30}
+        dy={-48}
+        label="--hardware_gpu + --auto_cleanup + --duration"
+        startFrame={tapBtnCue - 16}
+        durationFrames={W.durationInFrames}
       />
     </AbsoluteFill>
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/* S13: Public Beta Outro + GitHub Contribution & Traktir Cendol              */
-/* -------------------------------------------------------------------------- */
-export const S13_BetaOutroAndCta: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
-  const win = getSceneWindow("S13_BetaOutroAndCta");
-  const betaCue = localCue(win, "Beta", 20);
-  const githubCue = localCue(win, "GitHub", 140);
-  const cendolCue = localCue(win, "cendol", 200);
+export const S12_BetaOutroAndCta: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+  const W = getSceneWindow("S12_BetaOutroAndCta");
+  const pressCue = localCue(W, "press", 92);
 
   return (
     <AbsoluteFill>
-      <StudioStageBackdrop variant="obsidian-grid" accent={T.primarySoft} />
-      <S10LogoAndCtaOutro aspect={aspect} />
-      <DirectorModeStrip
-        sceneId="13"
-        title="Versi Beta · Terbuka untuk Kontribusi di GitHub"
-        modes={[
-          { flag: "v1.0-beta", activeFrom: betaCue },
-          { flag: "github", activeFrom: githubCue },
-          { flag: "open-source", activeFrom: cendolCue },
-        ]}
-        accent={T.warning}
-        durationFrames={win.durationInFrames}
+      <StudioStageBackdrop variant="editorial-spotlight" accent={T.primary} />
+      <CornerModeSpec
+        flags={["--mode=local|github", "--reuse_remotion"]}
         aspect={aspect}
+        durationFrames={W.durationInFrames}
       />
+      <S10LogoAndCtaOutro aspect={aspect} pressFrame={pressCue} />
     </AbsoluteFill>
   );
 };

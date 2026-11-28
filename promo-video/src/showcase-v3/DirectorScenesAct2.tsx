@@ -1,597 +1,675 @@
 import React from "react";
-import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { CursorSpotOverlay } from "../components/CursorSpotOverlay";
 import {
-  LiquidMetricCard,
+  DetentBottomSheet,
   MacroZoomPopupStage,
+  MorphStateButton,
   ProgressiveEdgeBlur,
   StackedPopupDeck,
 } from "../components/MotionShowcasePrimitives";
-import { SlideFocusDeck, StackingProductDeck } from "../components/SlideAndStackChoreography";
+import { ScrollPopupSelect } from "../components/ScrollPopupSelect";
+import { SyncedCaptionOverlay } from "../components/SyncedCaptionOverlay";
 import { TouchEffectSurface } from "../components/TouchEffectSurface";
-import { MorphStateButton } from "../components/MotionShowcasePrimitives";
 import { FocusCard3D, UnifiedPageCamera } from "../components/UnifiedPageCamera";
 import { VelolynxRealInventory, VelolynxRealMapping } from "../ui/VelolynxRealSubpages";
-import {
-  DirectorModeStrip,
-  FloatingHeroFrame,
-  FullBleedAppBackdrop,
-  StudioStageBackdrop,
-} from "./RealCaseChrome";
+import { CornerModeSpec, LiveAppViewport, SpatialModePin, StudioStageBackdrop } from "./RealCaseChrome";
 import {
   clamp,
   DISPLAY,
   getSceneWindow,
   localCue,
   MONO,
-  rupiah,
+  NEU_BTN_PRIMARY,
   SANS,
   type ShowcaseAspect,
   T,
+  VELOLYNX_LIGHT,
+  VOICEOVER_CLIPS,
 } from "./theme";
 
-/* -------------------------------------------------------------------------- */
-/* S06: Deep Macro Tilt-Zoom over Authentic Velolynx /dashboard (Layered)     */
-/* -------------------------------------------------------------------------- */
-export const S06_DeepMacroDashboardCinema: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S05_InventoryMacroToolbarClick: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const frame = useCurrentFrame();
-  const win = getSceneWindow("S06_DeepMacroDashboardCinema");
   const isPortrait = aspect === "portrait";
+  const W = getSceneWindow("S05_InventoryMacroToolbarClick");
 
-  const dashboardCue = localCue(win, "dashboard", 48);
-  const omzetCue = localCue(win, "omzet", 124);
-  const grafikCue = localCue(win, "grafik", 200);
+  const openDropCue = localCue(W, "openDrop", 34);
+  const lockDropCue = localCue(W, "lockDrop", 63);
+  const clickCue = localCue(W, "click", 116);
 
-  const chartProgress = interpolate(frame, [Math.max(12, grafikCue - 42), grafikCue + 46], [0.16, 1], clamp);
-  const panX = interpolate(frame, [0, omzetCue, win.durationInFrames], [-110, -50, 75], clamp);
-  const panY = interpolate(frame, [0, omzetCue, win.durationInFrames], [-85, -45, 55], clamp);
+  const settleScale = isPortrait ? 1.34 : 1.56;
+  const settledX = Math.round(-settleScale * (isPortrait ? 92 : 76));
+  const settledY = Math.round(settleScale * 88);
+
+  // Move camera smoothly from angled catalog overview onto the Search & Actions Bar
+  const keyframes = [
+    {
+      frame: 0,
+      x: isPortrait ? -20 : 0,
+      y: isPortrait ? 40 : 22,
+      scale: isPortrait ? 0.78 : 1.04,
+      rotateX: 11,
+      rotateY: -9,
+      rotateZ: -1.4,
+    },
+    {
+      frame: Math.max(48, clickCue - 24),
+      x: settledX,
+      y: settledY,
+      scale: settleScale,
+      rotateX: 3.5,
+      rotateY: -2.2,
+      rotateZ: 0,
+    },
+    {
+      frame: W.durationInFrames - 1,
+      x: settledX - 8,
+      y: settledY + 6,
+      scale: settleScale + 0.06,
+      rotateX: 2.0,
+      rotateY: 1.5,
+      rotateZ: 0,
+    },
+  ];
+
+  // Exact settled screen coordinates for SpatialModePins after camera zoom completes
+  const dropPinX = isPortrait ? 570 : 1040;
+  const dropPinY = isPortrait ? 1025 : 552;
+  const btnPinX = isPortrait ? 810 : 1352;
+  const btnPinY = isPortrait ? 1025 : 552;
 
   return (
     <AbsoluteFill>
-      <FullBleedAppBackdrop
-        aspect={aspect}
-        durationFrames={win.durationInFrames}
-        screen="dashboard"
-        movement="macro-oblique-drift"
-        fStop={2.2}
-        focalBandPct={42}
-        baseScaleOverride={isPortrait ? 1.98 : 1.66}
-        peakScaleOverride={isPortrait ? 2.52 : 2.24}
-        focusX={panX}
-        focusY={panY}
-        privacyMode="censored"
-        animateNumbersFrom={Math.max(4, omzetCue - 32)}
-        chartProgress={chartProgress}
-        crosshairProgress={interpolate(frame, [grafikCue - 12, win.durationInFrames - 16], [0.1, 0.94], clamp)}
-        focusKpiIndex={0}
-        borderBeamKpiIndex={1}
-      />
+      <StudioStageBackdrop variant="obsidian" accent={T.primary} />
 
-      {/* Subtle Floating Lens Spec Pill top corner */}
-      <div
-        style={{
-          position: "absolute",
-          top: isPortrait ? 86 : 36,
-          right: isPortrait ? 40 : 48,
-          padding: "8px 16px",
-          borderRadius: 9999,
-          backgroundColor: "rgba(9, 13, 22, 0.86)",
-          border: `1.5px solid ${T.cyan}66`,
-          backdropFilter: "blur(10px)",
-          fontFamily: MONO,
-          fontSize: 13.5,
-          fontWeight: 700,
-          color: T.cyan,
-          zIndex: 40,
-        }}
+      <UnifiedPageCamera
+        keyframes={keyframes}
+        canvasWidth={1440}
+        canvasHeight={960}
+        surfaceBase={T.surfaceBase}
+        borderColor={T.border}
+        fontFamily={SANS}
+        motionCurve="smooth-cinematic"
+        perceptualZoom
+        fStop={1.8}
+        fullBleedMacro
+        tiltShiftDof={{ enabled: true, focalCenterY: 44, focalBandPct: 44 }}
       >
-        50mm MACRO · {isPortrait ? "1.98x -> 2.52x" : "1.66x -> 2.24x"} · f/2.2 RACK
-      </div>
+        <div style={{ position: "relative", width: 1440, minHeight: 960 }}>
+          <VelolynxRealInventory
+            activeSubNavHref="/inventory"
+            beamAddButton={false}
+            privacyMode="censored"
+            warehouseFilterSlot={
+              <div style={{ width: 220, flexShrink: 0, position: "relative", zIndex: 45 }}>
+                <ScrollPopupSelect
+                  label="Gudang Filter"
+                  options={[
+                    { value: "all", label: "Semua Gudang", hint: "3 lokasi" },
+                    { value: "pusat", label: "Gudang Pusat JKT", hint: "142 SKU" },
+                    { value: "sby", label: "Hub Surabaya", hint: "44 SKU" },
+                    { value: "bdg", label: "Hub Bandung", hint: "28 SKU" },
+                  ]}
+                  selectedIndex={1}
+                  openFrame={openDropCue}
+                  lockFrame={lockDropCue}
+                  closeFrame={clickCue - 12}
+                  width={220}
+                  accentColor={T.primary}
+                  surfaceRaised={T.surfaceInset}
+                  surfaceMenu="#151d2e"
+                  borderColor={T.border}
+                  fontSans={SANS}
+                  fontMono={MONO}
+                  motionCurve="smooth-cinematic"
+                />
+              </div>
+            }
+            addButtonSlot={
+              <TouchEffectSurface
+                effects={["highlighted_animated_prismatic_line", "tactile_touch"]}
+                pressFrame={clickCue}
+                borderRadius={9999}
+                borderWidth={2}
+                surfaceBg="#1d4ed8"
+                accentColor="#60a5fa"
+                baseShadow={NEU_BTN_PRIMARY.boxShadow}
+                pressedShadow={NEU_BTN_PRIMARY.pressedShadow}
+              >
+                <div
+                  style={{
+                    padding: "9px 16px",
+                    borderRadius: 9999,
+                    background: NEU_BTN_PRIMARY.background,
+                    border: NEU_BTN_PRIMARY.border,
+                    color: "#ffffff",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 6,
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6">
+                    <path d="M12 5v14M5 12h14" strokeLinecap="round" />
+                  </svg>
+                  <span>Tambah Produk</span>
+                </div>
+              </TouchEffectSurface>
+            }
+          />
 
-      <DirectorModeStrip
-        sceneId="06"
-        title="Kamera Deep-Macro Menyelam ke Dashboard Velolynx"
-        modes={[
-          { flag: "--tilt_shift_macro", activeFrom: 0 },
-          { flag: "--lens_focus", activeFrom: dashboardCue - 10 },
-          { flag: "--camera_zoom", activeFrom: 14 },
-          { flag: "--smooth_camera", activeFrom: 0 },
-          { flag: "--highlight-inplace", activeFrom: omzetCue - 20 },
-          { flag: "--border_beam", activeFrom: omzetCue },
-          { flag: "--number_animation", activeFrom: omzetCue - 12 },
-          { flag: "--chart_animation", activeFrom: grafikCue - 24 },
-        ]}
-        accent={T.cyan}
-        durationFrames={win.durationInFrames}
+          <CursorSpotOverlay
+            motionCurve="smooth-cinematic"
+            effect="tactile_touch"
+            spotRadius={52}
+            spotColor="rgba(59, 130, 246, 0.16)"
+            accentColor="#60a5fa"
+            cursorSize={26}
+            waypoints={[
+              { frame: Math.max(0, openDropCue - 14), x: 560, y: 448 },
+              { frame: openDropCue, x: 745, y: 448, click: true },
+              { frame: lockDropCue, x: 745, y: 525, click: true },
+              { frame: clickCue, x: 1035, y: 448, click: true },
+              { frame: W.durationInFrames - 1, x: 1035, y: 448 },
+            ]}
+          />
+        </div>
+      </UnifiedPageCamera>
+
+      <CornerModeSpec
+        flags={["--tutorial", "--tilt_shift_macro", "--camera_angle=dutch-low", "--camera_movement=macro-frog-sweep", "--camera_zoom", "--lens_focus=f/1.8", "--smooth_camera"]}
         aspect={aspect}
+        durationFrames={W.durationInFrames}
       />
+
+      <SpatialModePin
+        x={dropPinX}
+        y={dropPinY}
+        dx={isPortrait ? -42 : -36}
+        dy={isPortrait ? -104 : -92}
+        label="--scroll_pop_up"
+        sublabel="Dropdown asli di Search & Actions Bar"
+        startFrame={openDropCue + 8}
+        durationFrames={clickCue + 12}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 850 : btnPinX}
+        y={isPortrait ? 1052 : btnPinY}
+        dx={isPortrait ? -24 : 44}
+        dy={isPortrait ? 278 : -88}
+        label="--outline_beam + --highlighted_animated_prismatic_line"
+        sublabel="--cursor_spot · --touch_mode_effect · --tactile_touch"
+        startFrame={Math.max(40, clickCue - 32)}
+        durationFrames={W.durationInFrames}
+      />
+
+      {frame >= 0 ? null : null}
     </AbsoluteFill>
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/* S07: Multi-Route Optical Transition (/inventory -> /mapping) + FocusCard3D */
-/* -------------------------------------------------------------------------- */
-export const S07_MultiRouteCameraChoreo: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S06_MacroPopupAndHighlightMatrix: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const frame = useCurrentFrame();
-  const win = getSceneWindow("S07_MultiRouteCameraChoreo");
   const isPortrait = aspect === "portrait";
+  const W = getSceneWindow("S06_MacroPopupAndHighlightMatrix");
 
-  const lintasCue = localCue(win, "lintas", 24);
-  const stokCue = localCue(win, "stok", 90);
-  const labaCue = localCue(win, "laba", 168);
-
-  const cutF = Math.max(84, Math.min(win.durationInFrames - 90, labaCue - 26));
-  const phase2Mix = interpolate(frame, [cutF - 10, cutF + 10], [0, 1], clamp);
-  const sweepBarY = interpolate(frame, [cutF - 12, cutF + 12], [-200, isPortrait ? 2050 : 1250], clamp);
+  const popupCue = localCue(W, "popup", 66);
+  const tapCue = localCue(W, "tap", 122);
+  const confirmIn = interpolate(frame, [tapCue + 8, tapCue + 24], [0, 1], clamp);
 
   return (
     <AbsoluteFill>
-      {/* Route A (/inventory): Deep frog-sweep showcasing annotated SKU callout + manifest beam */}
-      {phase2Mix < 0.99 ? (
-        <AbsoluteFill style={{ opacity: 1 - phase2Mix }}>
-          <UnifiedPageCamera
-            keyframes={[
-              {
-                frame: 0,
-                scale: isPortrait ? 1.92 : 1.62,
-                x: -85,
-                y: 60,
-                rotateX: 11,
-                rotateY: -9,
-                rotateZ: -1.5,
-              },
-              {
-                frame: cutF,
-                scale: isPortrait ? 2.26 : 1.92,
-                x: 35,
-                y: -35,
-                rotateX: 4,
-                rotateY: 6,
-                rotateZ: 1.2,
-              },
-            ]}
-            canvasWidth={1440}
-            canvasHeight={960}
-            surfaceBase={T.surfaceBase}
-            borderColor={T.border}
-            fontFamily={SANS}
-            motionCurve="smooth-cinematic"
-            perceptualZoom
-            fStop={2.4}
-            fullBleedMacro
-            tiltShiftDof={{ enabled: true, focalCenterY: 48, focalBandPct: 40 }}
-          >
-            <VelolynxRealInventory
-              activeSubNavHref="/inventory"
-              highlightSkuCode="82EBS"
-              beamManifestRow={frame >= stokCue - 20}
-              privacyMode="censored"
-            />
-          </UnifiedPageCamera>
-        </AbsoluteFill>
-      ) : null}
+      <StudioStageBackdrop variant="obsidian" accent={T.violet} />
 
-      {/* Route B (/marketplace/mapping): Macro dive + elevated 3D Laba Card */}
-      {phase2Mix > 0.01 ? (
-        <AbsoluteFill style={{ opacity: phase2Mix }}>
-          <MacroZoomPopupStage
-            popupVariant="center-card"
-            zoomStartFrame={Math.max(0, cutF)}
-            zoomDuration={40}
-            startScale={isPortrait ? 1.72 : 1.38}
-            peakScale={isPortrait ? 2.08 : 1.72}
-            focusX={-60}
-            focusY={-40}
-            startTiltX={-10}
-            startTiltY={7}
-            popupEnterFrame={cutF + 14}
-            fStop={2.0}
-            canvasWidth={1440}
-            canvasHeight={960}
-            background={T.surfaceBase}
-            popup={
-              <FocusCard3D
-                enterFrame={cutF + 14}
-                width={isPortrait ? 820 : 620}
-                surfaceBg={T.surfaceRaised}
-                rotateX={4}
-                rotateY={-5}
-                accentBorder={`${T.success}aa`}
-                glowColor="rgba(16, 185, 129, 0.32)"
-                annotationLabel="PEMETAAN LABA SKU · --highlight-popup"
-                annotationAccent={T.success}
-                style={{ padding: isPortrait ? 26 : 30, borderRadius: 24, boxShadow: T.shadowFloating }}
+      <MacroZoomPopupStage
+        popupVariant="center-card"
+        zoomStartFrame={Math.max(24, popupCue - 24)}
+        zoomDuration={38}
+        popupEnterFrame={popupCue}
+        startScale={isPortrait ? 0.92 : 1.06}
+        peakScale={isPortrait ? 1.44 : 1.56}
+        focusX={-40}
+        focusY={-30}
+        fStop={1.8}
+        motionCurve="smooth-cinematic"
+        canvasWidth={1440}
+        canvasHeight={960}
+        background={T.surfaceBase}
+        popup={
+          <FocusCard3D
+            enterFrame={popupCue}
+            blurOutFrame={W.durationInFrames + 30}
+            width={isPortrait ? 860 : 620}
+            surfaceBg={T.surfaceRaised}
+            rotateX={3}
+            rotateY={-4}
+            rotateZ={0}
+            accentBorder={T.primarySoft}
+            glowColor="rgba(59, 130, 246, 0.16)"
+            annotationLabel="Sinkron Master SKU"
+            annotationAccent={T.cyan}
+            annotationFontSize={12}
+          >
+            <div style={{ padding: "24px 28px", display: "flex", flexDirection: "column", gap: 18 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div>
+                  <div style={{ fontFamily: DISPLAY, fontSize: 22, fontWeight: 800, color: T.text }}>
+                    RUBELLE TOP · Varian Cream
+                  </div>
+                  <div style={{ fontFamily: MONO, fontSize: 13, color: T.cyan, marginTop: 4 }}>
+                    BARCODE: 82EBS · Rak B2-04
+                  </div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontSize: 12, color: T.textMuted }}>HPP Marketplace</div>
+                  <div style={{ fontFamily: MONO, fontSize: 20, fontWeight: 700, color: T.success }}>
+                    Rp 82.000
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  padding: "12px 14px",
+                  borderRadius: 12,
+                  backgroundColor: T.surfaceInset,
+                  boxShadow: T.shadowInset,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  fontSize: 13,
+                  color: T.textMuted,
+                }}
               >
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-                  <div>
-                    <div style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: T.cyan }}>
-                      RUBELLE TOP · 82EBS · /marketplace/mapping
-                    </div>
-                    <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 28 : 30, fontWeight: 800, marginTop: 4 }}>
-                      Rekonsiliasi HPP Gudang &amp; Kanal
-                    </div>
-                  </div>
-                  <span style={{ fontFamily: MONO, fontSize: 14, fontWeight: 700, padding: "6px 12px", borderRadius: 10, backgroundColor: "rgba(16,185,129,0.16)", color: T.success }}>
-                    MARGIN +34,2%
-                  </span>
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 14 }}>
-                  <div style={{ padding: 14, borderRadius: 14, backgroundColor: T.surfaceInset, boxShadow: T.shadowInset }}>
-                    <div style={{ fontSize: 12.5, color: T.textMuted }}>HPP Produksi</div>
-                    <div style={{ fontFamily: MONO, fontSize: 18, fontWeight: 700, marginTop: 4 }}>{rupiah(68500)}</div>
-                  </div>
-                  <div style={{ padding: 14, borderRadius: 14, backgroundColor: T.surfaceInset, boxShadow: T.shadowInset }}>
-                    <div style={{ fontSize: 12.5, color: T.textMuted }}>Harga Jual</div>
-                    <div style={{ fontFamily: MONO, fontSize: 18, fontWeight: 700, marginTop: 4, color: T.cyan }}>{rupiah(149000)}</div>
-                  </div>
-                  <div style={{ padding: 14, borderRadius: 14, backgroundColor: "rgba(16,185,129,0.12)", border: `1px solid ${T.success}55` }}>
-                    <div style={{ fontSize: 12.5, color: T.success }}>Laba Bersih</div>
-                    <div style={{ fontFamily: MONO, fontSize: 18, fontWeight: 700, marginTop: 4, color: T.success }}>{rupiah(42300)}</div>
-                  </div>
-                </div>
-              </FocusCard3D>
-            }
-          >
-            <VelolynxRealMapping privacyMode="censored" />
-          </MacroZoomPopupStage>
-        </AbsoluteFill>
-      ) : null}
+                <span>Status Pemetaan</span>
+                <span style={{ fontWeight: 700, color: confirmIn > 0.5 ? T.success : T.text }}>
+                  {confirmIn > 0.5 ? "Terhubung ke Master SKU" : "Menunggu Konfirmasi"}
+                </span>
+              </div>
 
-      {/* Crisp Optical Transition Sweep Beam at route cut */}
-      {Math.abs(frame - cutF) < 14 ? (
-        <div
-          style={{
-            position: "absolute",
-            left: 0,
-            right: 0,
-            top: sweepBarY,
-            height: 110,
-            background: `linear-gradient(180deg, transparent, ${T.cyan}88, transparent)`,
-            pointerEvents: "none",
-            zIndex: 55,
-          }}
-        />
-      ) : null}
+              <div style={{ display: "flex", justifyContent: "flex-end" }}>
+                <TouchEffectSurface
+                  effects={["pudding_touch", "water_ripple", "back_glow"]}
+                  pressFrame={tapCue}
+                  borderRadius={12}
+                  borderWidth={1.8}
+                  surfaceBg="#1d4ed8"
+                  accentColor={T.cyan}
+                  glowColor="rgba(56, 189, 248, 0.36)"
+                  baseShadow={NEU_BTN_PRIMARY.boxShadow}
+                  pressedShadow={NEU_BTN_PRIMARY.pressedShadow}
+                >
+                  <div
+                    style={{
+                      padding: "11px 22px",
+                      borderRadius: 12,
+                      background: NEU_BTN_PRIMARY.background,
+                      border: NEU_BTN_PRIMARY.border,
+                      color: "#ffffff",
+                      fontFamily: SANS,
+                      fontSize: 14,
+                      fontWeight: 700,
+                    }}
+                  >
+                    {confirmIn > 0.5 ? "Pemetaan Tersimpan" : "Terapkan ke Semua Varian"}
+                  </div>
+                </TouchEffectSurface>
+              </div>
+            </div>
+          </FocusCard3D>
+        }
+      >
+        <VelolynxRealMapping privacyMode="censored" />
+      </MacroZoomPopupStage>
 
-      <DirectorModeStrip
-        sceneId="07"
-        title="Koreografi Lintas Halaman (/inventory ke /mapping)"
-        modes={[
-          { flag: "--cut_scene", activeFrom: cutF - 10 },
-          { flag: "--camera_angle", activeFrom: 0 },
-          { flag: "--camera_movement", activeFrom: lintasCue },
-          { flag: "--motion_curve", activeFrom: 8 },
-          { flag: "--highlight-annotated", activeFrom: stokCue - 20 },
-          { flag: "--macro_popup", activeFrom: cutF },
-          { flag: "--highlight-popup", activeFrom: labaCue - 12 },
-        ]}
-        accent={T.primarySoft}
-        durationFrames={win.durationInFrames}
+      <CornerModeSpec
+        flags={["--highlight-inplace", "--highlight-popup", "--highlight-annotated", "--macro_popup=center-card"]}
         aspect={aspect}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 520 : 720}
+        y={isPortrait ? 700 : 390}
+        dx={isPortrait ? 40 : 48}
+        dy={isPortrait ? -76 : -54}
+        label="--highlight-inplace"
+        sublabel="Sorotan langsung sebelum zoom"
+        startFrame={10}
+        durationFrames={Math.max(40, popupCue - 6)}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 770 : 1220}
+        y={isPortrait ? 1038 : 648}
+        dx={isPortrait ? -34 : 38}
+        dy={isPortrait ? 108 : 44}
+        label="--highlight-annotated + --macro_popup=center-card"
+        sublabel="--pudding_touch · --water_ripple · --back_glow"
+        startFrame={popupCue + 12}
+        durationFrames={W.durationInFrames}
       />
     </AbsoluteFill>
   );
 };
 
-/* -------------------------------------------------------------------------- */
-/* S08: Daylight Neumorphic (#e9eef5) Touch, Clean Morph Button & Liquid Card */
-/* -------------------------------------------------------------------------- */
-export const S08_DaylightNeumorphicTouch: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S07_DashboardCinemaAndCuts: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+  const isPortrait = aspect === "portrait";
+  const W = getSceneWindow("S07_DashboardCinemaAndCuts");
+  const baseClip = VOICEOVER_CLIPS.find((c) => c.sceneKey === "S07_DashboardCinemaAndCuts");
+
+  const localCaptionClips = [
+    {
+      id: "07",
+      sceneKey: "S07_DashboardCinemaAndCuts",
+      file: baseClip?.file ?? "audio/director_showcase.wav",
+      startSec: 0.25,
+      endSec: 5.05,
+      durationSec: 4.8,
+      startFrame: 8,
+      endFrame: 152,
+      durationFrames: 144,
+      modes: W.modes,
+      stage: W.stage,
+      text: W.captionText || "Sinkronkan subtitle otomatis langsung dengan penanda waktu visual.",
+      cueFrames: W.cueFrames,
+    },
+  ];
+
+  return (
+    <AbsoluteFill>
+      <StudioStageBackdrop variant="obsidian" accent={T.primary} />
+
+      <LiveAppViewport
+        aspect={aspect}
+        durationFrames={W.durationInFrames}
+        screen="dashboard"
+        anglePreset="three-quarter"
+        movement="orbit-arc"
+        fStop={5.6}
+        focalBandPct={80}
+        baseScaleOverride={isPortrait ? 1.48 : 1.08}
+        peakScaleOverride={isPortrait ? 1.62 : 1.18}
+        focusX={isPortrait ? -40 : 0}
+        focusY={isPortrait ? 12 : -22}
+        privacyMode="censored"
+        animateNumbersFrom={6}
+        chartProgress={1}
+        crosshairProgress={0.78}
+      />
+
+      <CornerModeSpec
+        flags={["--cut_scene=mix", "--flat_focus", "--context", "--caption"]}
+        aspect={aspect}
+        durationFrames={W.durationInFrames}
+      />
+
+      <SyncedCaptionOverlay
+        clips={localCaptionClips}
+        show
+        fontSans={DISPLAY}
+        accentColor={T.cyan}
+        bottomOffset={isPortrait ? 150 : 62}
+      />
+
+      <SpatialModePin
+        x={isPortrait ? 540 : 1190}
+        y={isPortrait ? 1690 : 995}
+        dx={isPortrait ? 26 : 42}
+        dy={isPortrait ? -86 : -28}
+        label="--caption · --flat_focus · --cut_scene=mix"
+        sublabel="Fokus penuh f/5.6 + subtitle tersinkron"
+        startFrame={18}
+        durationFrames={W.durationInFrames}
+      />
+    </AbsoluteFill>
+  );
+};
+
+export const S08_DaylightNeumorphicNotifications: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const win = getSceneWindow("S08_DaylightNeumorphicTouch");
   const isPortrait = aspect === "portrait";
+  const W = getSceneWindow("S08_DaylightNeumorphicNotifications");
 
-  const taktilCue = localCue(win, "taktil", 70);
-  const morphCue = localCue(win, "morph", 142);
-  const liquidCue = localCue(win, "liquid", 215);
-  const cardIn = spring({ frame: Math.max(0, frame - 8), fps, config: { damping: 17, stiffness: 165 } });
+  const expandCue = localCue(W, "expand", 28);
+  const sheetCue = localCue(W, "sheet", 75);
+  const morphCue = localCue(W, "morph", 120);
+
+  const cardIn = spring({
+    frame: Math.max(0, frame - 4),
+    fps,
+    config: { damping: 18, stiffness: 155 },
+  });
+
+  const deckItems = [
+    {
+      id: "modal-ok",
+      title: "Modal z-[9999] Lolos Audit",
+      subtitle: "Zero clipping pada viewport 390px & desktop",
+      metric: "Lolos",
+      accentColor: VELOLYNX_LIGHT.success,
+    },
+    {
+      id: "manifest",
+      title: "Manifest Pengiriman #MP-408",
+      subtitle: "Barcode 82EBS terpotong otomatis di WMS",
+      metric: "24 unit",
+      accentColor: VELOLYNX_LIGHT.primary,
+    },
+    {
+      id: "stock-alert",
+      title: "Stok Kritis MAURA BLOUSE (44MPS)",
+      subtitle: "Tersisa 6 pcs di Rak B-02",
+      metric: "Kritis",
+      accentColor: VELOLYNX_LIGHT.danger,
+    },
+    {
+      id: "escrow-sync",
+      title: "Rekonsiliasi Escrow Selesai",
+      subtitle: "Settlement sesuai payload API resmi",
+      metric: "Rp 48,2 Jt",
+      accentColor: VELOLYNX_LIGHT.cyan,
+    },
+  ];
+
+  const feedScrollY = interpolate(frame, [expandCue + 24, W.durationInFrames - 18], [0, -24], {
+    ...clamp,
+    easing: Easing.bezier(0.22, 1, 0.36, 1),
+  });
 
   return (
-    <AbsoluteFill style={{ color: "#0f172a" }}>
-      <StudioStageBackdrop variant="daylight-neu" accent="#2563eb" />
+    <AbsoluteFill>
+      <StudioStageBackdrop variant="velolynx-light" />
 
-      <FloatingHeroFrame
+      <CornerModeSpec
+        flags={["--stacked_notifications", "--edge_blur", "--bottom_sheet=half", "--morph_button"]}
         aspect={aspect}
-        topOffsetPortrait={215}
-        topOffsetLandscape={56}
-        maxWidthPortrait={920}
-        maxWidthLandscape={1340}
-        zIndex={20}
-      >
-        <div style={{ textAlign: "center", color: "#0f172a", marginBottom: isPortrait ? 28 : 26 }}>
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 15px", borderRadius: 9999, backgroundColor: "rgba(37, 99, 235, 0.10)", border: "1px solid rgba(37, 99, 235, 0.30)", marginBottom: 10 }}>
-            <span style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: "#1d4ed8" }}>
-              TEMA TERANG VELOLYNX · TAKTIL NEUMORPHIC SURFACE
-            </span>
-          </div>
-          <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 44 : 50, fontWeight: 800, letterSpacing: "-0.035em", color: "#0f172a" }}>
-            Tombol Taktil, Morph Bersih &amp; Liquid Card
-          </div>
-        </div>
+        lightSurface
+        durationFrames={W.durationInFrames}
+      />
 
+      <AbsoluteFill
+        style={{
+          padding: isPortrait ? "118px 42px 92px" : "86px 76px 64px",
+          display: "grid",
+          gridTemplateColumns: isPortrait ? "1fr" : "1.08fr 0.92fr",
+          gap: isPortrait ? 26 : 36,
+          alignItems: "center",
+          opacity: cardIn,
+          transform: `translate3d(0, ${(1 - cardIn) * 18}px, 0)`,
+        }}
+      >
+        {/* Left/Top: Clipped White List Container with Clean ProgressiveEdgeBlur */}
         <div
           style={{
-            width: "100%",
-            display: "grid",
-            gridTemplateColumns: isPortrait ? "1fr" : "1fr 1fr",
-            gap: isPortrait ? 24 : 30,
-            opacity: cardIn,
-            transform: `translate3d(0, ${(1 - cardIn) * 26}px, 0)`,
+            position: "relative",
+            height: isPortrait ? 450 : 480,
+            borderRadius: 24,
+            backgroundColor: VELOLYNX_LIGHT.surfaceRaised,
+            border: `1px solid ${VELOLYNX_LIGHT.border}`,
+            boxShadow: VELOLYNX_LIGHT.shadowFloating,
+            padding: "22px 22px 0",
+            overflow: "hidden",
+            boxSizing: "border-box",
           }}
         >
-          {/* Left: Neumorphic Light Card with Tactile Touch + Clean MorphStateButton */}
-          <div
-            style={{
-              padding: isPortrait ? 28 : 32,
-              borderRadius: 26,
-              backgroundColor: "#eef2f8",
-              boxShadow: "10px 10px 24px rgba(148, 163, 184, 0.38), -8px -8px 20px rgba(255, 255, 255, 0.92)",
-              border: "1px solid rgba(255, 255, 255, 0.85)",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              gap: 24,
-            }}
-          >
+          <div style={{ transform: `translate3d(0, ${feedScrollY.toFixed(2)}px, 0)` }}>
+            <StackedPopupDeck
+              items={deckItems}
+              expandFrame={expandCue}
+              itemHeight={86}
+              expandedGap={98}
+              collapsedGap={16}
+              width={isPortrait ? 950 : 885}
+              surfaceBg={VELOLYNX_LIGHT.surfaceRaised}
+              borderColor={VELOLYNX_LIGHT.border}
+              cardShadow={VELOLYNX_LIGHT.shadowRaised}
+              textColor={VELOLYNX_LIGHT.text}
+              mutedColor={VELOLYNX_LIGHT.textMuted}
+              fontFamily={SANS}
+              showLeftStripe={false}
+              showBadges={false}
+            />
+          </div>
+
+          <ProgressiveEdgeBlur
+            edge="bottom"
+            height={118}
+            layers={5}
+            maxBlurPx={8}
+            tint="rgba(248, 250, 252, 0.96)"
+          />
+        </div>
+
+        {/* Right/Bottom: 1:1 Light Mode DetentBottomSheet + MorphStateButton */}
+        <DetentBottomSheet
+          detents={["peek", "half", "full"]}
+          switchFrames={[sheetCue, sheetCue + 46]}
+          heightsPx={
+            isPortrait
+              ? { peek: 148, half: 290, full: 420 }
+              : { peek: 165, half: 320, full: 455 }
+          }
+          sheetBg={VELOLYNX_LIGHT.surfaceRaised}
+          borderColor={VELOLYNX_LIGHT.border}
+          handleColor="rgba(15, 23, 42, 0.18)"
+          width="100%"
+          height={isPortrait ? 480 : 480}
+          style={{
+            borderRadius: 24,
+            backgroundColor: VELOLYNX_LIGHT.surfaceInset,
+            border: `1px solid ${VELOLYNX_LIGHT.border}`,
+            boxShadow: VELOLYNX_LIGHT.shadowInset,
+          }}
+          backgroundContent={
+            <div style={{ padding: 24, display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ fontFamily: DISPLAY, fontSize: 17, fontWeight: 700, color: VELOLYNX_LIGHT.text }}>
+                Detail Varian Master SKU
+              </div>
+              <div style={{ fontSize: 13, color: VELOLYNX_LIGHT.textMuted }}>
+                Tampilan Light Mode (:root) dengan bayangan elevasi lembut.
+              </div>
+            </div>
+          }
+        >
+          <div style={{ display: "flex", flexDirection: "column", gap: 16, height: "100%", justifyContent: "space-between", paddingBottom: 6 }}>
             <div>
-              <div style={{ fontFamily: MONO, fontSize: 13, fontWeight: 700, color: "#2563eb" }}>
-                --touch_mode_effect + --morph_button
+              <div style={{ fontFamily: DISPLAY, fontSize: 19, fontWeight: 800, color: VELOLYNX_LIGHT.text }}>
+                Konfigurasi HPP Gudang
               </div>
-              <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: "#0f172a", marginTop: 6 }}>
-                Tekanan Jelly, Ripple &amp; Transisi Status Rapi
+              <div style={{ fontSize: 13.5, color: VELOLYNX_LIGHT.textMuted, marginTop: 4 }}>
+                Terisolasi per skema tenant tanpa memengaruhi harga marketplace.
               </div>
-              <div style={{ fontSize: 16, color: "#475569", marginTop: 6, lineHeight: 1.45 }}>
-                Surface tombol tetap jernih tanpa blur bias saat status berpindah dari siap hingga terverifikasi.
+              <div
+                style={{
+                  marginTop: 14,
+                  padding: "12px 16px",
+                  borderRadius: 14,
+                  backgroundColor: VELOLYNX_LIGHT.surfaceInset,
+                  boxShadow: VELOLYNX_LIGHT.shadowInset,
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <span style={{ fontSize: 13, color: VELOLYNX_LIGHT.textMuted }}>HPP Satuan</span>
+                <span style={{ fontFamily: MONO, fontSize: 16, fontWeight: 700, color: VELOLYNX_LIGHT.text }}>
+                  Rp 64.500
+                </span>
               </div>
             </div>
 
-            <div style={{ display: "flex", flexDirection: isPortrait ? "column" : "row", gap: 18, alignItems: "center", justifyContent: "space-between" }}>
-              <TouchEffectSurface
-                effects={["tactile_touch", "pudding_touch", "water_ripple", "highlighted_animated_prismatic_line"]}
-                pressFrame={taktilCue}
-                borderRadius={16}
-                borderWidth={2.4}
-                surfaceBg="#ffffff"
-                accentColor="#2563eb"
-              >
-                <div style={{ padding: "15px 24px", fontFamily: DISPLAY, fontSize: 18, fontWeight: 800, color: "#0f172a" }}>
-                  Verifikasi Stok
-                </div>
-              </TouchEffectSurface>
-
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
               <MorphStateButton
-                idleLabel="Kirim Manifest"
-                loadingLabel="Memproses..."
-                successLabel="Terverifikasi"
+                idleLabel="Simpan Perubahan"
+                loadingLabel="Menyimpan..."
+                successLabel="Tersimpan"
                 pressFrame={morphCue}
-                loadingFrames={38}
+                loadingFrames={28}
                 glowRing
-                accentColor="#2563eb"
-                successColor="#059669"
-                surfaceBg="#ffffff"
-                textColor="#0f172a"
-                fontFamily={DISPLAY}
-                width={250}
-                height={58}
-                borderWidth={2.4}
+                borderRadius={12}
+                baseShadow={VELOLYNX_LIGHT.shadowRaised}
+                accentColor={VELOLYNX_LIGHT.primary}
+                successColor={VELOLYNX_LIGHT.success}
+                surfaceBg={VELOLYNX_LIGHT.surfaceRaised}
+                textColor={VELOLYNX_LIGHT.text}
+                fontFamily={SANS}
+                width={230}
+                height={46}
               />
             </div>
           </div>
+        </DetentBottomSheet>
+      </AbsoluteFill>
 
-          {/* Right: Two Crisp Light-Contrast LiquidMetricCards */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-            <LiquidMetricCard
-              label="Margin Bersih Marketplace"
-              value="34,8%"
-              fillPercent={74}
-              sublabel="Shopee Mall + TikTok Shop · --liquid_card"
-              startFrame={Math.max(12, liquidCue - 120)}
-              durationFrames={44}
-              accentColor="#059669"
-              surfaceBg="#ffffff"
-              borderColor="rgba(15, 23, 42, 0.10)"
-              textColor="#0f172a"
-              mutedColor="#475569"
-              height={178}
-              fontFamily={DISPLAY}
-              style={{ boxShadow: "8px 8px 20px rgba(148, 163, 184, 0.34), -6px -6px 16px rgba(255, 255, 255, 0.9)" }}
-            />
-            <LiquidMetricCard
-              label="Kesiapan Stok Gudang Utama"
-              value="92,4%"
-              fillPercent={88}
-              sublabel="1.428 unit fisik tersinkron real-time"
-              startFrame={Math.max(24, liquidCue - 85)}
-              durationFrames={44}
-              accentColor="#2563eb"
-              surfaceBg="#ffffff"
-              borderColor="rgba(15, 23, 42, 0.10)"
-              textColor="#0f172a"
-              mutedColor="#475569"
-              height={178}
-              fontFamily={DISPLAY}
-              style={{ boxShadow: "8px 8px 20px rgba(148, 163, 184, 0.34), -6px -6px 16px rgba(255, 255, 255, 0.9)" }}
-            />
-          </div>
-        </div>
-      </FloatingHeroFrame>
-
-      <DirectorModeStrip
-        sceneId="08"
-        title="Tema Terang · Kontrol Taktil, Morph Bersih & Liquid Card"
-        modes={[
-          { flag: "--touch_mode_effect", activeFrom: taktilCue - 10 },
-          { flag: "--morph_button", activeFrom: morphCue - 10 },
-          { flag: "--liquid_card", activeFrom: liquidCue - 40 },
-        ]}
-        accent="#2563eb"
-        durationFrames={win.durationInFrames}
-        aspect={aspect}
-        lightSurface={true}
+      <SpatialModePin
+        x={isPortrait ? 420 : 520}
+        y={isPortrait ? 310 : 320}
+        dx={40}
+        dy={-44}
+        label="--stacked_notifications"
+        sublabel="Animasi pegas elevasi Light :root"
+        lightSurface
+        startFrame={expandCue + 8}
+        durationFrames={W.durationInFrames}
       />
-    </AbsoluteFill>
-  );
-};
 
-/* -------------------------------------------------------------------------- */
-/* S09: Light Stacked Notifications + Clipped Edge Blur + SKU Z-Stack Deck    */
-/* -------------------------------------------------------------------------- */
-export const S09_LightNotificationsAndScroll: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
-  const win = getSceneWindow("S09_LightNotificationsAndScroll");
-  const isPortrait = aspect === "portrait";
+      <SpatialModePin
+        x={isPortrait ? 380 : 620}
+        y={isPortrait ? 730 : 730}
+        dx={42}
+        dy={52}
+        label="--edge_blur"
+        sublabel="Gradient terang senada latar #f8fafc"
+        lightSurface
+        startFrame={expandCue + 24}
+        durationFrames={W.durationInFrames}
+      />
 
-  const notifCue = localCue(win, "Notifikasi", 12);
-  const gulirCue = localCue(win, "gulir", 92);
-  const skuCue = localCue(win, "SKU", 172);
+      <SpatialModePin
+        x={isPortrait ? 540 : 1415}
+        y={isPortrait ? 1238 : 316}
+        dx={isPortrait ? -30 : -36}
+        dy={isPortrait ? -44 : -52}
+        label="--bottom_sheet=half"
+        lightSurface
+        startFrame={sheetCue + 6}
+        durationFrames={W.durationInFrames}
+      />
 
-  const skuDeckCard = (sku: string, name: string, rack: string, price: string, badge: string, color: string) => (
-    <div
-      style={{
-        width: "100%",
-        height: "100%",
-        padding: 24,
-        borderRadius: 22,
-        backgroundColor: "#ffffff",
-        border: `1.5px solid ${color}44`,
-        boxShadow: "0 18px 40px rgba(15, 23, 42, 0.12)",
-        color: "#0f172a",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-      }}
-    >
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 700, color }}>{sku} · {rack}</span>
-        <span style={{ fontFamily: MONO, fontSize: 12.5, fontWeight: 700, padding: "4px 10px", borderRadius: 8, backgroundColor: `${color}18`, color }}>{badge}</span>
-      </div>
-      <div>
-        <div style={{ fontFamily: DISPLAY, fontSize: 28, fontWeight: 800, color: "#0f172a" }}>{name}</div>
-        <div style={{ fontFamily: MONO, fontSize: 22, fontWeight: 700, color: "#1d4ed8", marginTop: 6 }}>{price}</div>
-      </div>
-    </div>
-  );
-
-  return (
-    <AbsoluteFill style={{ color: "#0f172a" }}>
-      <StudioStageBackdrop variant="daylight-neu" accent="#7c3aed" />
-
-      <FloatingHeroFrame
-        aspect={aspect}
-        topOffsetPortrait={195}
-        topOffsetLandscape={54}
-        maxWidthPortrait={920}
-        maxWidthLandscape={1380}
-        zIndex={20}
-      >
-        <div style={{ textAlign: "center", marginBottom: isPortrait ? 24 : 22, color: "#0f172a" }}>
-          <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 40 : 46, fontWeight: 800, letterSpacing: "-0.035em" }}>
-            Notifikasi Audit, Tepi Daftar Gulir &amp; Tumpukan SKU
-          </div>
-        </div>
-
-        <div
-          style={{
-            width: "100%",
-            display: "grid",
-            gridTemplateColumns: isPortrait ? "1fr" : "1.05fr 0.95fr",
-            gap: isPortrait ? 24 : 32,
-            alignItems: "start",
-            justifyItems: "center",
-          }}
-        >
-          {/* Left: Expanding StackedPopupDeck inside clipped scroll viewport with ProgressiveEdgeBlur */}
-          <div
-            style={{
-              position: "relative",
-              width: isPortrait ? 880 : 620,
-              height: isPortrait ? 430 : 440,
-              borderRadius: 24,
-              backgroundColor: "#eef2f8",
-              border: "1px solid rgba(255, 255, 255, 0.9)",
-              boxShadow: "10px 10px 26px rgba(148, 163, 184, 0.35), -8px -8px 20px rgba(255, 255, 255, 0.92)",
-              padding: 20,
-              overflow: "hidden",
-            }}
-          >
-            <div style={{ fontFamily: MONO, fontSize: 12.5, fontWeight: 700, color: "#7c3aed", marginBottom: 12 }}>
-              --stacked_notifications + --edge_blur (CLIPPED LIST)
-            </div>
-            <StackedPopupDeck
-              expandFrame={Math.max(12, notifCue + 10)}
-              width={isPortrait ? 840 : 580}
-              itemHeight={76}
-              expandedGap={88}
-              collapsedGap={12}
-              surfaceBg="#ffffff"
-              borderColor="rgba(15, 23, 42, 0.10)"
-              textColor="#0f172a"
-              mutedColor="#475569"
-              fontFamily={SANS}
-              items={[
-                { id: "n1", badge: "AUDIT OK", title: "Modal z-[9999] Lolos Pemeriksaan", subtitle: "Tidak ada overlap overlay saat viewport sempit", metric: "100%", accentColor: "#059669" },
-                { id: "n2", badge: "OMS SYNC", title: "Manifest Pengiriman #MP-408 Terverifikasi", subtitle: "Barcode 82EBS terpotong otomatis di WMS", metric: "24 unit", accentColor: "#2563eb" },
-                { id: "n3", badge: "ALERT SKU", title: "Stok Kritis MAURA BLOUSE (44MPS)", subtitle: "Sisa 6 pcs di Rak B-02", metric: "URGENT", accentColor: "#e11d48" },
-                { id: "n4", badge: "KEUANGAN", title: "Rekonsiliasi Escrow Shopee Selesai", subtitle: "Settlement match 100% sesuai API resmi", metric: "Rp 48,2 Jt", accentColor: "#7c3aed" },
-              ]}
-            />
-            <ProgressiveEdgeBlur edge="bottom" height={64} layers={4} maxBlurPx={6} tint="rgba(238, 242, 248, 0.92)" zIndex={12} />
-          </div>
-
-          {/* Right: --stacking_content Z-Depth SKU Deck + --slide_animation */}
-          <div style={{ width: isPortrait ? 880 : 560, display: "flex", flexDirection: "column", gap: 18 }}>
-            <SlideFocusDeck
-              width={isPortrait ? 880 : 560}
-              height={74}
-              switchFrames={[Math.max(16, gulirCue - 16), skuCue - 12]}
-              direction="left"
-              fStop={3.6}
-              slides={[
-                <div key="s1" style={{ height: "100%", borderRadius: 16, backgroundColor: "#ffffff", padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", boxShadow: "0 8px 20px rgba(15,23,42,0.08)" }}>
-                  <span style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 700, color: "#2563eb" }}>TAHAP 1 · --slide_animation</span>
-                  <span style={{ fontSize: 16, fontWeight: 700 }}>Scan Barcode Fisik Rak A-04</span>
-                </div>,
-                <div key="s2" style={{ height: "100%", borderRadius: 16, backgroundColor: "#ffffff", padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", boxShadow: "0 8px 20px rgba(15,23,42,0.08)" }}>
-                  <span style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 700, color: "#059669" }}>TAHAP 2 · STOK TERKUNCI</span>
-                  <span style={{ fontSize: 16, fontWeight: 700 }}>Potong Saldo Gudang Otomatis</span>
-                </div>,
-                <div key="s3" style={{ height: "100%", borderRadius: 16, backgroundColor: "#ffffff", padding: "0 20px", display: "flex", alignItems: "center", justifyContent: "space-between", boxShadow: "0 8px 20px rgba(15,23,42,0.08)" }}>
-                  <span style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 700, color: "#7c3aed" }}>TAHAP 3 · MANIFEST PDF</span>
-                  <span style={{ fontSize: 16, fontWeight: 700 }}>Siap Serah Kurir Ekspedisi</span>
-                </div>,
-              ]}
-            />
-
-            <StackingProductDeck
-              width={isPortrait ? 880 : 560}
-              height={isPortrait ? 270 : 320}
-              switchFrames={[Math.max(24, skuCue - 65), skuCue - 15, skuCue + 35]}
-              fStop={3.8}
-              stackOffsetY={18}
-              cards={[
-                skuDeckCard("82EBS", "RUBELLE TOP IVORY", "RAK A-04", rupiah(149000), "TERLARIS", "#2563eb"),
-                skuDeckCard("44MPS", "MAURA BLOUSE SAGE", "RAK B-02", rupiah(175000), "STOK KRITIS", "#e11d48"),
-                skuDeckCard("19KLT", "ALANA KNIT CARDI", "RAK C-11", rupiah(219000), "MARGIN 38%", "#059669"),
-                skuDeckCard("77WRN", "KIANA LINEN TUNIK", "RAK D-07", rupiah(195000), "SIAP KIRIM", "#7c3aed"),
-              ]}
-            />
-          </div>
-        </div>
-      </FloatingHeroFrame>
-
-      <DirectorModeStrip
-        sceneId="09"
-        title="Notifikasi Audit, Tepi Daftar & Tumpukan SKU 3D"
-        modes={[
-          { flag: "--stacked_notifications", activeFrom: notifCue },
-          { flag: "--edge_blur", activeFrom: gulirCue - 12 },
-          { flag: "--slide_animation", activeFrom: gulirCue },
-          { flag: "--stacking_content", activeFrom: skuCue - 20 },
-        ]}
-        accent="#7c3aed"
-        durationFrames={win.durationInFrames}
-        aspect={aspect}
-        lightSurface={true}
+      <SpatialModePin
+        x={isPortrait ? 780 : 1620}
+        y={isPortrait ? 1580 : 720}
+        dx={-38}
+        dy={48}
+        label="--morph_button"
+        sublabel="Radius 12px + klik spring + outline comet"
+        lightSurface
+        startFrame={morphCue - 8}
+        durationFrames={W.durationInFrames}
       />
     </AbsoluteFill>
   );
