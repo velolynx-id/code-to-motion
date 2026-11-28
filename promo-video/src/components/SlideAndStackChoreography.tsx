@@ -119,6 +119,7 @@ export const StackingProductDeck: React.FC<{
   maxVisibleBehind?: number;
   stackOffsetY?: number;
   stackScaleStep?: number;
+  preserveBrightness?: boolean;
   width?: number | string;
   height?: number | string;
   style?: React.CSSProperties;
@@ -131,6 +132,7 @@ export const StackingProductDeck: React.FC<{
   maxVisibleBehind = 3,
   stackOffsetY = 22,
   stackScaleStep = 0.055,
+  preserveBrightness = false,
   width = "100%",
   height = 360,
   style,
@@ -175,11 +177,13 @@ export const StackingProductDeck: React.FC<{
           scale = Math.max(0.7, 1 - depth * stackScaleStep);
           rotX = depth * 1.6;
           blurPx = depth * lens.maxBlurPx * 0.28;
-          brightness = Math.max(0.45, 1 - depth * 0.16);
+          brightness = preserveBrightness ? 1 : Math.max(0.45, 1 - depth * 0.16);
           opacity =
             depth > maxVisibleBehind
               ? Math.max(0, 1 - (depth - maxVisibleBehind) / 0.6)
-              : Math.max(0.28, 1 - depth * 0.18);
+              : preserveBrightness
+                ? Math.max(0.75, 1 - depth * 0.08)
+                : Math.max(0.28, 1 - depth * 0.18);
         }
 
         return (

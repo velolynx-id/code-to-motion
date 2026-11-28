@@ -55,17 +55,17 @@ export const T = {
 } as const;
 
 /**
- * Exact `:root` Light Mode surface & elevation tokens from Velolynx (`src/app/globals.css`).
+ * Exact `:root` Light Mode surface & elevation tokens calibrated for crisp H.264 video legibility.
  */
 export const VELOLYNX_LIGHT = {
-  surfaceBase: "#f8fafc",
+  surfaceBase: "#edf2f8",
   surfaceRaised: "#ffffff",
-  surfaceInset: "#f1f5f9",
-  border: "rgba(15, 23, 42, 0.08)",
-  borderStrong: "rgba(15, 23, 42, 0.14)",
+  surfaceInset: "#e2e8f0",
+  border: "#cbd5e1",
+  borderStrong: "#94a3b8",
   text: "#0f172a",
-  textMuted: "#64748b",
-  textDim: "#94a3b8",
+  textMuted: "#475569",
+  textDim: "#64748b",
   primary: "#2563eb",
   success: "#10b981",
   warning: "#f59e0b",
@@ -73,13 +73,14 @@ export const VELOLYNX_LIGHT = {
   cyan: "#0284c7",
   violet: "#6d28d9",
   shadowRaised:
-    "0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.05), 0 12px 24px -4px rgba(15, 23, 42, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+    "0 2px 4px rgba(15, 23, 42, 0.08), 0 10px 24px -4px rgba(30, 41, 59, 0.15), 0 22px 44px -8px rgba(30, 41, 59, 0.10), inset 0 1.5px 0 #ffffff",
   shadowInset:
-    "inset 0 1.5px 3px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.85)",
+    "inset 0 2px 5px rgba(15, 23, 42, 0.12), inset 0 -1px 0 #ffffff, 0 1px 0 rgba(255, 255, 255, 0.92)",
   shadowFloating:
-    "0 4px 20px -2px rgba(15, 23, 42, 0.08), 0 12px 32px -4px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 1)",
-  neuBtnBorder: "1px solid rgba(15, 23, 42, 0.08)",
-  neuBtnShadow: "0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9)",
+    "0 4px 10px rgba(15, 23, 42, 0.09), 0 18px 38px -6px rgba(30, 41, 59, 0.18), 0 32px 60px -12px rgba(30, 41, 59, 0.12), inset 0 1.5px 0 #ffffff",
+  neuBtnBorder: "1.5px solid #cbd5e1",
+  neuBtnShadow:
+    "0 2px 5px rgba(15, 23, 42, 0.08), 0 6px 14px -3px rgba(30, 41, 59, 0.12), inset 0 1.5px 0 #ffffff",
 } as const;
 
 /**

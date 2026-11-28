@@ -50,10 +50,10 @@ SR = 44100
 GEMINI_SR = 24000
 MIN_REQUEST_INTERVAL_SEC = 6.2
 DEFAULT_GEMINI_MODELS = [
-    "gemini-2.5-pro-preview-tts",
+    "gemini-3.1-flash-tts-preview",
     "gemini-2.5-flash-preview-tts",
     "gemini-3.8-flash-tts",
-    "gemini-3.1-flash-tts-preview",
+    "gemini-2.5-pro-preview-tts",
 ]
 LOCK_PATH = Path(tempfile.gettempdir()) / "cinematic_motion_gemini_tts.lock"
 _EXHAUSTED_GEMINI_MODELS: set[str] = set()
@@ -724,7 +724,7 @@ def _synthesize_bpm_pad(
 
 def generate_music_and_sfx(storyboard: dict[str, Any]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     total_sec = float(storyboard["totalSec"])
-    total_samples = int(SR * total_sec)
+    total_samples = int(round(total_sec * SR))
     raw_prov = str(storyboard.get("provider", "")).strip().lower()
     enable_music = bool(storyboard.get("enableMusic", raw_prov != "foley"))
     enable_whoosh = bool(storyboard.get("enableTransitionWhoosh", enable_music))
@@ -1445,8 +1445,9 @@ def cmd_build(args: argparse.Namespace) -> None:
 
     has_music = bool(storyboard.get("enableMusic", resolved_provider != "foley"))
     sfx_mix = 0.62 if (resolved_provider == "foley" and not has_music) else 0.34
-    mix_l = vo_track * 0.98 + music_l * music_gain + sfx_l * sfx_mix
-    mix_r = vo_track * 0.98 + music_r * music_gain + sfx_r * sfx_mix
+    n_mix = min(total_samples, vo_track.size, music_l.size, sfx_l.size)
+    mix_l = vo_track[:n_mix] * 0.98 + music_l[:n_mix] * music_gain[:n_mix] + sfx_l[:n_mix] * sfx_mix
+    mix_r = vo_track[:n_mix] * 0.98 + music_r[:n_mix] * music_gain[:n_mix] + sfx_r[:n_mix] * sfx_mix
 
     mix_l = np.tanh(mix_l * 1.02) * 0.96
     mix_r = np.tanh(mix_r * 1.02) * 0.96

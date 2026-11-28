@@ -1,5 +1,6 @@
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { CinematicKineticText } from "../components/CinematicKineticText";
 import { CodeToMotionLogo } from "../components/CodeToMotionLogo";
 import { Gallery3DMotion } from "../components/Gallery3DMotion";
 import { Mobile3DMockup } from "../components/Mobile3DMockup";
@@ -13,28 +14,39 @@ import {
   TactileGravityDock,
 } from "../components/MotionShowcasePrimitives";
 import { SlideFocusDeck, StackingProductDeck } from "../components/SlideAndStackChoreography";
+import { VelolynxDesktopTopbar } from "../ui/VelolynxRealChrome";
 import { VelolynxRealMobile } from "../ui/VelolynxRealMobile";
 import { IconBell, IconBox, IconGrid, IconStore, IconWallet } from "../ui/icons";
 import { CornerModeSpec, SpatialModePin, StudioStageBackdrop } from "./RealCaseChrome";
 import { S10LogoAndCtaOutro } from "./S10LogoAndCtaOutro";
 import {
   DISPLAY,
+  FPS,
   getSceneWindow,
   localCue,
   MONO,
   SANS,
   type ShowcaseAspect,
   T,
+  TOTAL_FRAMES,
   VELOLYNX_LIGHT,
 } from "./theme";
 
 export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
   const isPortrait = aspect === "portrait";
   const W = getSceneWindow("S09_NavigationTabsAndDock");
 
-  const tabCue = localCue(W, "tab", 28);
-  const stackCue = localCue(W, "stack", 68);
-  const dockCue = localCue(W, "dock", 108);
+  const tabCue = Math.min(localCue(W, "tab", 20), 26);
+  const stackCue = Math.min(localCue(W, "stack", 52), Math.round(W.durationInFrames * 0.44));
+  const dockCue = Math.min(localCue(W, "dock", 78), Math.max(60, W.durationInFrames - 40));
+
+  const shellIn = spring({
+    frame: Math.max(0, frame - 4),
+    fps,
+    config: { damping: 18, stiffness: 155 },
+  });
 
   const skuCards = [
     {
@@ -66,9 +78,9 @@ export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = (
         height: "100%",
         borderRadius: 20,
         backgroundColor: VELOLYNX_LIGHT.surfaceRaised,
-        border: `1px solid ${VELOLYNX_LIGHT.border}`,
+        border: `1.5px solid ${VELOLYNX_LIGHT.borderStrong}`,
         boxShadow: VELOLYNX_LIGHT.shadowRaised,
-        padding: "22px 24px",
+        padding: "20px 22px",
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",
@@ -76,18 +88,40 @@ export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = (
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <span style={{ fontFamily: MONO, fontSize: 12.5, fontWeight: 700, color: item.accent }}>
+        <span
+          style={{
+            padding: "4px 10px",
+            borderRadius: 8,
+            backgroundColor: VELOLYNX_LIGHT.surfaceInset,
+            border: `1px solid ${VELOLYNX_LIGHT.border}`,
+            fontFamily: MONO,
+            fontSize: 12,
+            fontWeight: 700,
+            color: item.accent,
+          }}
+        >
           BARCODE: {item.barcode}
         </span>
-        <span style={{ fontFamily: MONO, fontSize: 12.5, color: VELOLYNX_LIGHT.textMuted }}>
+        <span style={{ fontFamily: MONO, fontSize: 12.5, fontWeight: 700, color: VELOLYNX_LIGHT.textMuted }}>
           {item.stock}
         </span>
       </div>
       <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 800, color: VELOLYNX_LIGHT.text }}>
         {item.name}
       </div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", paddingTop: 12, borderTop: `1px solid ${VELOLYNX_LIGHT.border}` }}>
-        <span style={{ fontSize: 12.5, color: VELOLYNX_LIGHT.textMuted }}>HPP Valuasi Gudang</span>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          padding: "10px 14px",
+          borderRadius: 12,
+          backgroundColor: VELOLYNX_LIGHT.surfaceInset,
+          border: `1px solid ${VELOLYNX_LIGHT.border}`,
+          boxShadow: VELOLYNX_LIGHT.shadowInset,
+        }}
+      >
+        <span style={{ fontSize: 12.5, fontWeight: 600, color: VELOLYNX_LIGHT.textMuted }}>HPP Valuasi Gudang</span>
         <span style={{ fontFamily: MONO, fontSize: 17, fontWeight: 700, color: VELOLYNX_LIGHT.text }}>
           {item.hpp}
         </span>
@@ -100,95 +134,145 @@ export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = (
       <StudioStageBackdrop variant="velolynx-light" />
 
       <CornerModeSpec
-        flags={["--glass_tabs", "--slide_animation", "--stacking_content", "--dock_magnify"]}
+        flags={["--context", "--glass_tabs", "--slide_animation", "--stacking_content", "--dock_magnify"]}
         aspect={aspect}
         lightSurface
         durationFrames={W.durationInFrames}
       />
 
-      <AbsoluteFill
+      <CinematicKineticText
+        show
+        showContextLead={false}
+        lightSurface
+        scaleFactor={0.72}
+        fontSans={DISPLAY}
+        beats={[
+          {
+            id: "s09-context",
+            startFrame: 4,
+            endFrame: Math.max(36, W.durationInFrames - 6),
+            line1: "Navigasi & dock responsif.",
+            line2Accent: "Tajam di tema terang.",
+            accent: "cyan",
+            portraitZone: "top-hook",
+            landscapeZone: "top-left",
+            landscapeAlign: "left",
+          },
+        ]}
+      />
+
+      {/* Authentic 1:1 Light Mode (:root) Velolynx Katalog & Navigasi Workspace */}
+      <div
         style={{
-          padding: isPortrait ? "128px 42px 92px" : "84px 72px 64px",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: isPortrait ? 24 : 26,
+          position: "absolute",
+          top: isPortrait ? 290 : 222,
+          left: isPortrait ? 36 : 72,
+          right: isPortrait ? 36 : 72,
+          bottom: isPortrait ? 52 : 44,
+          borderRadius: 28,
+          backgroundColor: VELOLYNX_LIGHT.surfaceBase,
+          border: `1.5px solid ${VELOLYNX_LIGHT.borderStrong}`,
+          boxShadow: VELOLYNX_LIGHT.shadowFloating,
+          overflow: "hidden",
+          opacity: shellIn,
+          transform: `translate3d(0, ${(1 - shellIn) * 16}px, 0)`,
         }}
       >
-        <RefractiveGlassTabs
-          tabs={[
-            { id: "all", label: "Semua Gudang" },
-            { id: "sku", label: "Master SKU" },
-            { id: "map", label: "Mapping MP" },
-          ]}
-          switchFrames={[tabCue, stackCue + 12]}
-          transitionFrames={18}
-          curve="ease-bicubic"
-          tabWidth={isPortrait ? 190 : 210}
-          tabHeight={48}
-          trackBg={VELOLYNX_LIGHT.surfaceInset}
-          lensBg={VELOLYNX_LIGHT.surfaceRaised}
-          accentColor={VELOLYNX_LIGHT.primary}
-          activeTextColor={VELOLYNX_LIGHT.text}
-          mutedTextColor={VELOLYNX_LIGHT.textMuted}
-          fontFamily={SANS}
+        <VelolynxDesktopTopbar
+          theme="light"
+          pageTitle="Katalog & Navigasi Modul"
+          hasSidebar={false}
+          privacyMode="censored"
         />
 
         <div
           style={{
-            width: "100%",
-            maxWidth: isPortrait ? 880 : 1200,
-            display: "grid",
-            gridTemplateColumns: isPortrait ? "1fr" : "1fr 1fr",
-            gap: isPortrait ? 24 : 36,
+            position: "absolute",
+            inset: 0,
+            padding: isPortrait ? "92px 28px 34px" : "92px 46px 34px",
+            display: "flex",
+            flexDirection: "column",
             alignItems: "center",
+            justifyContent: "space-evenly",
+            gap: isPortrait ? 24 : 22,
+            boxSizing: "border-box",
           }}
         >
-          <SlideFocusDeck
-            slides={skuCards}
-            switchFrames={[tabCue + 14, stackCue + 20]}
-            direction="left"
-            fStop={2.4}
-            width="100%"
-            height={isPortrait ? 210 : 250}
-            borderRadius={20}
+          <RefractiveGlassTabs
+            tabs={[
+              { id: "all", label: "Semua Gudang" },
+              { id: "sku", label: "Master SKU" },
+              { id: "map", label: "Mapping MP" },
+            ]}
+            switchFrames={[tabCue, stackCue + 10]}
+            transitionFrames={16}
+            curve="ease-bicubic"
+            tabWidth={isPortrait ? 215 : 215}
+            tabHeight={50}
+            trackBg={VELOLYNX_LIGHT.surfaceInset}
+            lensBg={VELOLYNX_LIGHT.surfaceRaised}
+            accentColor={VELOLYNX_LIGHT.primary}
+            activeTextColor={VELOLYNX_LIGHT.text}
+            mutedTextColor={VELOLYNX_LIGHT.textMuted}
+            fontFamily={SANS}
           />
 
-          <StackingProductDeck
-            cards={skuCards}
-            switchFrames={[stackCue, stackCue + 46]}
-            fStop={2.6}
-            maxVisibleBehind={2}
-            stackOffsetY={20}
-            width="100%"
-            height={isPortrait ? 255 : 275}
+          <div
+            style={{
+              width: "100%",
+              maxWidth: isPortrait ? 880 : 1240,
+              display: "grid",
+              gridTemplateColumns: isPortrait ? "1fr" : "1fr 1fr",
+              gap: isPortrait ? 48 : 34,
+              alignItems: "center",
+            }}
+          >
+            <SlideFocusDeck
+              slides={skuCards}
+              switchFrames={[tabCue + 10, stackCue + 16]}
+              direction="left"
+              fStop={2.4}
+              width="100%"
+              height={isPortrait ? 265 : 265}
+              borderRadius={20}
+            />
+
+            <StackingProductDeck
+              cards={skuCards}
+              switchFrames={[stackCue, stackCue + 36]}
+              fStop={2.6}
+              maxVisibleBehind={2}
+              stackOffsetY={20}
+              preserveBrightness
+              width="100%"
+              height={isPortrait ? 285 : 265}
+            />
+          </div>
+
+          <TactileGravityDock
+            items={[
+              { id: "dash", label: "Dashboard", accentColor: VELOLYNX_LIGHT.primary, icon: <IconGrid size={22} color={VELOLYNX_LIGHT.primary} /> },
+              { id: "inv", label: "Inventory", accentColor: VELOLYNX_LIGHT.cyan, icon: <IconBox size={22} color={VELOLYNX_LIGHT.cyan} /> },
+              { id: "mp", label: "Marketplace", accentColor: VELOLYNX_LIGHT.success, icon: <IconStore size={22} color={VELOLYNX_LIGHT.success} /> },
+              { id: "fin", label: "Finance", accentColor: VELOLYNX_LIGHT.violet, icon: <IconWallet size={22} color={VELOLYNX_LIGHT.violet} /> },
+              { id: "bell", label: "Alerts", accentColor: VELOLYNX_LIGHT.warning, icon: <IconBell size={22} color={VELOLYNX_LIGHT.warning} /> },
+            ]}
+            sweepStartFrame={Math.max(12, dockCue - 28)}
+            sweepDurationFrames={64}
+            itemSize={52}
+            maxBoostPx={20}
+            gap={14}
+            shellBg={VELOLYNX_LIGHT.surfaceRaised}
+            shellBorderColor={VELOLYNX_LIGHT.borderStrong}
           />
         </div>
-
-        <TactileGravityDock
-          items={[
-            { id: "dash", label: "Dashboard", accentColor: VELOLYNX_LIGHT.primary, icon: <IconGrid size={22} color={VELOLYNX_LIGHT.primary} /> },
-            { id: "inv", label: "Inventory", accentColor: VELOLYNX_LIGHT.cyan, icon: <IconBox size={22} color={VELOLYNX_LIGHT.cyan} /> },
-            { id: "mp", label: "Marketplace", accentColor: VELOLYNX_LIGHT.success, icon: <IconStore size={22} color={VELOLYNX_LIGHT.success} /> },
-            { id: "fin", label: "Finance", accentColor: VELOLYNX_LIGHT.violet, icon: <IconWallet size={22} color={VELOLYNX_LIGHT.violet} /> },
-            { id: "bell", label: "Alerts", accentColor: VELOLYNX_LIGHT.warning, icon: <IconBell size={22} color={VELOLYNX_LIGHT.warning} /> },
-          ]}
-          sweepStartFrame={Math.max(18, dockCue - 42)}
-          sweepDurationFrames={84}
-          itemSize={52}
-          maxBoostPx={20}
-          gap={14}
-          shellBg={VELOLYNX_LIGHT.surfaceRaised}
-          shellBorderColor={VELOLYNX_LIGHT.borderStrong}
-        />
-      </AbsoluteFill>
+      </div>
 
       <SpatialModePin
-        x={isPortrait ? 540 : 1165}
-        y={isPortrait ? 190 : 108}
-        dx={isPortrait ? 40 : 48}
-        dy={isPortrait ? 54 : 26}
+        x={isPortrait ? 680 : 1180}
+        y={isPortrait ? 555 : 382}
+        dx={isPortrait ? 36 : 44}
+        dy={isPortrait ? -46 : -36}
         label="--glass_tabs"
         lightSurface
         startFrame={tabCue}
@@ -196,21 +280,21 @@ export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = (
       />
 
       <SpatialModePin
-        x={isPortrait ? 310 : 520}
-        y={isPortrait ? 700 : 416}
+        x={isPortrait ? 320 : 520}
+        y={isPortrait ? 785 : 540}
         dx={40}
-        dy={-46}
+        dy={-44}
         label="--slide_animation"
         lightSurface
-        startFrame={tabCue + 12}
+        startFrame={tabCue + 10}
         durationFrames={W.durationInFrames}
       />
 
       <SpatialModePin
         x={isPortrait ? 650 : 1420}
-        y={isPortrait ? 1160 : 408}
+        y={isPortrait ? 1110 : 540}
         dx={-38}
-        dy={-46}
+        dy={-44}
         label="--stacking_content"
         lightSurface
         startFrame={stackCue}
@@ -218,13 +302,13 @@ export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = (
       />
 
       <SpatialModePin
-        x={isPortrait ? 560 : 1080}
-        y={isPortrait ? 1740 : 930}
-        dx={40}
-        dy={-52}
+        x={isPortrait ? 640 : 1080}
+        y={isPortrait ? 1575 : 930}
+        dx={isPortrait ? 34 : 40}
+        dy={isPortrait ? -52 : -48}
         label="--dock_magnify"
         lightSurface
-        startFrame={dockCue - 12}
+        startFrame={Math.max(24, dockCue - 10)}
         durationFrames={W.durationInFrames}
       />
     </AbsoluteFill>
@@ -234,8 +318,8 @@ export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = (
 export const S10_CarouselFanAndGlobe: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const isPortrait = aspect === "portrait";
   const W = getSceneWindow("S10_CarouselFanAndGlobe");
-  const fanCue = localCue(W, "fan", 36);
-  const orbitCue = localCue(W, "orbit", 88);
+  const fanCue = Math.min(localCue(W, "fan", 26), Math.round(W.durationInFrames * 0.32));
+  const orbitCue = Math.min(localCue(W, "orbit", 66), Math.max(48, W.durationInFrames - 36));
 
   const ringItems = [
     { id: "r1", title: "Inventory SKU", subtitle: "Barcode 82EBS · Rak B2", val: "186 Varian" },
@@ -407,9 +491,10 @@ export const S11_Mobile3DSwipesAndGpu: React.FC<{ aspect: ShowcaseAspect }> = ({
   const frame = useCurrentFrame();
   const isPortrait = aspect === "portrait";
   const W = getSceneWindow("S11_Mobile3DSwipesAndGpu");
+  const durationSecLabel = Math.round(TOTAL_FRAMES / Math.max(1, FPS));
 
-  const swipeCue = localCue(W, "swipe", 40);
-  const tapBtnCue = localCue(W, "tapBtn", 94);
+  const swipeCue = Math.min(localCue(W, "swipe", 30), Math.round(W.durationInFrames * 0.34));
+  const tapBtnCue = Math.min(localCue(W, "tapBtn", 72), Math.max(58, W.durationInFrames - 34));
   const useButtonMode = frame >= tapBtnCue - 12;
 
   const angleY = Math.sin(frame * 0.032) * 14 * (frame < swipeCue ? 1 : 0.35);
@@ -443,7 +528,7 @@ export const S11_Mobile3DSwipesAndGpu: React.FC<{ aspect: ShowcaseAspect }> = ({
       <StudioStageBackdrop variant="obsidian" accent={T.primary} />
 
       <CornerModeSpec
-        flags={["--portrait", "--landscape", "--swipe_action", "--swipe_use_button", "--hardware_gpu", "--auto_cleanup", "--duration=75s"]}
+        flags={["--portrait", "--landscape", "--swipe_action", "--swipe_use_button", "--hardware_gpu", "--auto_cleanup", `--duration=${durationSecLabel}s`]}
         aspect={aspect}
         durationFrames={W.durationInFrames}
       />
@@ -516,7 +601,7 @@ export const S11_Mobile3DSwipesAndGpu: React.FC<{ aspect: ShowcaseAspect }> = ({
           }}
         >
           <div style={{ color: T.cyan }}>uv run render_director.py render --mode auto</div>
-          <div style={{ color: T.success }}>--hardware_gpu + --auto_cleanup + --duration=75s</div>
+          <div style={{ color: T.success }}>--hardware_gpu + --auto_cleanup + --duration={durationSecLabel}s</div>
           <div style={{ color: T.textMuted }}>Output: 1920x1080 &amp; 1080x1920 · 30 fps · H.264 + AAC</div>
         </div>
       </div>
@@ -556,7 +641,7 @@ export const S11_Mobile3DSwipesAndGpu: React.FC<{ aspect: ShowcaseAspect }> = ({
 
 export const S12_BetaOutroAndCta: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const W = getSceneWindow("S12_BetaOutroAndCta");
-  const pressCue = localCue(W, "press", 92);
+  const pressCue = Math.min(localCue(W, "press", 68), Math.max(54, W.durationInFrames - 44));
 
   return (
     <AbsoluteFill>

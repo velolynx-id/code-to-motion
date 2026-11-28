@@ -1,7 +1,7 @@
 // Auto-generated 1.000x Beat-Locked Studio Audio Manifest
 export const MASTER_FPS = 30;
-export const MASTER_TOTAL_FRAMES = 2250;
-export const MASTER_TOTAL_SEC = 75.0;
+export const MASTER_TOTAL_FRAMES = 2261;
+export const MASTER_TOTAL_SEC = 75.367;
 
 export interface VoiceoverWordTiming {
   word: string;
@@ -46,12 +46,12 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "01",
     "sceneKey": "S01_HookAndPrivacy",
-    "startSec": 0.0,
-    "endSec": 5.5,
-    "durationSec": 5.5,
-    "startFrame": 0,
-    "endFrame": 165,
-    "durationFrames": 165,
+    "startSec": 0.28,
+    "endSec": 6.46,
+    "durationSec": 6.18,
+    "startFrame": 8,
+    "endFrame": 194,
+    "durationFrames": 186,
     "modes": [
       "--promo",
       "--promotion",
@@ -62,11 +62,13 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
       "--real_data"
     ],
     "stage": "obsidian",
-    "text": "Motion video 1:1 langsung dari source code produkmu.",
-    "captionText": "Motion video 1:1 langsung dari source code produkmu.",
+    "text": "Ubah source code produkmu langsung jadi video motion satu banding satu, aman tanpa bocor data.",
+    "captionText": "",
     "cueFrames": {
-      "word": 14,
-      "blur": 56
+      "source": 18,
+      "aman": 150,
+      "word": 12,
+      "blur": 50
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -74,12 +76,12 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "02",
     "sceneKey": "S02_AntigravityWorkbench",
-    "startSec": 5.5,
-    "endSec": 11.5,
-    "durationSec": 6.0,
-    "startFrame": 165,
-    "endFrame": 345,
-    "durationFrames": 180,
+    "startSec": 6.74,
+    "endSec": 13.564,
+    "durationSec": 6.824,
+    "startFrame": 202,
+    "endFrame": 407,
+    "durationFrames": 205,
     "modes": [
       "--session_brain",
       "--preflight_ui_audit",
@@ -87,11 +89,14 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
       "--reuse_remotion"
     ],
     "stage": "antigravity-graphite",
-    "text": "Session Brain merangkum struktur route & mengaudit UI sebelum render.",
-    "captionText": "Session Brain merangkum struktur route & mengaudit UI sebelum render.",
+    "text": "Di Antigravity, struktur aplikasi dipetakan otomatis dan celah tampilan dicek sebelum mulai render.",
+    "captionText": "",
     "cueFrames": {
-      "brain": 186,
-      "skills": 267
+      "Antigravity": 208,
+      "struktur": 235,
+      "celah": 320,
+      "brain": 214,
+      "skills": 284
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -99,12 +104,12 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "03",
     "sceneKey": "S03_ExtremeKineticAndDiff",
-    "startSec": 11.5,
-    "endSec": 17.0,
-    "durationSec": 5.5,
-    "startFrame": 345,
-    "endFrame": 510,
-    "durationFrames": 165,
+    "startSec": 13.864,
+    "endSec": 18.945,
+    "durationSec": 5.081,
+    "startFrame": 416,
+    "endFrame": 568,
+    "durationFrames": 152,
     "modes": [
       "--extream_mode",
       "--regular_mode",
@@ -113,12 +118,15 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
       "--motion_curve"
     ],
     "stage": "editorial-spotlight",
-    "text": "Pilih tempo ad, regular, atau tutorial sesuai ritme produk.",
-    "captionText": "Pilih tempo ad, regular, atau tutorial sesuai ritme produk.",
+    "text": "Atur ritme dari pelan sampai cepat dengan animasi angka dan transisi teks yang tajam.",
+    "captionText": "",
     "cueFrames": {
-      "scramble": 365,
-      "roll": 399,
-      "diff": 441
+      "ritme": 425,
+      "animasi": 491,
+      "tajam": 557,
+      "scramble": 426,
+      "roll": 457,
+      "diff": 492
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -126,12 +134,12 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "04",
     "sceneKey": "S04_ExplainNodesAndCharts",
-    "startSec": 17.0,
-    "endSec": 24.0,
-    "durationSec": 7.0,
-    "startFrame": 510,
-    "endFrame": 720,
-    "durationFrames": 210,
+    "startSec": 19.225,
+    "endSec": 24.924,
+    "durationSec": 5.699,
+    "startFrame": 577,
+    "endFrame": 748,
+    "durationFrames": 171,
     "modes": [
       "--explain",
       "--explainer",
@@ -142,12 +150,15 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
       "--number_animation"
     ],
     "stage": "obsidian",
-    "text": "Visualisasi arsitektur sistem, grafik interaktif, dan angka real-time.",
-    "captionText": "Visualisasi arsitektur sistem, grafik interaktif, dan angka real-time.",
+    "text": "Jelaskan alur sistem, grafik pergerakan omzet, dan metrik keuangan secara visual.",
+    "captionText": "",
     "cueFrames": {
-      "pulse": 534,
-      "crosshair": 579,
-      "liquid": 636
+      "alur": 596,
+      "grafik": 623,
+      "keuangan": 699,
+      "pulse": 590,
+      "crosshair": 629,
+      "liquid": 668
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -155,12 +166,12 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "05",
     "sceneKey": "S05_InventoryMacroToolbarClick",
-    "startSec": 24.0,
-    "endSec": 31.5,
-    "durationSec": 7.5,
-    "startFrame": 720,
-    "endFrame": 945,
-    "durationFrames": 225,
+    "startSec": 25.224,
+    "endSec": 30.755,
+    "durationSec": 5.53,
+    "startFrame": 757,
+    "endFrame": 923,
+    "durationFrames": 166,
     "modes": [
       "--tutorial",
       "--tilt_shift_macro",
@@ -177,12 +188,15 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
       "--highlighted_animated_prismatic_line"
     ],
     "stage": "/inventory",
-    "text": "Arahkan fokus langsung ke toolbar katalog dan tombol Tambah Produk asli.",
-    "captionText": "Arahkan fokus langsung ke toolbar katalog dan tombol Tambah Produk asli.",
+    "text": "Kamera fokus mendekat ke toolbar asli, memilih gudang lalu menekan tombol tambah produk.",
+    "captionText": "",
     "cueFrames": {
-      "openDrop": 754,
-      "lockDrop": 783,
-      "click": 836
+      "toolbar": 804,
+      "memilih": 831,
+      "menekan": 868,
+      "openDrop": 778,
+      "lockDrop": 802,
+      "click": 839
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -190,12 +204,12 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "06",
     "sceneKey": "S06_MacroPopupAndHighlightMatrix",
-    "startSec": 31.5,
-    "endSec": 38.5,
-    "durationSec": 7.0,
-    "startFrame": 945,
-    "endFrame": 1155,
-    "durationFrames": 210,
+    "startSec": 31.055,
+    "endSec": 36.705,
+    "durationSec": 5.65,
+    "startFrame": 932,
+    "endFrame": 1101,
+    "durationFrames": 169,
     "modes": [
       "--highlight-inplace",
       "--highlight-popup",
@@ -206,12 +220,15 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
       "--back_glow"
     ],
     "stage": "/marketplace/mapping",
-    "text": "Zoom sinematik ke kartu detail SKU lengkap dengan efek sentuh fisik.",
-    "captionText": "Zoom sinematik ke kartu detail SKU lengkap dengan efek sentuh fisik.",
+    "text": "Sorot detail varian SKU lewat kartu fokus tiga dimensi dengan efek sentuh responsif.",
+    "captionText": "",
     "cueFrames": {
-      "popup": 1011,
-      "tap": 1068,
-      "done": 1104
+      "varian": 958,
+      "kartu": 992,
+      "sentuh": 1067,
+      "popup": 975,
+      "tap": 1015,
+      "done": 1044
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -219,24 +236,26 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "07",
     "sceneKey": "S07_DashboardCinemaAndCuts",
-    "startSec": 38.5,
-    "endSec": 44.0,
-    "durationSec": 5.5,
-    "startFrame": 1155,
-    "endFrame": 1320,
-    "durationFrames": 165,
+    "startSec": 37.005,
+    "endSec": 42.707,
+    "durationSec": 5.702,
+    "startFrame": 1110,
+    "endFrame": 1281,
+    "durationFrames": 171,
     "modes": [
       "--cut_scene",
       "--flat_focus",
       "--context",
-      "--caption"
+      "--kinetic_scrim"
     ],
     "stage": "/dashboard",
-    "text": "Sinkronkan subtitle otomatis langsung dengan penanda waktu visual.",
-    "captionText": "Sinkronkan subtitle otomatis langsung dengan penanda waktu visual.",
+    "text": "Tampilkan seluruh dashboard secara utuh dengan judul konteks yang tegas tanpa tumpukan subtitle.",
+    "captionText": "",
     "cueFrames": {
-      "tick": 1182,
-      "cut": 1239
+      "dashboard": 1142,
+      "konteks": 1204,
+      "tick": 1126,
+      "cut": 1171
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -244,26 +263,30 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "08",
     "sceneKey": "S08_DaylightNeumorphicNotifications",
-    "startSec": 44.0,
-    "endSec": 51.0,
-    "durationSec": 7.0,
-    "startFrame": 1320,
-    "endFrame": 1530,
-    "durationFrames": 210,
+    "startSec": 43.007,
+    "endSec": 49.888,
+    "durationSec": 6.881,
+    "startFrame": 1290,
+    "endFrame": 1497,
+    "durationFrames": 207,
     "modes": [
+      "--context",
       "--stacked_notifications",
       "--edge_blur",
       "--bottom_sheet",
       "--morph_button"
     ],
     "stage": "velolynx-light",
-    "text": "Render setia mengikuti tema Light Mode dan elevasi asli source code.",
-    "captionText": "Render setia mengikuti tema Light Mode dan elevasi asli source code.",
+    "text": "Mode terang tampil bersih dengan garis tepi tegas, bayangan berlapis, dan panel simpan interaktif.",
+    "captionText": "",
     "cueFrames": {
-      "expand": 1348,
-      "sheet": 1395,
-      "morph": 1440,
-      "saved": 1473
+      "terang": 1301,
+      "bayangan": 1398,
+      "simpan": 1459,
+      "expand": 1307,
+      "sheet": 1345,
+      "morph": 1377,
+      "saved": 1403
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -271,25 +294,27 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "09",
     "sceneKey": "S09_NavigationTabsAndDock",
-    "startSec": 51.0,
-    "endSec": 57.0,
-    "durationSec": 6.0,
-    "startFrame": 1530,
-    "endFrame": 1710,
-    "durationFrames": 180,
+    "startSec": 50.188,
+    "endSec": 55.353,
+    "durationSec": 5.166,
+    "startFrame": 1506,
+    "endFrame": 1661,
+    "durationFrames": 155,
     "modes": [
+      "--context",
       "--glass_tabs",
       "--dock_magnify",
       "--slide_animation",
       "--stacking_content"
     ],
     "stage": "velolynx-light",
-    "text": "Tab kaca adaptif, tumpukan produk interaktif, dan dock elastis.",
-    "captionText": "Tab kaca adaptif, tumpukan produk interaktif, dan dock elastis.",
+    "text": "Pindah antar tab gudang, susun kartu stok, dan gerakkan dock bawah dengan mulus.",
+    "captionText": "",
     "cueFrames": {
-      "tab": 1558,
-      "stack": 1599,
-      "dock": 1638
+      "tab": 1523,
+      "kartu": 1566,
+      "dock": 1588,
+      "stack": 1557
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -297,12 +322,12 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "10",
     "sceneKey": "S10_CarouselFanAndGlobe",
-    "startSec": 57.0,
-    "endSec": 63.0,
-    "durationSec": 6.0,
-    "startFrame": 1710,
-    "endFrame": 1890,
-    "durationFrames": 180,
+    "startSec": 55.653,
+    "endSec": 61.944,
+    "durationSec": 6.29,
+    "startFrame": 1670,
+    "endFrame": 1858,
+    "durationFrames": 188,
     "modes": [
       "--carousel_3d",
       "--arc_fan",
@@ -311,11 +336,14 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
       "--border_beam"
     ],
     "stage": "deep-space",
-    "text": "Galeri 3D, kipas fitur, dan visualisasi data spasial.",
-    "captionText": "Galeri 3D, kipas fitur, dan visualisasi data spasial.",
+    "text": "Hidupkan presentasi fitur lewat karusel ruang tiga dimensi dan sorotan garis tepi presisi.",
+    "captionText": "",
     "cueFrames": {
-      "fan": 1746,
-      "orbit": 1797
+      "karusel": 1737,
+      "tiga": 1766,
+      "tepi": 1831,
+      "fan": 1692,
+      "orbit": 1734
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -323,12 +351,12 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "11",
     "sceneKey": "S11_Mobile3DSwipesAndGpu",
-    "startSec": 63.0,
-    "endSec": 69.0,
-    "durationSec": 6.0,
-    "startFrame": 1890,
-    "endFrame": 2070,
-    "durationFrames": 180,
+    "startSec": 62.244,
+    "endSec": 68.368,
+    "durationSec": 6.124,
+    "startFrame": 1867,
+    "endFrame": 2051,
+    "durationFrames": 184,
     "modes": [
       "--portrait",
       "--landscape",
@@ -339,11 +367,14 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
       "--duration"
     ],
     "stage": "obsidian",
-    "text": "Pratinjau mobile WebGL 3D serta render GPU lokal yang efisien.",
-    "captionText": "Pratinjau mobile WebGL 3D serta render GPU lokal yang efisien.",
+    "text": "Uji tampilan mobile tiga dimensi di rasio vertikal maupun lanskap lewat akselerasi GPU lokal.",
+    "captionText": "",
     "cueFrames": {
-      "swipe": 1930,
-      "tapBtn": 1984
+      "mobile": 1893,
+      "rasio": 1938,
+      "lokal": 2039,
+      "swipe": 1892,
+      "tapBtn": 1937
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -351,20 +382,23 @@ export const VOICEOVER_CLIPS: VoiceoverSceneClip[] = [
   {
     "id": "12",
     "sceneKey": "S12_BetaOutroAndCta",
-    "startSec": 69.0,
-    "endSec": 75.0,
-    "durationSec": 6.0,
-    "startFrame": 2070,
-    "endFrame": 2250,
-    "durationFrames": 180,
+    "startSec": 68.668,
+    "endSec": 73.897,
+    "durationSec": 5.229,
+    "startFrame": 2060,
+    "endFrame": 2217,
+    "durationFrames": 157,
     "modes": [],
     "stage": "editorial-spotlight",
-    "text": "Public Beta v1.0.0-beta terbuka di github.com/velolynx-id/code-to-motion.",
-    "captionText": "Public Beta v1.0.0-beta terbuka di github.com/velolynx-id/code-to-motion.",
+    "text": "Coba gratis di GitHub Velolynx, salin promptnya, dan wujudkan video produkmu sekarang.",
+    "captionText": "",
     "cueFrames": {
-      "cards": 2100,
-      "press": 2162,
-      "confirm": 2193
+      "GitHub": 2087,
+      "salin": 2118,
+      "sekarang": 2201,
+      "cards": 2079,
+      "press": 2129,
+      "confirm": 2155
     },
     "wordTimings": [],
     "file": "audio/director_showcase.wav"
@@ -376,11 +410,11 @@ export const SCENE_WINDOWS: Record<string, SceneWindowSpec> = {
     "id": "01",
     "sceneKey": "S01_HookAndPrivacy",
     "from": 0,
-    "durationInFrames": 165,
+    "durationInFrames": 198,
     "startSec": 0.0,
-    "endSec": 5.5,
-    "voStartFrame": 0,
-    "voEndFrame": 165,
+    "endSec": 6.6,
+    "voStartFrame": 8,
+    "voEndFrame": 194,
     "modes": [
       "--promo",
       "--promotion",
@@ -391,21 +425,23 @@ export const SCENE_WINDOWS: Record<string, SceneWindowSpec> = {
       "--real_data"
     ],
     "stage": "obsidian",
-    "captionText": "Motion video 1:1 langsung dari source code produkmu.",
+    "captionText": "",
     "cueFrames": {
-      "word": 14,
-      "blur": 56
+      "source": 18,
+      "aman": 150,
+      "word": 12,
+      "blur": 50
     }
   },
   "S02_AntigravityWorkbench": {
     "id": "02",
     "sceneKey": "S02_AntigravityWorkbench",
-    "from": 165,
-    "durationInFrames": 180,
-    "startSec": 5.5,
-    "endSec": 11.5,
-    "voStartFrame": 165,
-    "voEndFrame": 345,
+    "from": 198,
+    "durationInFrames": 213,
+    "startSec": 6.6,
+    "endSec": 13.7,
+    "voStartFrame": 202,
+    "voEndFrame": 407,
     "modes": [
       "--session_brain",
       "--preflight_ui_audit",
@@ -413,21 +449,24 @@ export const SCENE_WINDOWS: Record<string, SceneWindowSpec> = {
       "--reuse_remotion"
     ],
     "stage": "antigravity-graphite",
-    "captionText": "Session Brain merangkum struktur route & mengaudit UI sebelum render.",
+    "captionText": "",
     "cueFrames": {
-      "brain": 186,
-      "skills": 267
+      "Antigravity": 208,
+      "struktur": 235,
+      "celah": 320,
+      "brain": 214,
+      "skills": 284
     }
   },
   "S03_ExtremeKineticAndDiff": {
     "id": "03",
     "sceneKey": "S03_ExtremeKineticAndDiff",
-    "from": 345,
-    "durationInFrames": 165,
-    "startSec": 11.5,
-    "endSec": 17.0,
-    "voStartFrame": 345,
-    "voEndFrame": 510,
+    "from": 411,
+    "durationInFrames": 161,
+    "startSec": 13.7,
+    "endSec": 19.067,
+    "voStartFrame": 416,
+    "voEndFrame": 568,
     "modes": [
       "--extream_mode",
       "--regular_mode",
@@ -436,22 +475,25 @@ export const SCENE_WINDOWS: Record<string, SceneWindowSpec> = {
       "--motion_curve"
     ],
     "stage": "editorial-spotlight",
-    "captionText": "Pilih tempo ad, regular, atau tutorial sesuai ritme produk.",
+    "captionText": "",
     "cueFrames": {
-      "scramble": 365,
-      "roll": 399,
-      "diff": 441
+      "ritme": 425,
+      "animasi": 491,
+      "tajam": 557,
+      "scramble": 426,
+      "roll": 457,
+      "diff": 492
     }
   },
   "S04_ExplainNodesAndCharts": {
     "id": "04",
     "sceneKey": "S04_ExplainNodesAndCharts",
-    "from": 510,
-    "durationInFrames": 210,
-    "startSec": 17.0,
-    "endSec": 24.0,
-    "voStartFrame": 510,
-    "voEndFrame": 720,
+    "from": 572,
+    "durationInFrames": 180,
+    "startSec": 19.067,
+    "endSec": 25.067,
+    "voStartFrame": 577,
+    "voEndFrame": 748,
     "modes": [
       "--explain",
       "--explainer",
@@ -462,22 +504,25 @@ export const SCENE_WINDOWS: Record<string, SceneWindowSpec> = {
       "--number_animation"
     ],
     "stage": "obsidian",
-    "captionText": "Visualisasi arsitektur sistem, grafik interaktif, dan angka real-time.",
+    "captionText": "",
     "cueFrames": {
-      "pulse": 534,
-      "crosshair": 579,
-      "liquid": 636
+      "alur": 596,
+      "grafik": 623,
+      "keuangan": 699,
+      "pulse": 590,
+      "crosshair": 629,
+      "liquid": 668
     }
   },
   "S05_InventoryMacroToolbarClick": {
     "id": "05",
     "sceneKey": "S05_InventoryMacroToolbarClick",
-    "from": 720,
-    "durationInFrames": 225,
-    "startSec": 24.0,
-    "endSec": 31.5,
-    "voStartFrame": 720,
-    "voEndFrame": 945,
+    "from": 752,
+    "durationInFrames": 175,
+    "startSec": 25.067,
+    "endSec": 30.9,
+    "voStartFrame": 757,
+    "voEndFrame": 923,
     "modes": [
       "--tutorial",
       "--tilt_shift_macro",
@@ -494,22 +539,25 @@ export const SCENE_WINDOWS: Record<string, SceneWindowSpec> = {
       "--highlighted_animated_prismatic_line"
     ],
     "stage": "/inventory",
-    "captionText": "Arahkan fokus langsung ke toolbar katalog dan tombol Tambah Produk asli.",
+    "captionText": "",
     "cueFrames": {
-      "openDrop": 754,
-      "lockDrop": 783,
-      "click": 836
+      "toolbar": 804,
+      "memilih": 831,
+      "menekan": 868,
+      "openDrop": 778,
+      "lockDrop": 802,
+      "click": 839
     }
   },
   "S06_MacroPopupAndHighlightMatrix": {
     "id": "06",
     "sceneKey": "S06_MacroPopupAndHighlightMatrix",
-    "from": 945,
-    "durationInFrames": 210,
-    "startSec": 31.5,
-    "endSec": 38.5,
-    "voStartFrame": 945,
-    "voEndFrame": 1155,
+    "from": 927,
+    "durationInFrames": 178,
+    "startSec": 30.9,
+    "endSec": 36.833,
+    "voStartFrame": 932,
+    "voEndFrame": 1101,
     "modes": [
       "--highlight-inplace",
       "--highlight-popup",
@@ -520,91 +568,102 @@ export const SCENE_WINDOWS: Record<string, SceneWindowSpec> = {
       "--back_glow"
     ],
     "stage": "/marketplace/mapping",
-    "captionText": "Zoom sinematik ke kartu detail SKU lengkap dengan efek sentuh fisik.",
+    "captionText": "",
     "cueFrames": {
-      "popup": 1011,
-      "tap": 1068,
-      "done": 1104
+      "varian": 958,
+      "kartu": 992,
+      "sentuh": 1067,
+      "popup": 975,
+      "tap": 1015,
+      "done": 1044
     }
   },
   "S07_DashboardCinemaAndCuts": {
     "id": "07",
     "sceneKey": "S07_DashboardCinemaAndCuts",
-    "from": 1155,
-    "durationInFrames": 165,
-    "startSec": 38.5,
-    "endSec": 44.0,
-    "voStartFrame": 1155,
-    "voEndFrame": 1320,
+    "from": 1105,
+    "durationInFrames": 180,
+    "startSec": 36.833,
+    "endSec": 42.833,
+    "voStartFrame": 1110,
+    "voEndFrame": 1281,
     "modes": [
       "--cut_scene",
       "--flat_focus",
       "--context",
-      "--caption"
+      "--kinetic_scrim"
     ],
     "stage": "/dashboard",
-    "captionText": "Sinkronkan subtitle otomatis langsung dengan penanda waktu visual.",
+    "captionText": "",
     "cueFrames": {
-      "tick": 1182,
-      "cut": 1239
+      "dashboard": 1142,
+      "konteks": 1204,
+      "tick": 1126,
+      "cut": 1171
     }
   },
   "S08_DaylightNeumorphicNotifications": {
     "id": "08",
     "sceneKey": "S08_DaylightNeumorphicNotifications",
-    "from": 1320,
-    "durationInFrames": 210,
-    "startSec": 44.0,
-    "endSec": 51.0,
-    "voStartFrame": 1320,
-    "voEndFrame": 1530,
+    "from": 1285,
+    "durationInFrames": 216,
+    "startSec": 42.833,
+    "endSec": 50.033,
+    "voStartFrame": 1290,
+    "voEndFrame": 1497,
     "modes": [
+      "--context",
       "--stacked_notifications",
       "--edge_blur",
       "--bottom_sheet",
       "--morph_button"
     ],
     "stage": "velolynx-light",
-    "captionText": "Render setia mengikuti tema Light Mode dan elevasi asli source code.",
+    "captionText": "",
     "cueFrames": {
-      "expand": 1348,
-      "sheet": 1395,
-      "morph": 1440,
-      "saved": 1473
+      "terang": 1301,
+      "bayangan": 1398,
+      "simpan": 1459,
+      "expand": 1307,
+      "sheet": 1345,
+      "morph": 1377,
+      "saved": 1403
     }
   },
   "S09_NavigationTabsAndDock": {
     "id": "09",
     "sceneKey": "S09_NavigationTabsAndDock",
-    "from": 1530,
-    "durationInFrames": 180,
-    "startSec": 51.0,
-    "endSec": 57.0,
-    "voStartFrame": 1530,
-    "voEndFrame": 1710,
+    "from": 1501,
+    "durationInFrames": 164,
+    "startSec": 50.033,
+    "endSec": 55.5,
+    "voStartFrame": 1506,
+    "voEndFrame": 1661,
     "modes": [
+      "--context",
       "--glass_tabs",
       "--dock_magnify",
       "--slide_animation",
       "--stacking_content"
     ],
     "stage": "velolynx-light",
-    "captionText": "Tab kaca adaptif, tumpukan produk interaktif, dan dock elastis.",
+    "captionText": "",
     "cueFrames": {
-      "tab": 1558,
-      "stack": 1599,
-      "dock": 1638
+      "tab": 1523,
+      "kartu": 1566,
+      "dock": 1588,
+      "stack": 1557
     }
   },
   "S10_CarouselFanAndGlobe": {
     "id": "10",
     "sceneKey": "S10_CarouselFanAndGlobe",
-    "from": 1710,
-    "durationInFrames": 180,
-    "startSec": 57.0,
-    "endSec": 63.0,
-    "voStartFrame": 1710,
-    "voEndFrame": 1890,
+    "from": 1665,
+    "durationInFrames": 197,
+    "startSec": 55.5,
+    "endSec": 62.067,
+    "voStartFrame": 1670,
+    "voEndFrame": 1858,
     "modes": [
       "--carousel_3d",
       "--arc_fan",
@@ -613,21 +672,24 @@ export const SCENE_WINDOWS: Record<string, SceneWindowSpec> = {
       "--border_beam"
     ],
     "stage": "deep-space",
-    "captionText": "Galeri 3D, kipas fitur, dan visualisasi data spasial.",
+    "captionText": "",
     "cueFrames": {
-      "fan": 1746,
-      "orbit": 1797
+      "karusel": 1737,
+      "tiga": 1766,
+      "tepi": 1831,
+      "fan": 1692,
+      "orbit": 1734
     }
   },
   "S11_Mobile3DSwipesAndGpu": {
     "id": "11",
     "sceneKey": "S11_Mobile3DSwipesAndGpu",
-    "from": 1890,
-    "durationInFrames": 180,
-    "startSec": 63.0,
-    "endSec": 69.0,
-    "voStartFrame": 1890,
-    "voEndFrame": 2070,
+    "from": 1862,
+    "durationInFrames": 193,
+    "startSec": 62.067,
+    "endSec": 68.5,
+    "voStartFrame": 1867,
+    "voEndFrame": 2051,
     "modes": [
       "--portrait",
       "--landscape",
@@ -638,28 +700,34 @@ export const SCENE_WINDOWS: Record<string, SceneWindowSpec> = {
       "--duration"
     ],
     "stage": "obsidian",
-    "captionText": "Pratinjau mobile WebGL 3D serta render GPU lokal yang efisien.",
+    "captionText": "",
     "cueFrames": {
-      "swipe": 1930,
-      "tapBtn": 1984
+      "mobile": 1893,
+      "rasio": 1938,
+      "lokal": 2039,
+      "swipe": 1892,
+      "tapBtn": 1937
     }
   },
   "S12_BetaOutroAndCta": {
     "id": "12",
     "sceneKey": "S12_BetaOutroAndCta",
-    "from": 2070,
-    "durationInFrames": 180,
-    "startSec": 69.0,
-    "endSec": 75.0,
-    "voStartFrame": 2070,
-    "voEndFrame": 2250,
+    "from": 2055,
+    "durationInFrames": 206,
+    "startSec": 68.5,
+    "endSec": 75.367,
+    "voStartFrame": 2060,
+    "voEndFrame": 2217,
     "modes": [],
     "stage": "editorial-spotlight",
-    "captionText": "Public Beta v1.0.0-beta terbuka di github.com/velolynx-id/code-to-motion.",
+    "captionText": "",
     "cueFrames": {
-      "cards": 2100,
-      "press": 2162,
-      "confirm": 2193
+      "GitHub": 2087,
+      "salin": 2118,
+      "sekarang": 2201,
+      "cards": 2079,
+      "press": 2129,
+      "confirm": 2155
     }
   }
 };

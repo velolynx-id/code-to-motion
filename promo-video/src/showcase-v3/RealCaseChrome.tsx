@@ -38,7 +38,8 @@ export const StudioStageBackdrop: React.FC<{
     return (
       <AbsoluteFill
         style={{
-          background: `radial-gradient(ellipse 88% 72% at 50% 22%, #ffffff 0%, ${VELOLYNX_LIGHT.surfaceBase} 56%, ${VELOLYNX_LIGHT.surfaceInset} 100%)`,
+          background:
+            "radial-gradient(ellipse 90% 75% at 50% 18%, #f1f5f9 0%, #e5ecf6 56%, #d8e2f0 100%)",
         }}
       />
     );
@@ -173,11 +174,11 @@ export const SpatialModePin: React.FC<{
   const elbowY = endY;
 
   const dotColor = accent ?? (lightSurface ? VELOLYNX_LIGHT.primary : T.cyan);
-  const lineStroke = lightSurface ? "rgba(15, 23, 42, 0.32)" : "rgba(148, 163, 184, 0.46)";
-  const tagBg = lightSurface ? "rgba(255, 255, 255, 0.94)" : "rgba(12, 16, 26, 0.92)";
-  const tagBorder = lightSurface ? "1px solid rgba(15, 23, 42, 0.14)" : "1px solid rgba(148, 163, 184, 0.24)";
+  const lineStroke = lightSurface ? "rgba(15, 23, 42, 0.42)" : "rgba(148, 163, 184, 0.46)";
+  const tagBg = lightSurface ? "rgba(255, 255, 255, 0.96)" : "rgba(12, 16, 26, 0.92)";
+  const tagBorder = lightSurface ? "1.2px solid #cbd5e1" : "1px solid rgba(148, 163, 184, 0.24)";
   const tagShadow = lightSurface
-    ? "0 2px 10px rgba(15, 23, 42, 0.06)"
+    ? "0 4px 12px rgba(30, 41, 59, 0.12)"
     : "0 4px 14px rgba(0, 0, 0, 0.36)";
   const textColor = lightSurface ? VELOLYNX_LIGHT.text : T.text;
   const subColor = lightSurface ? VELOLYNX_LIGHT.textMuted : T.textMuted;

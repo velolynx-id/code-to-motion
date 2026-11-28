@@ -1,6 +1,6 @@
 import React from "react";
 import { PrivacyBlurMask } from "../components/MotionShowcasePrimitives";
-import { DISPLAY, MONO, SANS, T } from "../showcase-v3/theme";
+import { DISPLAY, MONO, SANS, T, VELOLYNX_LIGHT } from "../showcase-v3/theme";
 import { IconBell, IconBox, IconFactory, IconGrid, IconSettings, IconStore, IconUsers, IconWallet } from "./icons";
 import { VelolynxBrandLogo } from "./VelolynxBrandLogo";
 
@@ -14,12 +14,19 @@ export const VelolynxDesktopTopbar: React.FC<{
   hasSidebar?: boolean;
   privacyMode?: PrivacyMode;
   highlighted?: boolean;
+  theme?: "dark" | "light";
 }> = ({
   pageTitle = "Operasional ERP",
   hasSidebar = true,
   privacyMode = "censored",
   highlighted = false,
+  theme = "dark",
 }) => {
+  const isLight = theme === "light";
+  const pal = isLight ? VELOLYNX_LIGHT : T;
+  const mutedBg = isLight ? "#f1f5f9" : T.muted;
+  const subtleBorder = isLight ? "#cbd5e1" : "rgba(255,255,255,0.06)";
+  const primaryText = isLight ? "#1d4ed8" : T.primarySoft;
   const brandTitle =
     privacyMode === "mock" ? "Toko Contoh ID" : "Brand Partner";
 
@@ -32,12 +39,15 @@ export const VelolynxDesktopTopbar: React.FC<{
         right: 28,
         height: 56,
         borderRadius: 22,
-        backgroundColor: "rgba(17, 22, 34, 0.92)",
+        backgroundColor: isLight ? "rgba(255, 255, 255, 0.96)" : "rgba(17, 22, 34, 0.92)",
         border: highlighted
-          ? `1.5px solid ${T.cyan}`
-          : "1px solid rgb(30, 41, 59)",
-        boxShadow:
-          "0 14px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+          ? `1.5px solid ${pal.cyan}`
+          : isLight
+            ? "1.5px solid #cbd5e1"
+            : "1px solid rgb(30, 41, 59)",
+        boxShadow: isLight
+          ? VELOLYNX_LIGHT.shadowFloating
+          : "0 14px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
         backdropFilter: "blur(20px)",
         padding: "0 16px",
         display: "flex",
@@ -50,46 +60,46 @@ export const VelolynxDesktopTopbar: React.FC<{
     >
       {/* Left: Velolynx Brand Capsule + Breadcrumb */}
       <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
-        <div style={{ color: T.primary, display: "flex", alignItems: "center" }}>
-          <VelolynxBrandLogo size={22} color={T.primary} />
+        <div style={{ color: pal.primary, display: "flex", alignItems: "center" }}>
+          <VelolynxBrandLogo size={22} color={pal.primary} />
         </div>
         <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
           {privacyMode === "censored" ? (
             <PrivacyBlurMask blurPx={4} variant="inline" showBadge={false}>
-              <span style={{ fontSize: 12, fontWeight: 800, color: T.text }}>
+              <span style={{ fontSize: 12, fontWeight: 800, color: pal.text }}>
                 Velolynx Store
               </span>
             </PrivacyBlurMask>
           ) : (
-            <span style={{ fontSize: 12, fontWeight: 800, color: T.text, letterSpacing: "-0.02em" }}>
+            <span style={{ fontSize: 12, fontWeight: 800, color: pal.text, letterSpacing: "-0.02em" }}>
               {brandTitle}
             </span>
           )}
-          <span style={{ fontSize: 10.5, fontWeight: 600, color: T.textMuted }}>
+          <span style={{ fontSize: 10.5, fontWeight: 600, color: pal.textMuted }}>
             Mobile ERP
           </span>
         </div>
-        <span style={{ color: T.textDim, fontSize: 12 }}>&gt;</span>
+        <span style={{ color: pal.textDim, fontSize: 12 }}>&gt;</span>
         <div
           style={{
             height: 30,
             padding: "0 10px",
             borderRadius: 11,
-            backgroundColor: T.muted,
-            border: "1px solid rgba(255,255,255,0.06)",
+            backgroundColor: mutedBg,
+            border: `1px solid ${subtleBorder}`,
             display: "flex",
             alignItems: "center",
             gap: 6,
             fontSize: 11.5,
             fontWeight: 600,
-            color: T.textMuted,
+            color: pal.textMuted,
           }}
         >
-          <IconGrid size={13} color={T.primary} />
+          <IconGrid size={13} color={pal.primary} />
           <span>Dashboard</span>
         </div>
-        <span style={{ color: T.textDim, fontSize: 12 }}>&gt;</span>
-        <span style={{ fontSize: 12.5, fontWeight: 700, color: T.text }}>
+        <span style={{ color: pal.textDim, fontSize: 12 }}>&gt;</span>
+        <span style={{ fontSize: 12.5, fontWeight: 700, color: pal.text }}>
           {pageTitle}
         </span>
       </div>
@@ -101,9 +111,9 @@ export const VelolynxDesktopTopbar: React.FC<{
             height: 30,
             padding: "0 10px",
             borderRadius: 9,
-            backgroundColor: "rgba(59, 130, 246, 0.12)",
-            border: "1px solid rgba(59, 130, 246, 0.24)",
-            color: T.primarySoft,
+            backgroundColor: isLight ? "rgba(37, 99, 235, 0.10)" : "rgba(59, 130, 246, 0.12)",
+            border: `1px solid ${isLight ? "rgba(37, 99, 235, 0.25)" : "rgba(59, 130, 246, 0.24)"}`,
+            color: primaryText,
             fontSize: 11.5,
             fontWeight: 700,
             display: "inline-flex",
@@ -117,9 +127,9 @@ export const VelolynxDesktopTopbar: React.FC<{
             height: 30,
             padding: "0 10px",
             borderRadius: 9,
-            backgroundColor: T.muted,
-            border: "1px solid rgb(30, 41, 59)",
-            color: T.text,
+            backgroundColor: mutedBg,
+            border: `1px solid ${subtleBorder}`,
+            color: pal.text,
             fontSize: 11.5,
             fontWeight: 700,
             display: "inline-flex",
@@ -127,7 +137,7 @@ export const VelolynxDesktopTopbar: React.FC<{
             gap: 5,
           }}
         >
-          <IconGrid size={12} color={T.primary} />
+          <IconGrid size={12} color={pal.primary} />
           <span>Modul</span>
         </span>
         <span
@@ -135,9 +145,9 @@ export const VelolynxDesktopTopbar: React.FC<{
             height: 30,
             padding: "0 10px",
             borderRadius: 9,
-            backgroundColor: "rgba(14, 165, 233, 0.12)",
-            border: "1px solid rgba(56, 189, 248, 0.25)",
-            color: "#38bdf8",
+            backgroundColor: isLight ? "rgba(2, 132, 199, 0.10)" : "rgba(14, 165, 233, 0.12)",
+            border: `1px solid ${isLight ? "rgba(2, 132, 199, 0.26)" : "rgba(56, 189, 248, 0.25)"}`,
+            color: isLight ? "#0369a1" : "#38bdf8",
             fontSize: 11.5,
             fontWeight: 700,
             display: "inline-flex",
@@ -158,7 +168,7 @@ export const VelolynxDesktopTopbar: React.FC<{
             justifyContent: "center",
           }}
         >
-          <IconBell size={14} color={T.danger} />
+          <IconBell size={14} color={pal.danger} />
           <span
             style={{
               position: "absolute",
@@ -186,14 +196,16 @@ export const VelolynxDesktopTopbar: React.FC<{
             borderRadius: 9999,
             backgroundColor:
               privacyMode === "censored"
-                ? "rgba(245, 158, 11, 0.16)"
-                : T.surfaceInset,
+                ? isLight
+                  ? "rgba(245, 158, 11, 0.14)"
+                  : "rgba(245, 158, 11, 0.16)"
+                : pal.surfaceInset,
             border: `1px solid ${
               privacyMode === "censored"
-                ? "rgba(245, 158, 11, 0.35)"
-                : T.border
+                ? "rgba(217, 119, 6, 0.36)"
+                : pal.border
             }`,
-            color: privacyMode === "censored" ? T.warning : T.textMuted,
+            color: privacyMode === "censored" ? (isLight ? "#b45309" : pal.warning) : pal.textMuted,
             fontSize: 11,
             fontWeight: 700,
             display: "inline-flex",
@@ -206,8 +218,8 @@ export const VelolynxDesktopTopbar: React.FC<{
           style={{
             padding: 2,
             borderRadius: 9999,
-            backgroundColor: T.surfaceInset,
-            border: `1px solid ${T.border}`,
+            backgroundColor: pal.surfaceInset,
+            border: `1px solid ${pal.border}`,
             display: "flex",
             gap: 2,
             fontSize: 10.5,
@@ -218,13 +230,13 @@ export const VelolynxDesktopTopbar: React.FC<{
             style={{
               padding: "2px 8px",
               borderRadius: 9999,
-              backgroundColor: T.primary,
+              backgroundColor: pal.primary,
               color: "#ffffff",
             }}
           >
             ID
           </span>
-          <span style={{ padding: "2px 7px", color: T.textMuted }}>EN</span>
+          <span style={{ padding: "2px 7px", color: pal.textMuted }}>EN</span>
         </div>
       </div>
     </div>
@@ -445,7 +457,10 @@ export const VelolynxDesktopSidebar: React.FC<{
 export const VelolynxModuleSubNav: React.FC<{
   module: "wms" | "oms";
   activeHref: string;
-}> = ({ module, activeHref }) => {
+  theme?: "dark" | "light";
+}> = ({ module, activeHref, theme = "dark" }) => {
+  const isLight = theme === "light";
+  const pal = isLight ? VELOLYNX_LIGHT : T;
   const items =
     module === "wms"
       ? [
@@ -474,9 +489,9 @@ export const VelolynxModuleSubNav: React.FC<{
         gap: 8,
         padding: "6px",
         borderRadius: 18,
-        backgroundColor: T.surfaceRaised,
-        border: "1px solid rgba(255, 255, 255, 0.06)",
-        boxShadow: T.shadowRaised,
+        backgroundColor: pal.surfaceRaised,
+        border: isLight ? "1.5px solid #cbd5e1" : "1px solid rgba(255, 255, 255, 0.06)",
+        boxShadow: pal.shadowRaised,
         overflow: "hidden",
       }}
     >
@@ -488,12 +503,18 @@ export const VelolynxModuleSubNav: React.FC<{
             style={{
               padding: "8px 13px",
               borderRadius: 12,
-              backgroundColor: active ? T.primary : T.surfaceInset,
+              backgroundColor: active ? pal.primary : pal.surfaceInset,
               border: active
-                ? `1px solid ${T.primarySoft}`
-                : "1px solid rgba(255,255,255,0.05)",
-              boxShadow: active ? "0 4px 14px rgba(59,130,246,0.38)" : T.shadowInset,
-              color: active ? "#ffffff" : T.textMuted,
+                ? `1px solid ${isLight ? "#1d4ed8" : T.primarySoft}`
+                : isLight
+                  ? "1px solid #cbd5e1"
+                  : "1px solid rgba(255,255,255,0.05)",
+              boxShadow: active
+                ? isLight
+                  ? "0 4px 12px rgba(37, 99, 235, 0.30)"
+                  : "0 4px 14px rgba(59,130,246,0.38)"
+                : pal.shadowInset,
+              color: active ? "#ffffff" : pal.textMuted,
               fontFamily: DISPLAY,
               fontSize: 12,
               fontWeight: 700,

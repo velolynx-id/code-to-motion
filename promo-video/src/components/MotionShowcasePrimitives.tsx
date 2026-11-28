@@ -70,8 +70,8 @@ function toTranslucentMidTint(tint: string, alpha = 0.52): string {
 function defaultCardShadow(surfaceBg?: string, emphasized = false): string {
   if (isLightSurface(surfaceBg)) {
     return emphasized
-      ? "0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 20px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)"
-      : "0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px -2px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9)";
+      ? "0 2px 5px rgba(15, 23, 42, 0.09), 0 14px 30px -4px rgba(30, 41, 59, 0.16), 0 24px 48px -8px rgba(30, 41, 59, 0.10), inset 0 1.5px 0 #ffffff"
+      : "0 2px 4px rgba(15, 23, 42, 0.08), 0 8px 20px -3px rgba(30, 41, 59, 0.14), inset 0 1.5px 0 #ffffff";
   }
   return emphasized
     ? "0 10px 26px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06)"
@@ -698,12 +698,12 @@ export const MorphStateButton: React.FC<{
   const pillRx = Math.max(1, Math.min(borderRadius, Math.min(rectW, rectH) / 2));
 
   const lightBtn = isLightSurface(surfaceBg);
-  const dropRgb = lightBtn ? "15, 23, 42" : "0, 0, 0";
-  const dropY = (lightBtn ? 5 : 9) - (lightBtn ? 3 : 5) * pressDepth;
-  const dropBlur = (lightBtn ? 14 : 22) - (lightBtn ? 8 : 11) * pressDepth;
-  const dropAlpha = (lightBtn ? 0.08 : 0.42) - (lightBtn ? 0.03 : 0.08) * pressDepth;
+  const dropRgb = lightBtn ? "30, 41, 59" : "0, 0, 0";
+  const dropY = (lightBtn ? 6 : 9) - (lightBtn ? 4 : 5) * pressDepth;
+  const dropBlur = (lightBtn ? 16 : 22) - (lightBtn ? 9 : 11) * pressDepth;
+  const dropAlpha = (lightBtn ? 0.15 : 0.42) - (lightBtn ? 0.05 : 0.08) * pressDepth;
   const insetDark = (lightBtn ? 0.14 : 0.65) * pressDepth;
-  const insetTopHighlight = (lightBtn ? 0.90 : 0.09) * (1 - pressDepth * 0.6);
+  const insetTopHighlight = (lightBtn ? 0.95 : 0.09) * (1 - pressDepth * 0.6);
 
   const renderBeamStrokeGroup = (strokeColor: string, opacityScale: number) => (
     <g opacity={opacityScale}>
@@ -767,6 +767,7 @@ export const MorphStateButton: React.FC<{
         height,
         borderRadius,
         backgroundColor: surfaceBg,
+        border: style?.border ?? (lightBtn ? "1.5px solid #cbd5e1" : "1px solid rgba(148, 163, 184, 0.24)"),
         transform: `translate3d(${shakeX.toFixed(2)}px, ${pressTy.toFixed(2)}px, 0) scale(${totalScale.toFixed(4)})`,
         boxShadow:
           pressDepth < 0.08 && baseShadow
@@ -1164,7 +1165,7 @@ export const StackedPopupDeck: React.FC<{
               padding: "14px 20px",
               borderRadius: 16,
               backgroundColor: surfaceBg,
-              border: `1px solid ${lightDeck ? borderColor : expandT > 0.45 ? `${accent}55` : borderColor}`,
+              border: lightDeck ? `1.5px solid ${borderColor}` : `1px solid ${expandT > 0.45 ? `${accent}55` : borderColor}`,
               boxShadow: cardShadow ?? defaultCardShadow(surfaceBg, expandT > 0.45),
               transformOrigin: "center top",
               transform: `translate3d(0, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`,
@@ -1672,6 +1673,8 @@ export const DetentBottomSheet: React.FC<{
     dimProgress = prevDim + (nextDim - prevDim) * sp;
   }
 
+  const lightSheet = isLightSurface(sheetBg);
+
   return (
     <div
       style={{
@@ -1688,7 +1691,13 @@ export const DetentBottomSheet: React.FC<{
           style={{
             position: "absolute",
             inset: 0,
-            filter: dimProgress > 0.2 ? `blur(${(dimProgress * 5).toFixed(2)}px) brightness(${(1 - dimProgress * 0.35).toFixed(3)})` : undefined,
+            filter: lightSheet
+              ? dimProgress > 0.2
+                ? `blur(${(dimProgress * 3.5).toFixed(2)}px)`
+                : undefined
+              : dimProgress > 0.2
+                ? `blur(${(dimProgress * 5).toFixed(2)}px) brightness(${(1 - dimProgress * 0.35).toFixed(3)})`
+                : undefined,
           }}
         >
           {backgroundContent}
@@ -1699,7 +1708,9 @@ export const DetentBottomSheet: React.FC<{
         style={{
           position: "absolute",
           inset: 0,
-          backgroundColor: `rgba(2, 6, 23, ${(dimProgress * 0.52).toFixed(3)})`,
+          backgroundColor: lightSheet
+            ? `rgba(218, 228, 240, ${(dimProgress * 0.55).toFixed(3)})`
+            : `rgba(2, 6, 23, ${(dimProgress * 0.52).toFixed(3)})`,
           pointerEvents: "none",
         }}
       />
@@ -1712,12 +1723,12 @@ export const DetentBottomSheet: React.FC<{
           bottom: 0,
           height: currentHeight,
           backgroundColor: sheetBg,
-          borderTop: `1px solid ${borderColor}`,
-          borderLeft: `1px solid ${borderColor}`,
-          borderRight: `1px solid ${borderColor}`,
+          borderTop: `${lightSheet ? "1.5px" : "1px"} solid ${borderColor}`,
+          borderLeft: `${lightSheet ? "1.5px" : "1px"} solid ${borderColor}`,
+          borderRight: `${lightSheet ? "1.5px" : "1px"} solid ${borderColor}`,
           borderRadius: "22px 22px 0 0",
-          boxShadow: isLightSurface(sheetBg)
-            ? "0 -4px 20px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)"
+          boxShadow: lightSheet
+            ? "0 -6px 24px -2px rgba(30, 41, 59, 0.16), 0 -2px 6px rgba(15, 23, 42, 0.08), inset 0 1.5px 0 #ffffff"
             : "0 -10px 28px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06)",
           padding: "10px 20px 20px",
           boxSizing: "border-box",
@@ -1796,9 +1807,9 @@ export const RefractiveGlassTabs: React.FC<{
         height: totalH,
         borderRadius: 9999,
         backgroundColor: trackBg,
-        border: "1px solid rgba(148, 163, 184, 0.26)",
+        border: isLightSurface(trackBg) ? "1.5px solid #cbd5e1" : "1px solid rgba(148, 163, 184, 0.26)",
         boxShadow: isLightSurface(trackBg)
-          ? "inset 0 1.5px 3px rgba(15, 23, 42, 0.06), 0 1px 0 rgba(255, 255, 255, 0.85)"
+          ? "inset 0 2px 5px rgba(15, 23, 42, 0.11), 0 1px 2px rgba(255, 255, 255, 0.95)"
           : "inset 0 2px 4px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.04)",
         display: "flex",
         alignItems: "center",
@@ -1818,9 +1829,9 @@ export const RefractiveGlassTabs: React.FC<{
           borderRadius: 9999,
           backgroundColor: lensBg,
           backgroundImage: `conic-gradient(from ${glintDeg.toFixed(1)}deg, rgba(255,255,255,0.22) 0deg, ${accentColor}55 68deg, transparent 140deg, rgba(255,255,255,0.18) 260deg, transparent 360deg)`,
-          border: `1px solid ${accentColor}88`,
+          border: isLightSurface(lensBg) ? `1.5px solid ${accentColor}aa` : `1px solid ${accentColor}88`,
           boxShadow: isLightSurface(lensBg)
-            ? "0 1px 3px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)"
+            ? "0 3px 10px rgba(30, 41, 59, 0.15), 0 1px 3px rgba(15, 23, 42, 0.09), inset 0 1.5px 0 #ffffff"
             : "0 4px 12px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16)",
           transform: `scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`,
           transformOrigin: "center center",
@@ -2091,9 +2102,9 @@ export const TactileGravityDock: React.FC<{
           inset: 0,
           borderRadius: 22,
           backgroundColor: shellBg,
-          border: `1px solid ${shellBorderColor}`,
+          border: `${isLightSurface(shellBg) ? "1.5px" : "1px"} solid ${shellBorderColor}`,
           boxShadow: isLightSurface(shellBg)
-            ? "0 4px 18px -2px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95)"
+            ? "0 4px 8px rgba(15, 23, 42, 0.08), 0 14px 32px -4px rgba(30, 41, 59, 0.16), inset 0 1.5px 0 #ffffff"
             : "0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
           transform: `scaleX(${shellScaleX.toFixed(4)})`,
           transformOrigin: "center bottom",
@@ -2109,6 +2120,7 @@ export const TactileGravityDock: React.FC<{
         const liftY = -((size - itemSize) / 2);
         const scale = size / itemSize;
         const accent = item.accentColor ?? "#38bdf8";
+        const lightShell = isLightSurface(shellBg);
 
         return (
           <div
@@ -2117,16 +2129,16 @@ export const TactileGravityDock: React.FC<{
               width: itemSize,
               height: itemSize,
               borderRadius: 14,
-              backgroundColor: `${accent}24`,
-              border: `1px solid ${accent}66`,
-              color: isLightSurface(shellBg) ? "#0f172a" : "#f8fafc",
+              backgroundColor: lightShell ? `${accent}1f` : `${accent}24`,
+              border: `${lightShell ? "1.5px" : "1px"} solid ${accent}66`,
+              color: lightShell ? "#0f172a" : "#f8fafc",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               transform: `translate(${shiftX.toFixed(2)}px, ${liftY.toFixed(2)}px) scale(${scale.toFixed(4)})`,
               transformOrigin: "center bottom",
-              boxShadow: isLightSurface(shellBg)
-                ? "0 2px 6px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85)"
+              boxShadow: lightShell
+                ? "0 3px 8px rgba(30, 41, 59, 0.13), inset 0 1px 0 #ffffff"
                 : "0 4px 10px rgba(0, 0, 0, 0.30)",
             }}
           >

@@ -125,6 +125,7 @@ export const KineticVisibilityScrim: React.FC<{
   topScrimHeight?: number;
   bottomScrimHeight?: number;
   showBottomCaptionScrim?: boolean;
+  lightSurface?: boolean;
   opacity?: number;
   zIndex?: number;
 }> = ({
@@ -133,12 +134,14 @@ export const KineticVisibilityScrim: React.FC<{
   topScrimHeight,
   bottomScrimHeight,
   showBottomCaptionScrim = false,
+  lightSurface = false,
   opacity = 1,
   zIndex = 1,
 }) => {
   const resolvedTopHeight = topScrimHeight ?? (isPortrait ? 480 : 324);
   const resolvedBottomHeight = bottomScrimHeight ?? (isPortrait ? 326 : 194);
   const isTop = zone === "top-left" || zone === "top-center";
+  const scrimRgb = lightSurface ? "237,242,248" : "2,4,10";
 
   const radialStyle: React.CSSProperties =
     zone === "top-left"
@@ -149,7 +152,7 @@ export const KineticVisibilityScrim: React.FC<{
           width: "78%",
           height: "44%",
           background:
-            "radial-gradient(ellipse 92% 96% at 14% 12%, rgba(2,4,10,0.96) 0%, rgba(2,4,10,0.88) 42%, rgba(2,4,10,0.46) 70%, rgba(2,4,10,0) 100%)",
+            `radial-gradient(ellipse 92% 96% at 14% 12%, rgba(${scrimRgb},0.96) 0%, rgba(${scrimRgb},0.84) 42%, rgba(${scrimRgb},0.42) 70%, rgba(${scrimRgb},0) 100%)`,
         }
       : zone === "top-center"
         ? {
@@ -159,7 +162,7 @@ export const KineticVisibilityScrim: React.FC<{
             right: 0,
             height: isPortrait ? "30%" : "36%",
             background:
-              "radial-gradient(ellipse 95% 92% at 50% 0%, rgba(2,4,10,0.97) 0%, rgba(2,4,10,0.86) 52%, rgba(2,4,10,0.34) 78%, rgba(2,4,10,0) 100%)",
+              `radial-gradient(ellipse 95% 92% at 50% 0%, rgba(${scrimRgb},0.96) 0%, rgba(${scrimRgb},0.82) 52%, rgba(${scrimRgb},0.32) 78%, rgba(${scrimRgb},0) 100%)`,
           }
         : zone === "bottom-left"
           ? {
@@ -169,7 +172,7 @@ export const KineticVisibilityScrim: React.FC<{
               width: "78%",
               height: "44%",
               background:
-                "radial-gradient(ellipse 92% 96% at 14% 88%, rgba(2,4,10,0.96) 0%, rgba(2,4,10,0.88) 42%, rgba(2,4,10,0.46) 70%, rgba(2,4,10,0) 100%)",
+                `radial-gradient(ellipse 92% 96% at 14% 88%, rgba(${scrimRgb},0.96) 0%, rgba(${scrimRgb},0.84) 42%, rgba(${scrimRgb},0.42) 70%, rgba(${scrimRgb},0) 100%)`,
             }
           : {
               position: "absolute",
@@ -178,12 +181,12 @@ export const KineticVisibilityScrim: React.FC<{
               right: 0,
               height: isPortrait ? "34%" : "36%",
               background:
-                "radial-gradient(ellipse 95% 92% at 50% 100%, rgba(2,4,10,0.97) 0%, rgba(2,4,10,0.86) 52%, rgba(2,4,10,0.34) 78%, rgba(2,4,10,0) 100%)",
+                `radial-gradient(ellipse 95% 92% at 50% 100%, rgba(${scrimRgb},0.96) 0%, rgba(${scrimRgb},0.82) 52%, rgba(${scrimRgb},0.32) 78%, rgba(${scrimRgb},0) 100%)`,
             };
 
   return (
     <div style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex, opacity }}>
-      {/* Layer 1: Multi-stop smooth exponential vertical dark edge scrim */}
+      {/* Layer 1: Multi-stop smooth exponential vertical edge scrim */}
       <div
         style={{
           position: "absolute",
@@ -194,21 +197,21 @@ export const KineticVisibilityScrim: React.FC<{
                 top: 0,
                 height: resolvedTopHeight,
                 background:
-                  "linear-gradient(180deg, rgba(2,4,10,0.97) 0%, rgba(2,4,10,0.88) 38%, rgba(2,4,10,0.52) 68%, rgba(2,4,10,0.16) 86%, transparent 100%)",
+                  `linear-gradient(180deg, rgba(${scrimRgb},0.96) 0%, rgba(${scrimRgb},0.82) 38%, rgba(${scrimRgb},0.44) 68%, rgba(${scrimRgb},0.14) 86%, transparent 100%)`,
               }
             : {
                 bottom: 0,
                 height: resolvedBottomHeight,
                 background:
-                  "linear-gradient(0deg, rgba(2,4,10,0.97) 0%, rgba(2,4,10,0.88) 38%, rgba(2,4,10,0.52) 68%, rgba(2,4,10,0.16) 86%, transparent 100%)",
+                  `linear-gradient(0deg, rgba(${scrimRgb},0.96) 0%, rgba(${scrimRgb},0.82) 38%, rgba(${scrimRgb},0.44) 68%, rgba(${scrimRgb},0.14) 86%, transparent 100%)`,
               }),
         }}
       />
 
-      {/* Layer 2: Localized elliptical corner/dome dark vignette directly behind headline zone */}
+      {/* Layer 2: Localized elliptical corner/dome vignette directly behind headline zone */}
       <div style={radialStyle} />
 
-      {/* Layer 3: Bottom synced-caption contrast scrim */}
+      {/* Layer 3: Bottom contrast scrim */}
       {showBottomCaptionScrim && isTop ? (
         <div
           style={{
@@ -218,7 +221,7 @@ export const KineticVisibilityScrim: React.FC<{
             bottom: 0,
             height: resolvedBottomHeight,
             background:
-              "linear-gradient(0deg, rgba(2,4,10,0.96) 0%, rgba(2,4,10,0.74) 44%, rgba(2,4,10,0.22) 76%, transparent 100%)",
+              `linear-gradient(0deg, rgba(${scrimRgb},0.95) 0%, rgba(${scrimRgb},0.72) 44%, rgba(${scrimRgb},0.20) 76%, transparent 100%)`,
           }}
         />
       ) : null}
@@ -236,6 +239,7 @@ export const MaskedCinemaLine: React.FC<{
   fontSize: number;
   letterSpacingEm: number;
   accentShadow?: string;
+  lightSurface?: boolean;
   justify: "center" | "flex-start";
 }> = ({
   text,
@@ -247,6 +251,7 @@ export const MaskedCinemaLine: React.FC<{
   fontSize,
   letterSpacingEm,
   accentShadow,
+  lightSurface = false,
   justify,
 }) => {
   const words = text.split(" ");
@@ -294,9 +299,11 @@ export const MaskedCinemaLine: React.FC<{
                 fontWeight: 900,
                 letterSpacing: `${letterSpacingEm.toFixed(4)}em`,
                 color: textColor,
-                textShadow: accentShadow
-                  ? `0 2px 6px rgba(2, 4, 10, 0.98), 0 8px 24px rgba(2, 4, 10, 0.94), 0 0 32px ${accentShadow}`
-                  : "0 2px 6px rgba(2, 4, 10, 0.98), 0 8px 24px rgba(2, 4, 10, 0.94), 0 18px 46px rgba(2, 4, 10, 0.76)",
+                textShadow: lightSurface
+                  ? "0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 14px rgba(15, 23, 42, 0.08)"
+                  : accentShadow
+                    ? `0 2px 6px rgba(2, 4, 10, 0.98), 0 8px 24px rgba(2, 4, 10, 0.94), 0 0 32px ${accentShadow}`
+                    : "0 2px 6px rgba(2, 4, 10, 0.98), 0 8px 24px rgba(2, 4, 10, 0.94), 0 18px 46px rgba(2, 4, 10, 0.76)",
                 opacity: wordOpacity,
                 transform: `translate3d(0, ${yPct.toFixed(2)}%, 0) scale(${wordScale.toFixed(4)})`,
                 filter: wordBlur > 0.15 ? `blur(${wordBlur.toFixed(2)}px)` : undefined,
@@ -319,12 +326,16 @@ export const CinematicKineticText: React.FC<{
   beats: KineticBeat[];
   show?: boolean;
   showContextLead?: boolean;
+  lightSurface?: boolean;
+  scaleFactor?: number;
   fontSans?: string;
   palette?: KineticPalette;
 }> = ({
   beats,
   show = true,
   showContextLead = false,
+  lightSurface = false,
+  scaleFactor = 1,
   fontSans = "Inter, system-ui, sans-serif",
   palette = DEFAULT_KINETIC_PALETTE,
 }) => {
@@ -388,17 +399,31 @@ export const CinematicKineticText: React.FC<{
     : active.landscapeZone ?? "top-left";
   const isTop = resolvedZone === "top-left" || resolvedZone === "top-center";
 
-  const accentSolidMap: Record<KineticAccentTone, string> = {
-    primary: "#93c5fd",
-    success: "#6ee7b7",
-    danger: "#fda4af",
-    cyan: "#7dd3fc",
-  };
-  const metrics = computeProportionalKineticScale(active.line1, active.line2Accent, width, height, {
+  const accentSolidMap: Record<KineticAccentTone, string> = lightSurface
+    ? {
+        primary: "#1d4ed8",
+        success: "#047857",
+        danger: "#be123c",
+        cyan: "#0369a1",
+      }
+    : {
+        primary: "#93c5fd",
+        success: "#6ee7b7",
+        danger: "#fda4af",
+        cyan: "#7dd3fc",
+      };
+  const baseMetrics = computeProportionalKineticScale(active.line1, active.line2Accent, width, height, {
     align: isCentered ? "center" : "left",
   });
+  const clampedScale = Math.max(0.55, Math.min(1.15, scaleFactor));
+  const metrics: ProportionalKineticMetrics = {
+    ...baseMetrics,
+    headlineSize: Math.round(baseMetrics.headlineSize * clampedScale),
+    topScrimHeight: Math.round(baseMetrics.topScrimHeight * clampedScale),
+    bottomScrimHeight: Math.round(baseMetrics.bottomScrimHeight * clampedScale),
+  };
 
-  const leadFontSize = isPortrait ? 29 : 22;
+  const leadFontSize = Math.round((isPortrait ? 29 : 22) * clampedScale);
 
   return (
     <AbsoluteFill style={{ pointerEvents: "none", zIndex: 48 }}>
@@ -408,6 +433,7 @@ export const CinematicKineticText: React.FC<{
         topScrimHeight={metrics.topScrimHeight}
         bottomScrimHeight={metrics.bottomScrimHeight}
         showBottomCaptionScrim={false}
+        lightSurface={lightSurface}
         opacity={opacity * 0.98}
         zIndex={1}
       />
@@ -418,8 +444,8 @@ export const CinematicKineticText: React.FC<{
           left: isPortrait || isCentered ? metrics.safePaddingX : metrics.safePaddingX,
           right: metrics.safePaddingX,
           ...(isTop
-            ? { top: metrics.safeTop }
-            : { bottom: isPortrait ? Math.round(height * 0.145) : metrics.safeBottom + 14 }),
+            ? { top: metrics.safeTop + (lightSurface ? (isPortrait ? 30 : 28) : 0) }
+            : { bottom: isPortrait ? Math.round(height * 0.105) : metrics.safeBottom + 14 }),
           display: "flex",
           flexDirection: "column",
           alignItems: isCentered ? "center" : "flex-start",
@@ -440,8 +466,10 @@ export const CinematicKineticText: React.FC<{
               fontSize: leadFontSize,
               fontWeight: 600,
               letterSpacing: "-0.012em",
-              color: "#cbd5e1",
-              textShadow: "0 6px 20px rgba(0, 0, 0, 0.92)",
+              color: lightSurface ? "#475569" : "#cbd5e1",
+              textShadow: lightSurface
+                ? "0 1px 0 rgba(255, 255, 255, 0.9)"
+                : "0 6px 20px rgba(0, 0, 0, 0.92)",
             }}
           >
             {active.contextLead}
@@ -454,9 +482,10 @@ export const CinematicKineticText: React.FC<{
           baseDelay={0}
           fps={fps}
           fontSans={fontSans}
-          textColor="#ffffff"
+          textColor={lightSurface ? "#0f172a" : "#ffffff"}
           fontSize={metrics.headlineSize}
           letterSpacingEm={trackingEm}
+          lightSurface={lightSurface}
           justify={justify}
         />
 
@@ -470,7 +499,8 @@ export const CinematicKineticText: React.FC<{
             textColor={accentSolidMap[active.accent]}
             fontSize={metrics.headlineSize}
             letterSpacingEm={trackingEm}
-            accentShadow={tone.glow}
+            accentShadow={lightSurface ? undefined : tone.glow}
+            lightSurface={lightSurface}
             justify={justify}
           />
         </div>

@@ -15,7 +15,7 @@ import { clamp, DISPLAY, getSceneWindow, localCue, MONO, SANS, type ShowcaseAspe
 export const S01_HookAndPrivacy: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
   const isPortrait = aspect === "portrait";
   const W = getSceneWindow("S01_HookAndPrivacy");
-  const blurCue = localCue(W, "blur", 55);
+  const blurCue = Math.min(localCue(W, "blur", 42), Math.max(24, W.durationInFrames - 26));
 
   return (
     <AbsoluteFill>
@@ -93,8 +93,8 @@ export const S02_AntigravityWorkbench: React.FC<{ aspect: ShowcaseAspect }> = ({
   const frame = useCurrentFrame();
   const isPortrait = aspect === "portrait";
   const W = getSceneWindow("S02_AntigravityWorkbench");
-  const brainCue = localCue(W, "brain", 21);
-  const skillsCue = localCue(W, "skills", 102);
+  const brainCue = Math.min(localCue(W, "brain", 16), 24);
+  const skillsCue = Math.min(localCue(W, "skills", 76), Math.max(54, W.durationInFrames - 36));
 
   const scenario: IdeFocusScenario =
     frame < skillsCue - 36
@@ -189,9 +189,9 @@ export const S03_ExtremeKineticAndDiff: React.FC<{ aspect: ShowcaseAspect }> = (
   const { fps } = useVideoConfig();
   const isPortrait = aspect === "portrait";
   const W = getSceneWindow("S03_ExtremeKineticAndDiff");
-  const scrambleCue = localCue(W, "scramble", 18);
-  const rollCue = localCue(W, "roll", 54);
-  const diffCue = localCue(W, "diff", 96);
+  const scrambleCue = Math.min(localCue(W, "scramble", 14), 18);
+  const rollCue = Math.min(localCue(W, "roll", 42), Math.round(W.durationInFrames * 0.42));
+  const diffCue = Math.min(localCue(W, "diff", 72), Math.max(52, W.durationInFrames - 42));
 
   const cardIn = spring({ frame: Math.max(0, frame - 4), fps, config: { damping: 18, stiffness: 155 } });
   const activeTempoIndex = frame < rollCue ? 0 : frame < diffCue ? 1 : 2;
@@ -366,9 +366,9 @@ export const S04_ExplainNodesAndCharts: React.FC<{ aspect: ShowcaseAspect }> = (
   const frame = useCurrentFrame();
   const isPortrait = aspect === "portrait";
   const W = getSceneWindow("S04_ExplainNodesAndCharts");
-  const pulseCue = localCue(W, "pulse", 24);
-  const crosshairCue = localCue(W, "crosshair", 68);
-  const liquidCue = localCue(W, "liquid", 124);
+  const pulseCue = Math.min(localCue(W, "pulse", 18), 22);
+  const crosshairCue = Math.min(localCue(W, "crosshair", 52), Math.round(W.durationInFrames * 0.44));
+  const liquidCue = Math.min(localCue(W, "liquid", 84), Math.max(60, W.durationInFrames - 42));
 
   const chartData = [
     { label: "Sen", value: 32 },
