@@ -3,7 +3,7 @@ import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadJetBrains } from "@remotion/google-fonts/IBMPlexMono";
 import { interpolate, useCurrentFrame } from "remotion";
 import { PrivacyBlurMask } from "../components/MotionShowcasePrimitives";
-import { clamp, rupiah } from "./theme";
+import { clamp, rupiah, type ShowcaseLang } from "./theme";
 
 export const { fontFamily: INTER_FONT } = loadInter("normal", {
   weights: ["400", "500", "600", "700"],
@@ -82,13 +82,17 @@ export const AntigravityIdeStage: React.FC<{
   typedChars?: number;
   dataMode?: "real" | "mock" | "censored";
   fixApplied?: boolean;
-}> = ({ scenario, typedChars = 999, dataMode = "censored", fixApplied = false }) => {
+  lang?: ShowcaseLang;
+}> = ({ scenario, typedChars = 999, dataMode = "censored", fixApplied = false, lang = "id" }) => {
   const frame = useCurrentFrame();
   const caretOn = Math.floor(frame / 10) % 2 === 0;
+  const isEn = lang === "en";
 
   const isNaturalPrompt = scenario === "beginner-prompt";
   const promptString = isNaturalPrompt
-    ? "Buatkan video promo Mobile ERP dari source code ini, sensor data pelanggan."
+    ? isEn
+      ? "Create a Mobile ERP promo video from this source code with customer privacy masking."
+      : "Buatkan video promo Mobile ERP dari source code ini, sensor data pelanggan."
     : "Use code-to-motion --promo --regular_mode --tilt_shift_macro --data=censored --landscape";
   const visiblePrompt = promptString.slice(
     0,
@@ -355,7 +359,7 @@ export const AntigravityIdeStage: React.FC<{
             }}
           >
             <div style={{ fontSize: 11, color: AGY.textDim, marginBottom: 4, fontWeight: 600 }}>
-              {isNaturalPrompt ? "You · Prompt Santai" : "You · Dynamic Flag Mode"}
+              {isNaturalPrompt ? (isEn ? "You · Natural Prompt" : "You · Prompt Santai") : "You · Dynamic Flag Mode"}
             </div>
             <div
               style={{
@@ -429,15 +433,32 @@ export const AntigravityIdeStage: React.FC<{
               }}
             >
               <div style={{ fontSize: 13.5, lineHeight: 1.55, color: AGY.text }}>
-                Source code <span style={{ fontFamily: AGY_MONO, color: AGY.blue }}>velolynx-mobile-erp</span> diparsing
-                1:1 dari <span style={{ fontFamily: AGY_MONO }}>app-shell.tsx</span>,{" "}
-                <span style={{ fontFamily: AGY_MONO }}>product-sales-ring.tsx</span>, dan{" "}
-                <span style={{ fontFamily: AGY_MONO }}>metaball-bottom-dock.tsx</span>.
+                {isEn ? (
+                  <>
+                    Source code <span style={{ fontFamily: AGY_MONO, color: AGY.blue }}>velolynx-mobile-erp</span>{" "}
+                    parsed 1:1 from <span style={{ fontFamily: AGY_MONO }}>app-shell.tsx</span>,{" "}
+                    <span style={{ fontFamily: AGY_MONO }}>product-sales-ring.tsx</span>, and{" "}
+                    <span style={{ fontFamily: AGY_MONO }}>metaball-bottom-dock.tsx</span>.
+                  </>
+                ) : (
+                  <>
+                    Source code <span style={{ fontFamily: AGY_MONO, color: AGY.blue }}>velolynx-mobile-erp</span>{" "}
+                    diparsing 1:1 dari <span style={{ fontFamily: AGY_MONO }}>app-shell.tsx</span>,{" "}
+                    <span style={{ fontFamily: AGY_MONO }}>product-sales-ring.tsx</span>, dan{" "}
+                    <span style={{ fontFamily: AGY_MONO }}>metaball-bottom-dock.tsx</span>.
+                  </>
+                )}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
                 {[
                   { lbl: "Extract 1:1 Shell, Brand SVG, Ring & Metaball Dock", st: "Done", c: AGY.green },
-                  { lbl: "2-Layer Preflight UI/UX Audit (bug ditemukan)", st: scenario === "ui-bug-audit" && !fixApplied ? "117 items" : "Done", c: AGY.amber },
+                  {
+                    lbl: isEn
+                      ? "2-Layer Preflight UI/UX Audit (issues caught)"
+                      : "2-Layer Preflight UI/UX Audit (bug ditemukan)",
+                    st: scenario === "ui-bug-audit" && !fixApplied ? "117 items" : "Done",
+                    c: AGY.amber,
+                  },
                   { lbl: "Privacy Gate (--data=" + dataMode + ") & Local GPU", st: "Ready", c: AGY.blue },
                 ].map((step) => (
                   <div
@@ -486,7 +507,7 @@ export const AntigravityIdeStage: React.FC<{
               >
                 @velolynx-mobile-erp
               </span>
-              <span>Ketik prompt atau gunakan /command...</span>
+              <span>{isEn ? "Type a prompt or use /command..." : "Ketik prompt atau gunakan /command..."}</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ display: "flex", gap: 7, fontSize: 11.5, color: AGY.textMuted }}>
@@ -506,7 +527,7 @@ export const AntigravityIdeStage: React.FC<{
                     color: AGY.amber,
                   }}
                 >
-                  Model Rata Kanan (Pro High)
+                  {isEn ? "Frontier Reasoning (Pro High)" : "Model Rata Kanan (Pro High)"}
                 </div>
                 <div
                   style={{
@@ -603,17 +624,27 @@ export const AntigravityIdeStage: React.FC<{
                       }}
                     >
                       {fixApplied
-                        ? '+497   <button aria-label="Tutup modal" onClick={onClose}>'
+                        ? isEn
+                          ? '+497   <button aria-label="Close modal" onClick={onClose}>'
+                          : '+497   <button aria-label="Tutup modal" onClick={onClose}>'
                         : '-497   <button onClick={onClose} className="w-8 h-8">'}
                     </div>
                     <div style={{ color: AGY.textDim }}>498     &lt;X className=&quot;w-4 h-4&quot; /&gt;&lt;/button&gt;</div>
                   </div>
                 </div>
                 <div style={{ padding: "12px 14px", borderRadius: 10, backgroundColor: AGY.surface, border: `1px solid ${AGY.border}`, display: "flex", flexDirection: "column", gap: 4 }}>
-                  <div style={{ color: AGY.text, fontWeight: 600 }}>220 File UI Diperiksa:</div>
-                  <div style={{ color: AGY.amber }}>- icon-button-missing-aria: 13 temuan</div>
-                  <div style={{ color: AGY.red }}>- hardcoded-dark-backdrop (overlay): 1 temuan</div>
-                  <div style={{ color: AGY.textMuted }}>- table-missing-overflow-scroll: 12 temuan</div>
+                  <div style={{ color: AGY.text, fontWeight: 600 }}>
+                    {isEn ? "220 UI Files Audited:" : "220 File UI Diperiksa:"}
+                  </div>
+                  <div style={{ color: AGY.amber }}>
+                    {isEn ? "- icon-button-missing-aria: 13 findings" : "- icon-button-missing-aria: 13 temuan"}
+                  </div>
+                  <div style={{ color: AGY.red }}>
+                    {isEn ? "- hardcoded-dark-backdrop (overlay): 1 finding" : "- hardcoded-dark-backdrop (overlay): 1 temuan"}
+                  </div>
+                  <div style={{ color: AGY.textMuted }}>
+                    {isEn ? "- table-missing-overflow-scroll: 12 findings" : "- table-missing-overflow-scroll: 12 temuan"}
+                  </div>
                 </div>
               </>
             ) : scenario === "session-brain" ? (
@@ -630,7 +661,9 @@ export const AntigravityIdeStage: React.FC<{
                   <div>&quot;tokenReduction&quot;: <span style={{ color: AGY.green, fontWeight: 700 }}>&quot;99.8%&quot;</span></div>
                 </div>
                 <div style={{ padding: "11px 13px", borderRadius: 10, backgroundColor: AGY.surface, border: `1px solid ${AGY.border}`, fontFamily: INTER_FONT, fontSize: 12.5, color: AGY.textMuted }}>
-                  Sesi baru langsung memuat token warna, AppShell, dan blueprint UI dalam hitungan milidetik.
+                  {isEn
+                    ? "Fresh sessions load color tokens, AppShell, and 1:1 UI blueprint in milliseconds."
+                    : "Sesi baru langsung memuat token warna, AppShell, dan blueprint UI dalam hitungan milidetik."}
                 </div>
               </>
             ) : scenario === "hardware-gpu" || scenario === "auto-cleanup" || scenario === "duration-budget" || scenario === "reuse-remotion" ? (
@@ -644,7 +677,9 @@ export const AntigravityIdeStage: React.FC<{
                       <div style={{ color: AGY.blue }}>uv run render_director.py render --mode auto</div>
                       <div style={{ color: AGY.green }}>[GPU] Dedicated GPU active (ANGLE Hardware)</div>
                       <div style={{ color: AGY.green }}>[TIME] Dedicated GPU: 27.1s (vs 205s CPU)</div>
-                      <div style={{ color: AGY.textMuted }}>Speedup: 7.5x lebih cepat tanpa kuota cloud</div>
+                      <div style={{ color: AGY.textMuted }}>
+                        {isEn ? "Speedup: 7.5x faster with zero cloud quota" : "Speedup: 7.5x lebih cepat tanpa kuota cloud"}
+                      </div>
                     </>
                   ) : scenario === "auto-cleanup" ? (
                     <>

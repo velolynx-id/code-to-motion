@@ -24,14 +24,19 @@ import {
   NEU_BTN_PRIMARY,
   SANS,
   type ShowcaseAspect,
+  type ShowcaseLang,
   T,
   VELOLYNX_LIGHT,
 } from "./theme";
 
-export const S05_InventoryMacroToolbarClick: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S05_InventoryMacroToolbarClick: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const frame = useCurrentFrame();
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S05_InventoryMacroToolbarClick");
+  const isEn = lang === "en";
+  const W = getSceneWindow("S05_InventoryMacroToolbarClick", lang);
 
   const openDropCue = Math.min(localCue(W, "openDrop", 24), 28);
   const lockDropCue = Math.min(localCue(W, "lockDrop", 46), 56);
@@ -190,7 +195,7 @@ export const S05_InventoryMacroToolbarClick: React.FC<{ aspect: ShowcaseAspect }
         dx={isPortrait ? -42 : -36}
         dy={isPortrait ? -104 : -92}
         label="--scroll_pop_up"
-        sublabel="Dropdown asli di Search & Actions Bar"
+        sublabel={isEn ? "Live dropdown in Search & Actions Bar" : "Dropdown asli di Search & Actions Bar"}
         startFrame={openDropCue + 8}
         durationFrames={clickCue + 12}
       />
@@ -211,10 +216,14 @@ export const S05_InventoryMacroToolbarClick: React.FC<{ aspect: ShowcaseAspect }
   );
 };
 
-export const S06_MacroPopupAndHighlightMatrix: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S06_MacroPopupAndHighlightMatrix: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const frame = useCurrentFrame();
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S06_MacroPopupAndHighlightMatrix");
+  const isEn = lang === "en";
+  const W = getSceneWindow("S06_MacroPopupAndHighlightMatrix", lang);
 
   const popupCue = Math.min(localCue(W, "popup", 44), Math.round(W.durationInFrames * 0.40));
   const tapCue = Math.min(localCue(W, "tap", 82), Math.max(62, W.durationInFrames - 32));
@@ -249,7 +258,7 @@ export const S06_MacroPopupAndHighlightMatrix: React.FC<{ aspect: ShowcaseAspect
             rotateZ={0}
             accentBorder={T.primarySoft}
             glowColor="rgba(59, 130, 246, 0.16)"
-            annotationLabel="Sinkron Master SKU"
+            annotationLabel={isEn ? "Master SKU Sync" : "Sinkron Master SKU"}
             annotationAccent={T.cyan}
             annotationFontSize={12}
           >
@@ -336,7 +345,7 @@ export const S06_MacroPopupAndHighlightMatrix: React.FC<{ aspect: ShowcaseAspect
         dx={isPortrait ? 40 : 48}
         dy={isPortrait ? -76 : -54}
         label="--highlight-inplace"
-        sublabel="Sorotan langsung sebelum zoom"
+        sublabel={isEn ? "In-place focus before macro zoom" : "Sorotan langsung sebelum zoom"}
         startFrame={10}
         durationFrames={Math.max(40, popupCue - 6)}
       />
@@ -355,9 +364,13 @@ export const S06_MacroPopupAndHighlightMatrix: React.FC<{ aspect: ShowcaseAspect
   );
 };
 
-export const S07_DashboardCinemaAndCuts: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S07_DashboardCinemaAndCuts: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S07_DashboardCinemaAndCuts");
+  const isEn = lang === "en";
+  const W = getSceneWindow("S07_DashboardCinemaAndCuts", lang);
 
   return (
     <AbsoluteFill>
@@ -397,8 +410,8 @@ export const S07_DashboardCinemaAndCuts: React.FC<{ aspect: ShowcaseAspect }> = 
             id: "s07-context",
             startFrame: 6,
             endFrame: Math.max(40, W.durationInFrames - 6),
-            line1: "Konteks langsung terbaca.",
-            line2Accent: "Tanpa tumpukan subtitle.",
+            line1: isEn ? "Instant visual context." : "Konteks langsung terbaca.",
+            line2Accent: isEn ? "Zero subtitle clutter." : "Tanpa tumpukan subtitle.",
             accent: "cyan",
             portraitZone: "bottom-impact",
             landscapeZone: "bottom-left",
@@ -413,7 +426,7 @@ export const S07_DashboardCinemaAndCuts: React.FC<{ aspect: ShowcaseAspect }> = 
         dx={isPortrait ? 28 : 48}
         dy={isPortrait ? -52 : -36}
         label="--context · --flat_focus · --cut_scene=mix"
-        sublabel="Fokus penuh f/5.6 + judul konteks tanpa subtitle"
+        sublabel={isEn ? "Full f/5.6 focus + clean context lockup" : "Fokus penuh f/5.6 + judul konteks tanpa subtitle"}
         startFrame={16}
         durationFrames={W.durationInFrames}
       />
@@ -421,11 +434,15 @@ export const S07_DashboardCinemaAndCuts: React.FC<{ aspect: ShowcaseAspect }> = 
   );
 };
 
-export const S08_DaylightNeumorphicNotifications: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S08_DaylightNeumorphicNotifications: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S08_DaylightNeumorphicNotifications");
+  const isEn = lang === "en";
+  const W = getSceneWindow("S08_DaylightNeumorphicNotifications", lang);
 
   const expandCue = Math.min(localCue(W, "expand", 22), 26);
   const sheetCue = Math.min(localCue(W, "sheet", 56), Math.round(W.durationInFrames * 0.44));
@@ -495,8 +512,8 @@ export const S08_DaylightNeumorphicNotifications: React.FC<{ aspect: ShowcaseAsp
             id: "s08-context",
             startFrame: 4,
             endFrame: Math.max(36, W.durationInFrames - 6),
-            line1: "Mode terang tetap presisi.",
-            line2Accent: "Border & elevasi tegas.",
+            line1: isEn ? "Crisp in Light Mode." : "Mode terang tetap presisi.",
+            line2Accent: isEn ? "Defined borders & depth." : "Border & elevasi tegas.",
             accent: "primary",
             portraitZone: "top-hook",
             landscapeZone: "top-left",
@@ -704,7 +721,7 @@ export const S08_DaylightNeumorphicNotifications: React.FC<{ aspect: ShowcaseAsp
         dx={isPortrait ? 34 : 42}
         dy={isPortrait ? 46 : -44}
         label="--stacked_notifications"
-        sublabel="Border 1.5px #cbd5e1 + bayangan elevasi"
+        sublabel={isEn ? "1.5px #cbd5e1 border + layered shadow" : "Border 1.5px #cbd5e1 + bayangan elevasi"}
         lightSurface
         startFrame={expandCue + 8}
         durationFrames={W.durationInFrames}
@@ -716,7 +733,7 @@ export const S08_DaylightNeumorphicNotifications: React.FC<{ aspect: ShowcaseAsp
         dx={40}
         dy={40}
         label="--edge_blur"
-        sublabel="Gradient terang senada permukaan kartu"
+        sublabel={isEn ? "Daylight fade matched to card surface" : "Gradient terang senada permukaan kartu"}
         lightSurface
         startFrame={expandCue + 20}
         durationFrames={W.durationInFrames}
@@ -739,7 +756,7 @@ export const S08_DaylightNeumorphicNotifications: React.FC<{ aspect: ShowcaseAsp
         dx={-36}
         dy={isPortrait ? -52 : 42}
         label="--morph_button"
-        sublabel="Radius 12px + klik spring + outline comet"
+        sublabel={isEn ? "12px radius + spring click + outline comet" : "Radius 12px + klik spring + outline comet"}
         lightSurface
         startFrame={Math.max(36, morphCue - 8)}
         durationFrames={W.durationInFrames}

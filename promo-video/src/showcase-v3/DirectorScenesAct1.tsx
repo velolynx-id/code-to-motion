@@ -10,11 +10,15 @@ import {
 import { UnifiedPageCamera } from "../components/UnifiedPageCamera";
 import { AntigravityIdeStage, type IdeFocusScenario } from "./AntigravityIdeStage";
 import { CornerModeSpec, LiveAppViewport, SpatialModePin, StudioStageBackdrop } from "./RealCaseChrome";
-import { clamp, DISPLAY, getSceneWindow, localCue, MONO, SANS, type ShowcaseAspect, T } from "./theme";
+import { clamp, DISPLAY, getSceneWindow, localCue, MONO, SANS, type ShowcaseAspect, type ShowcaseLang, T } from "./theme";
 
-export const S01_HookAndPrivacy: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S01_HookAndPrivacy: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S01_HookAndPrivacy");
+  const isEn = lang === "en";
+  const W = getSceneWindow("S01_HookAndPrivacy", lang);
   const blurCue = Math.min(localCue(W, "blur", 42), Math.max(24, W.durationInFrames - 26));
 
   return (
@@ -48,8 +52,8 @@ export const S01_HookAndPrivacy: React.FC<{ aspect: ShowcaseAspect }> = ({ aspec
             id: "s01-hook",
             startFrame: 4,
             endFrame: Math.max(40, W.durationInFrames - 6),
-            line1: "Source code produkmu.",
-            line2Accent: "Jadi motion video 1:1.",
+            line1: isEn ? "Your product source code." : "Source code produkmu.",
+            line2Accent: isEn ? "Turned into 1:1 motion." : "Jadi motion video 1:1.",
             accent: "cyan",
             portraitZone: "top-hook",
             landscapeZone: "top-left",
@@ -70,7 +74,7 @@ export const S01_HookAndPrivacy: React.FC<{ aspect: ShowcaseAspect }> = ({ aspec
         dx={isPortrait ? -24 : 48}
         dy={isPortrait ? 72 : 24}
         label="--kinetic_scrim · --promo --promotion"
-        sublabel="Scrim gelap + reveal per baris"
+        sublabel={isEn ? "Dark scrim + per-line reveal" : "Scrim gelap + reveal per baris"}
         startFrame={14}
         durationFrames={W.durationInFrames}
       />
@@ -81,7 +85,7 @@ export const S01_HookAndPrivacy: React.FC<{ aspect: ShowcaseAspect }> = ({ aspec
         dx={isPortrait ? 42 : 46}
         dy={isPortrait ? 86 : 62}
         label="--privacy_blur · --mock_data · --real_data"
-        sublabel="Masking otomatis data sensitif tenant"
+        sublabel={isEn ? "Auto-masks sensitive tenant data" : "Masking otomatis data sensitif tenant"}
         startFrame={blurCue}
         durationFrames={W.durationInFrames}
       />
@@ -89,10 +93,14 @@ export const S01_HookAndPrivacy: React.FC<{ aspect: ShowcaseAspect }> = ({ aspec
   );
 };
 
-export const S02_AntigravityWorkbench: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S02_AntigravityWorkbench: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const frame = useCurrentFrame();
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S02_AntigravityWorkbench");
+  const isEn = lang === "en";
+  const W = getSceneWindow("S02_AntigravityWorkbench", lang);
   const brainCue = Math.min(localCue(W, "brain", 16), 24);
   const skillsCue = Math.min(localCue(W, "skills", 76), Math.max(54, W.durationInFrames - 36));
 
@@ -139,7 +147,7 @@ export const S02_AntigravityWorkbench: React.FC<{ aspect: ShowcaseAspect }> = ({
         tiltShiftDof={false}
         breathingAmplitude={0.35}
       >
-        <AntigravityIdeStage scenario={scenario} typedChars={180} dataMode="censored" fixApplied />
+        <AntigravityIdeStage scenario={scenario} typedChars={180} dataMode="censored" fixApplied lang={lang} />
       </UnifiedPageCamera>
 
       <CornerModeSpec
@@ -154,7 +162,7 @@ export const S02_AntigravityWorkbench: React.FC<{ aspect: ShowcaseAspect }> = ({
         dx={isPortrait ? 40 : 34}
         dy={isPortrait ? -248 : 88}
         label="--session_brain"
-        sublabel="Ringkasan route & token CSS ter-cache"
+        sublabel={isEn ? "Cached routes & CSS tokens" : "Ringkasan route & token CSS ter-cache"}
         startFrame={brainCue}
         durationFrames={W.durationInFrames}
       />
@@ -165,7 +173,7 @@ export const S02_AntigravityWorkbench: React.FC<{ aspect: ShowcaseAspect }> = ({
         dx={isPortrait ? -30 : 38}
         dy={isPortrait ? 165 : 54}
         label="--preflight_ui_audit"
-        sublabel="Deteksi dini overlap & raw native inputs"
+        sublabel={isEn ? "Early overlap & native input checks" : "Deteksi dini overlap & raw native inputs"}
         startFrame={Math.max(36, brainCue + 22)}
         durationFrames={W.durationInFrames}
       />
@@ -176,7 +184,7 @@ export const S02_AntigravityWorkbench: React.FC<{ aspect: ShowcaseAspect }> = ({
         dx={isPortrait ? -40 : -36}
         dy={isPortrait ? -300 : 72}
         label="--reuse_skills · --reuse_remotion"
-        sublabel="Tanpa unduh ulang binary maupun skill lokal"
+        sublabel={isEn ? "Zero redundant binary or skill downloads" : "Tanpa unduh ulang binary maupun skill lokal"}
         startFrame={skillsCue}
         durationFrames={W.durationInFrames}
       />
@@ -184,11 +192,15 @@ export const S02_AntigravityWorkbench: React.FC<{ aspect: ShowcaseAspect }> = ({
   );
 };
 
-export const S03_ExtremeKineticAndDiff: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S03_ExtremeKineticAndDiff: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S03_ExtremeKineticAndDiff");
+  const isEn = lang === "en";
+  const W = getSceneWindow("S03_ExtremeKineticAndDiff", lang);
   const scrambleCue = Math.min(localCue(W, "scramble", 14), 18);
   const rollCue = Math.min(localCue(W, "roll", 42), Math.round(W.durationInFrames * 0.42));
   const diffCue = Math.min(localCue(W, "diff", 72), Math.max(52, W.durationInFrames - 42));
@@ -196,9 +208,9 @@ export const S03_ExtremeKineticAndDiff: React.FC<{ aspect: ShowcaseAspect }> = (
   const cardIn = spring({ frame: Math.max(0, frame - 4), fps, config: { damping: 18, stiffness: 155 } });
   const activeTempoIndex = frame < rollCue ? 0 : frame < diffCue ? 1 : 2;
   const tempos = [
-    { flag: "--slow_mode", bpm: "96 BPM", desc: "Tutorial & langkah detail" },
-    { flag: "--regular_mode", bpm: "120 BPM", desc: "Pacing pemasaran standar" },
-    { flag: "--extream_mode", bpm: "142 BPM", desc: "Cut cepat 10f & kinetic punch" },
+    { flag: "--slow_mode", bpm: "96 BPM", desc: isEn ? "Step-by-step tutorials" : "Tutorial & langkah detail" },
+    { flag: "--regular_mode", bpm: "120 BPM", desc: isEn ? "Balanced product marketing" : "Pacing pemasaran standar" },
+    { flag: "--extream_mode", bpm: "142 BPM", desc: isEn ? "Tight 10f cuts & kinetic punch" : "Cut cepat 10f & kinetic punch" },
   ];
 
   return (
@@ -243,7 +255,7 @@ export const S03_ExtremeKineticAndDiff: React.FC<{ aspect: ShowcaseAspect }> = (
             </div>
             <KineticTextFX
               variant="scramble"
-              text="Omzet Sinkron: Rp 48.750.000"
+              text={isEn ? "Synced Revenue: Rp 48.750.000" : "Omzet Sinkron: Rp 48.750.000"}
               startFrame={scrambleCue}
               durationFrames={26}
               accentColor={T.cyan}
@@ -259,7 +271,7 @@ export const S03_ExtremeKineticAndDiff: React.FC<{ aspect: ShowcaseAspect }> = (
             </div>
             <KineticTextFX
               variant="roll3d"
-              text="186 Varian Gudang Terpetakan"
+              text={isEn ? "186 Warehouse Variants Mapped" : "186 Varian Gudang Terpetakan"}
               startFrame={rollCue}
               durationFrames={24}
               accentColor={T.primarySoft}
@@ -275,8 +287,8 @@ export const S03_ExtremeKineticAndDiff: React.FC<{ aspect: ShowcaseAspect }> = (
             </div>
             <KineticTextFX
               variant="diff"
-              previousText="Render Manual CPU"
-              text="GPU Lokal · 27,1 Detik"
+              previousText={isEn ? "Manual CPU Render" : "Render Manual CPU"}
+              text={isEn ? "Local GPU · 27.1s" : "GPU Lokal · 27,1 Detik"}
               startFrame={diffCue}
               durationFrames={28}
               accentColor={T.success}
@@ -362,21 +374,33 @@ export const S03_ExtremeKineticAndDiff: React.FC<{ aspect: ShowcaseAspect }> = (
   );
 };
 
-export const S04_ExplainNodesAndCharts: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S04_ExplainNodesAndCharts: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const frame = useCurrentFrame();
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S04_ExplainNodesAndCharts");
+  const isEn = lang === "en";
+  const W = getSceneWindow("S04_ExplainNodesAndCharts", lang);
   const pulseCue = Math.min(localCue(W, "pulse", 18), 22);
   const crosshairCue = Math.min(localCue(W, "crosshair", 52), Math.round(W.durationInFrames * 0.44));
   const liquidCue = Math.min(localCue(W, "liquid", 84), Math.max(60, W.durationInFrames - 42));
 
-  const chartData = [
-    { label: "Sen", value: 32 },
-    { label: "Sel", value: 44 },
-    { label: "Rab", value: 39 },
-    { label: "Kam", value: 58 },
-    { label: "Jum", value: 74 },
-  ];
+  const chartData = isEn
+    ? [
+        { label: "Mon", value: 32 },
+        { label: "Tue", value: 44 },
+        { label: "Wed", value: 39 },
+        { label: "Thu", value: 58 },
+        { label: "Fri", value: 74 },
+      ]
+    : [
+        { label: "Sen", value: 32 },
+        { label: "Sel", value: 44 },
+        { label: "Rab", value: 39 },
+        { label: "Kam", value: 58 },
+        { label: "Jum", value: 74 },
+      ];
 
   const barRatio = interpolate(frame, [20, 72], [0, 1], clamp);
 
@@ -421,10 +445,10 @@ export const S04_ExplainNodesAndCharts: React.FC<{ aspect: ShowcaseAspect }> = (
             fontFamily={SANS}
             activeNodeId={frame < crosshairCue ? "sku" : "finance"}
             nodes={[
-              { id: "api", xPct: 18, yPct: 30, label: "Marketplace API", subtitle: "Sync Resmi", accentColor: T.shopee },
+              { id: "api", xPct: 18, yPct: 30, label: "Marketplace API", subtitle: isEn ? "Official Sync" : "Sync Resmi", accentColor: T.shopee },
               { id: "sku", xPct: 52, yPct: 24, label: "Master SKU", subtitle: "Barcode 82EBS", accentColor: T.cyan },
-              { id: "hpp", xPct: 36, yPct: 72, label: "Valuasi HPP", subtitle: "Isolasi Gudang", accentColor: T.violet },
-              { id: "finance", xPct: 78, yPct: 68, label: "Laba Bersih", subtitle: "Settlement 100%", accentColor: T.success },
+              { id: "hpp", xPct: 36, yPct: 72, label: isEn ? "HPP Valuation" : "Valuasi HPP", subtitle: isEn ? "Isolated Stock" : "Isolasi Gudang", accentColor: T.violet },
+              { id: "finance", xPct: 78, yPct: 68, label: isEn ? "Net Profit" : "Laba Bersih", subtitle: "Settlement 100%", accentColor: T.success },
             ]}
             edges={[
               { from: "api", to: "sku", label: "Order ID", color: T.cyan, activeAtFrame: pulseCue },
@@ -436,8 +460,8 @@ export const S04_ExplainNodesAndCharts: React.FC<{ aspect: ShowcaseAspect }> = (
 
         <div style={{ display: "flex", flexDirection: "column", gap: isPortrait ? 18 : 20 }}>
           <ChartCrosshairLens
-            title="Tren Escrow Marketplace"
-            unitLabel="Mingguan (Rp Jt)"
+            title={isEn ? "Marketplace Escrow Trend" : "Tren Escrow Marketplace"}
+            unitLabel={isEn ? "Weekly (Rp M)" : "Mingguan (Rp Jt)"}
             valuePrefix="Rp "
             data={chartData}
             startFrame={crosshairCue - 18}
@@ -460,10 +484,10 @@ export const S04_ExplainNodesAndCharts: React.FC<{ aspect: ShowcaseAspect }> = (
             }}
           >
             <LiquidMetricCard
-              label="Margin Kanal"
-              value="28,4%"
+              label={isEn ? "Channel Margin" : "Margin Kanal"}
+              value={isEn ? "28.4%" : "28,4%"}
               fillPercent={74}
-              sublabel="Net escrow terverifikasi"
+              sublabel={isEn ? "Verified net escrow" : "Net escrow terverifikasi"}
               startFrame={liquidCue - 24}
               durationFrames={56}
               accentColor={T.success}
@@ -492,7 +516,7 @@ export const S04_ExplainNodesAndCharts: React.FC<{ aspect: ShowcaseAspect }> = (
             >
               <div>
                 <div style={{ fontSize: 12.5, fontWeight: 600, color: T.textMuted }}>
-                  Total Pendapatan
+                  {isEn ? "Total Revenue" : "Total Pendapatan"}
                 </div>
                 <div style={{ fontFamily: MONO, fontSize: isPortrait ? 24 : 26, fontWeight: 700, color: T.text, marginTop: 6 }}>
                   <AnimatedNumber value={48750000} from={12400000} startFrame={16} durationFrames={54} prefix="Rp " />

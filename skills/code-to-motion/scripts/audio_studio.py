@@ -217,7 +217,7 @@ def normalize_gemini_director_prompt(
 ) -> str:
     """Preserves full language/accent direction on pro/flash Gemini TTS without prompt leak."""
     tone_clean = (tone or "cheerful").strip()
-    if "lite" in model.lower():
+    if "lite" in model.lower() or "3.8-flash-tts" in model.lower():
         return ""
     base = (director_prompt or "").strip()
     if not base:
@@ -268,7 +268,7 @@ def synthesize_gemini_clip(
 
         for attempt in range(1, 5):
             if minimal_prompt_override:
-                full_prompt = f"Read ONLY this line naturally in Indonesian:\n\n{text.strip()}"
+                full_prompt = text.strip()
             elif active_prompt.strip():
                 full_prompt = active_prompt.rstrip() + "\n\n" + text.strip()
             else:

@@ -18,6 +18,7 @@ export const { fontFamily: MONO } = loadMono("normal", {
 });
 
 export type ShowcaseAspect = "landscape" | "portrait";
+export type ShowcaseLang = "id" | "en";
 
 /**
  * Exact `.dark` surface & Neumorphic elevation tokens from Velolynx (`src/app/globals.css`).
@@ -104,16 +105,32 @@ import {
   type SceneWindowSpec,
   type VoiceoverSceneClip,
 } from "./voiceoverManifest.generated";
+import {
+  MASTER_FPS as MASTER_FPS_EN,
+  MASTER_TOTAL_FRAMES as MASTER_TOTAL_FRAMES_EN,
+  SCENE_WINDOWS as SCENE_WINDOWS_EN,
+  VOICEOVER_CLIPS as VOICEOVER_CLIPS_EN,
+} from "./voiceoverManifestEn.generated";
 
 export const FPS = MASTER_FPS;
 export const TOTAL_FRAMES = MASTER_TOTAL_FRAMES;
+export const FPS_EN = MASTER_FPS_EN;
+export const TOTAL_FRAMES_EN = MASTER_TOTAL_FRAMES_EN;
 
-export { SCENE_WINDOWS, VOICEOVER_CLIPS, type SceneWindowSpec, type VoiceoverSceneClip };
+export {
+  SCENE_WINDOWS,
+  SCENE_WINDOWS_EN,
+  VOICEOVER_CLIPS,
+  VOICEOVER_CLIPS_EN,
+  type SceneWindowSpec,
+  type VoiceoverSceneClip,
+};
 
-export function getSceneWindow(sceneKey: string): SceneWindowSpec {
-  const win = SCENE_WINDOWS[sceneKey];
+export function getSceneWindow(sceneKey: string, lang: ShowcaseLang = "id"): SceneWindowSpec {
+  const map = lang === "en" ? SCENE_WINDOWS_EN : SCENE_WINDOWS;
+  const win = map[sceneKey];
   if (!win) {
-    throw new Error(`Unknown director scene window: ${sceneKey}`);
+    throw new Error(`Unknown director scene window (${lang}): ${sceneKey}`);
   }
   return win;
 }

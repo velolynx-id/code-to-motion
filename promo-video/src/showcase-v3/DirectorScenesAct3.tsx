@@ -22,21 +22,28 @@ import { S10LogoAndCtaOutro } from "./S10LogoAndCtaOutro";
 import {
   DISPLAY,
   FPS,
+  FPS_EN,
   getSceneWindow,
   localCue,
   MONO,
   SANS,
   type ShowcaseAspect,
+  type ShowcaseLang,
   T,
   TOTAL_FRAMES,
+  TOTAL_FRAMES_EN,
   VELOLYNX_LIGHT,
 } from "./theme";
 
-export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S09_NavigationTabsAndDock");
+  const isEn = lang === "en";
+  const W = getSceneWindow("S09_NavigationTabsAndDock", lang);
 
   const tabCue = Math.min(localCue(W, "tab", 20), 26);
   const stackCue = Math.min(localCue(W, "stack", 52), Math.round(W.durationInFrames * 0.44));
@@ -151,8 +158,8 @@ export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = (
             id: "s09-context",
             startFrame: 4,
             endFrame: Math.max(36, W.durationInFrames - 6),
-            line1: "Navigasi & dock responsif.",
-            line2Accent: "Tajam di tema terang.",
+            line1: isEn ? "Responsive tabs & dock." : "Navigasi & dock responsif.",
+            line2Accent: isEn ? "Sharp on daylight UI." : "Tajam di tema terang.",
             accent: "cyan",
             portraitZone: "top-hook",
             landscapeZone: "top-left",
@@ -315,17 +322,41 @@ export const S09_NavigationTabsAndDock: React.FC<{ aspect: ShowcaseAspect }> = (
   );
 };
 
-export const S10_CarouselFanAndGlobe: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S10_CarouselFanAndGlobe: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S10_CarouselFanAndGlobe");
+  const isEn = lang === "en";
+  const W = getSceneWindow("S10_CarouselFanAndGlobe", lang);
   const fanCue = Math.min(localCue(W, "fan", 26), Math.round(W.durationInFrames * 0.32));
   const orbitCue = Math.min(localCue(W, "orbit", 66), Math.max(48, W.durationInFrames - 36));
 
   const ringItems = [
-    { id: "r1", title: "Inventory SKU", subtitle: "Barcode 82EBS · Rak B2", val: "186 Varian" },
-    { id: "r2", title: "Escrow Shopee", subtitle: "Rekonsiliasi API resmi", val: "Rp 48,7 Jt" },
-    { id: "r3", title: "Valuasi HPP", subtitle: "Isolasi biaya produksi", val: "Rp 64.500" },
-    { id: "r4", title: "Multi-Tenant", subtitle: "Skema terisolasi per toko", val: "100% Aman" },
+    {
+      id: "r1",
+      title: "Inventory SKU",
+      subtitle: isEn ? "Barcode 82EBS · Rack B2" : "Barcode 82EBS · Rak B2",
+      val: isEn ? "186 Variants" : "186 Varian",
+    },
+    {
+      id: "r2",
+      title: "Escrow Shopee",
+      subtitle: isEn ? "Official API sync" : "Rekonsiliasi API resmi",
+      val: isEn ? "100% Matched" : "Rp 48,7 Jt",
+    },
+    {
+      id: "r3",
+      title: isEn ? "HPP Valuation" : "Valuasi HPP",
+      subtitle: isEn ? "Isolated production cost" : "Isolasi biaya produksi",
+      val: "Rp 64.500",
+    },
+    {
+      id: "r4",
+      title: "Multi-Tenant",
+      subtitle: isEn ? "Isolated schema per store" : "Skema terisolasi per toko",
+      val: isEn ? "100% Isolated" : "100% Aman",
+    },
   ].map((card) => ({
     id: card.id,
     title: card.title,
@@ -448,7 +479,7 @@ export const S10_CarouselFanAndGlobe: React.FC<{ aspect: ShowcaseAspect }> = ({ 
             features={[
               { id: "g1", label: "Inventory", accentColor: T.cyan, icon: <IconBox size={18} color={T.cyan} /> },
               { id: "g2", label: "Marketplace", accentColor: T.shopee, icon: <IconStore size={18} color={T.shopee} /> },
-              { id: "g3", label: "Keuangan", accentColor: T.success, icon: <IconWallet size={18} color={T.success} /> },
+              { id: "g3", label: isEn ? "Finance" : "Keuangan", accentColor: T.success, icon: <IconWallet size={18} color={T.success} /> },
             ]}
           />
         </div>
@@ -487,11 +518,17 @@ export const S10_CarouselFanAndGlobe: React.FC<{ aspect: ShowcaseAspect }> = ({ 
   );
 };
 
-export const S11_Mobile3DSwipesAndGpu: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
+export const S11_Mobile3DSwipesAndGpu: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
   const frame = useCurrentFrame();
   const isPortrait = aspect === "portrait";
-  const W = getSceneWindow("S11_Mobile3DSwipesAndGpu");
-  const durationSecLabel = Math.round(TOTAL_FRAMES / Math.max(1, FPS));
+  const isEn = lang === "en";
+  const W = getSceneWindow("S11_Mobile3DSwipesAndGpu", lang);
+  const durationSecLabel = Math.round(
+    (isEn ? TOTAL_FRAMES_EN : TOTAL_FRAMES) / Math.max(1, isEn ? FPS_EN : FPS),
+  );
 
   const swipeCue = Math.min(localCue(W, "swipe", 30), Math.round(W.durationInFrames * 0.34));
   const tapBtnCue = Math.min(localCue(W, "tapBtn", 72), Math.max(58, W.durationInFrames - 34));
@@ -581,10 +618,12 @@ export const S11_Mobile3DSwipesAndGpu: React.FC<{ aspect: ShowcaseAspect }> = ({
         }}
       >
         <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 24 : 28, fontWeight: 800, color: T.text }}>
-          Render Lokal GPU &amp; Bebas Residu
+          {isEn ? "Local GPU Render & Zero Residue" : "Render Lokal GPU & Bebas Residu"}
         </div>
         <div style={{ fontSize: 14.5, color: T.textMuted, lineHeight: 1.55 }}>
-          Komposisi 16:9 dan 9:16 dirender lokal dengan akselerasi GPU ANGLE tanpa membakar kuota cloud, lalu cache sementara dibersihkan otomatis.
+          {isEn
+            ? "16:9 and 9:16 compositions render locally with ANGLE GPU acceleration and zero cloud quota burn, followed by automatic temp cache cleanup."
+            : "Komposisi 16:9 dan 9:16 dirender lokal dengan akselerasi GPU ANGLE tanpa membakar kuota cloud, lalu cache sementara dibersihkan otomatis."}
         </div>
 
         <div
@@ -639,8 +678,11 @@ export const S11_Mobile3DSwipesAndGpu: React.FC<{ aspect: ShowcaseAspect }> = ({
   );
 };
 
-export const S12_BetaOutroAndCta: React.FC<{ aspect: ShowcaseAspect }> = ({ aspect }) => {
-  const W = getSceneWindow("S12_BetaOutroAndCta");
+export const S12_BetaOutroAndCta: React.FC<{ aspect: ShowcaseAspect; lang?: ShowcaseLang }> = ({
+  aspect,
+  lang = "id",
+}) => {
+  const W = getSceneWindow("S12_BetaOutroAndCta", lang);
   const pressCue = Math.min(localCue(W, "press", 68), Math.max(54, W.durationInFrames - 44));
 
   return (
@@ -651,7 +693,7 @@ export const S12_BetaOutroAndCta: React.FC<{ aspect: ShowcaseAspect }> = ({ aspe
         aspect={aspect}
         durationFrames={W.durationInFrames}
       />
-      <S10LogoAndCtaOutro aspect={aspect} pressFrame={pressCue} />
+      <S10LogoAndCtaOutro aspect={aspect} pressFrame={pressCue} lang={lang} />
     </AbsoluteFill>
   );
 };

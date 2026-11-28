@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { CodeToMotionLogo } from "../components/CodeToMotionLogo";
 import { BorderBeamCard, MorphStateButton } from "../components/MotionShowcasePrimitives";
-import { DISPLAY, MONO, SANS, type ShowcaseAspect, T } from "./theme";
+import { DISPLAY, MONO, SANS, type ShowcaseAspect, type ShowcaseLang, T } from "./theme";
 
 const StarVectorIcon: React.FC<{ size?: number }> = ({ size = 26 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-label="GitHub Star">
@@ -30,10 +30,12 @@ const CendolCupIcon: React.FC<{ size?: number }> = ({ size = 26 }) => (
 export const S10LogoAndCtaOutro: React.FC<{
   aspect: ShowcaseAspect;
   pressFrame?: number;
-}> = ({ aspect, pressFrame = 92 }) => {
+  lang?: ShowcaseLang;
+}> = ({ aspect, pressFrame = 92, lang = "id" }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const isPortrait = aspect === "portrait";
+  const isEn = lang === "en";
 
   const logoIn = spring({ frame: Math.max(0, frame - 6), fps, config: { damping: 16, stiffness: 145 } });
   const cardsIn = spring({ frame: Math.max(0, frame - 26), fps, config: { damping: 17, stiffness: 155 } });
@@ -82,7 +84,9 @@ export const S10LogoAndCtaOutro: React.FC<{
             v1.0.0-beta · github.com/velolynx-id/code-to-motion
           </div>
           <div style={{ fontSize: isPortrait ? 16 : 18.5, color: T.textMuted, marginTop: 6, fontWeight: 500 }}>
-            Terbuka untuk PR, isu, dan kontribusi motion template.
+            {isEn
+              ? "Open for PRs, issues, and motion template contributions."
+              : "Terbuka untuk PR, isu, dan kontribusi motion template."}
           </div>
         </div>
       </div>
@@ -116,7 +120,7 @@ export const S10LogoAndCtaOutro: React.FC<{
               </div>
               <div>
                 <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 19 : 20.5, fontWeight: 800, color: T.text }}>
-                  Kasih Bintang &amp; Kontribusi
+                  {isEn ? "Star & Contribute" : "Kasih Bintang & Kontribusi"}
                 </div>
                 <div style={{ fontFamily: MONO, fontSize: 13.5, fontWeight: 600, color: T.cyan, marginTop: 4, whiteSpace: "nowrap" }}>
                   github.com/velolynx-id/code-to-motion
@@ -146,15 +150,15 @@ export const S10LogoAndCtaOutro: React.FC<{
               </div>
               <div>
                 <div style={{ fontFamily: DISPLAY, fontSize: isPortrait ? 19 : 20, fontWeight: 800, color: T.text }}>
-                  Traktir Segelas Cendol
+                  {isEn ? "Treat a Cup of Cendol" : "Traktir Segelas Cendol"}
                 </div>
                 <div style={{ fontFamily: MONO, fontSize: 13.5, color: T.success, marginTop: 4, whiteSpace: "nowrap" }}>
-                  Link donasi tersedia di repo GitHub
+                  {isEn ? "Support link in the GitHub README" : "Link donasi tersedia di repo GitHub"}
                 </div>
               </div>
             </div>
             <div style={{ fontFamily: MONO, fontSize: 12, fontWeight: 600, color: T.textMuted, whiteSpace: "nowrap", flexShrink: 0 }}>
-              Sukarela
+              {isEn ? "Optional" : "Sukarela"}
             </div>
           </div>
         </BorderBeamCard>
@@ -186,9 +190,9 @@ export const S10LogoAndCtaOutro: React.FC<{
           Use code-to-motion --promo --regular_mode --landscape
         </div>
         <MorphStateButton
-          idleLabel="Salin Prompt"
-          loadingLabel="Menyalin..."
-          successLabel="Prompt Tersalin"
+          idleLabel={isEn ? "Copy Prompt" : "Salin Prompt"}
+          loadingLabel={isEn ? "Copying..." : "Menyalin..."}
+          successLabel={isEn ? "Prompt Copied" : "Prompt Tersalin"}
           pressFrame={pressFrame}
           loadingFrames={26}
           glowRing
