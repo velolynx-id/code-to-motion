@@ -14,7 +14,7 @@ uv run scripts/session_brain.py copy-templates --project-dir <remotion-dir> --de
   - `FocusCard3D`: `{ enterFrame, blurOutFrame, width, surfaceBg, rotateX, rotateY, rotateZ, accentBorder, glowColor, annotationLabel, annotationAccent, annotationFontSize, children }`
   - `RimSweep`: `{ startFrame, durationFrames, accent }`
 - **`CinematicKineticText.tsx`**
-  - `CinematicKineticText`: `{ beats: KineticBeat[], show=true, showContextLead=false, fontSans, palette }`
+  - `CinematicKineticText`: `{ beats: KineticBeat[], show=true, showContextLead=false, lightSurface=false, scaleFactor=1, fontSans, palette }`
   - `KineticBeat`: `{ id, startFrame, endFrame, contextLead?, line1, line2Accent, accent: "primary"|"success"|"danger"|"cyan", portraitZone: "top-hook"|"bottom-impact", landscapeZone?, align? }`
   - `computeProportionalKineticScale(line1, line2, width, height, { align? })`
 - **`SyncedCaptionOverlay.tsx`**
@@ -39,7 +39,7 @@ uv run scripts/session_brain.py copy-templates --project-dir <remotion-dir> --de
   - `MobileContextSwitcher`: `{ mode: "swipe_action" | "swipe_use_button", panels: Array<{ id, label, buttonLabel?, accentColor?, content }>, switchFrames, transitionFrames?, motionCurve?, touchEffects?, accentColor?, surfaceBg?, borderColor?, showFingerIndicator?, height?, fontFamily?, bleedFullScreen?, switcherBottomOffset? }`
 - **`SlideAndStackChoreography.tsx`**
   - `SlideFocusDeck`: `{ slides: ReactNode[], switchFrames, direction?, transitionFrames?, motionCurve?, fStop?, slideDistance?, tiltDeg?, width?, height?, borderRadius? }`
-  - `StackingProductDeck`: `{ cards: ReactNode[], switchFrames, transitionFrames?, motionCurve?, fStop?, maxVisibleBehind?, stackOffsetY?, stackScaleStep?, width?, height? }`
+  - `StackingProductDeck`: `{ cards: ReactNode[], switchFrames, transitionFrames?, motionCurve?, fStop?, maxVisibleBehind?, stackOffsetY?, stackScaleStep?, preserveBrightness=false, width?, height? }`
 - **`Gallery3DMotion.tsx`**
   - `Gallery3DMotion`: `{ centerContent, features: Array<{ id, label, subtitle?, accentColor?, glowColor?, icon }>, explodeFrame, focusIndex?, orbitSpeedDegPerFrame?, orbitRadiusX?, orbitRadiusY?, orbitTiltDeg?, fStop?, cameraAngle?, width, height, cardWidth? }`
 - **`DataAndSynergyMotion.tsx`**
@@ -58,4 +58,4 @@ uv run scripts/session_brain.py copy-templates --project-dir <remotion-dir> --de
 - `MOTION_SHOWCASE_MODES` & `resolveMotionShowcaseMode(rawFlag)`
 
 ## Studio Audio CLI ([audio_studio.py](../scripts/audio_studio.py))
-- `build --provider foley|edge|elevenlabs|openai|local|custom-wav|gemini --tight-pack`: `foley` synthesizes clean UI micro-foley (`tactile_click`, `soft_pop`, `glass_tick`, `confirm_chime`) with `enableMusic: false` and `enableTransitionWhoosh: false`, exporting deterministic `SCENE_WINDOWS`, `cueFrames` (via `cueSec`), and optional `captionText`. Speech providers default to `edgeRate: "+0%"` and vocal presence EQ `+0.8 dB`.
+- `build --provider foley|edge|elevenlabs|openai|local|custom-wav|gemini --tight-pack`: `foley` synthesizes clean UI micro-foley (`tactile_click`, `soft_pop`, `glass_tick`, `confirm_chime`) with `enableMusic: false` and `enableTransitionWhoosh: false`; `gemini` prioritizes `gemini-3.1-flash-tts-preview` / `2.5-flash-preview-tts` / `3.8-flash-tts` at `1.000x` speed (plus WAV/C2PA chunk stripping), and `edge` keeps natural `edgeRate: "+0%"` + vocal presence EQ `+0.8 dB`, all exporting deterministic `SCENE_WINDOWS`, `cueFrames` (via `cueSec`), and optional `captionText`.

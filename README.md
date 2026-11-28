@@ -1,12 +1,13 @@
 # `code-to-motion` (Motion From Your Code)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
-[![Version: v1.0.0-beta](https://img.shields.io/badge/Version-v1.0.0--beta-f59e0b?style=flat-square)](#contributing)
+[![Version: v1.0.0-beta](https://img.shields.io/badge/Version-v1.0.0--beta-f59e0b?style=flat-square)](#10-contributing)
 [![Remotion 4.x](https://img.shields.io/badge/Remotion-4.x-0ea5e9?style=flat-square)](https://www.remotion.dev/)
 [![Node 20+](https://img.shields.io/badge/Node.js-20%2B-10b981?style=flat-square)](https://nodejs.org/)
 [![Open Source Beta](https://img.shields.io/badge/Open%20Source-Public%20Beta-22d3ee?style=flat-square)](#8-support--contributions)
+[![Traktir Cendol via Trakteer](https://img.shields.io/badge/Traktir%20Cendol-Trakteer-be1e2d?style=flat-square)](https://teer.id/velolynx)
 
-> **Public Beta (`v1.0.0-beta`) - Open for Contributions**: `code-to-motion` runs at Enterprise Motion Director standard across its beat-locked audio/foley studio (`--tight-pack`, `--provider foley`), deep macro 3D camera rigs, zero-full-beam outline primitives, anti-slop UI enforcement, preflight UI/UX audit rules, and session optimization tools. Pull requests, bug reports, and new template ideas are warmly welcomed. See [Contributing](#10-contributing).
+> **Public Beta (`v1.0.0-beta`) - Open for Contributions**: `code-to-motion` runs at Enterprise Motion Director standard across its beat-locked `1.000x` voiceover & foley studio (`--tight-pack`, `--provider gemini` / `edge` / `foley`), video-calibrated Light Mode (`:root`) Neumorphic elevation, daylight `--context` headlines, deep macro 3D camera rigs, zero-full-beam outline primitives, anti-slop UI enforcement, preflight UI/UX audit rules, and session optimization tools. Pull requests, bug reports, and new template ideas are warmly welcomed. See [Contributing](#10-contributing).
 
 Turn live **React, Next.js, Tailwind CSS, Vanilla CSS, and mobile apps** into studio-grade MP4 videos for **product launches (`--promo` / `--promotion`)**, **interactive feature explainers (`--explainer` / `--explain`)**, and **step-by-step usage tutorials (`--tutorial`)**, powered by Remotion 4.x, WebGL 3D mobile mockups (`Mobile3DMockup`), tactile/chart/node/3D gallery motion templates, tactile UI micro-foley or mastered `1.000x` voiceover, and safe **local GPU/CPU rendering** (with strictly opt-in cloud workflow templates).
 
@@ -60,14 +61,14 @@ List all 55 switches quickly with `uv run scripts/motion_catalog_lookup.py --lis
 | :--- | :--- | :--- |
 | **50mm Tilt & Macro Dive** | `--tilt_shift_macro` *(default, alias `--tilt_zoom`, opt-out `--flat_focus`)*, `--macro_popup=center-card\|bottom-sheet`, `--smooth_camera` *(default)* | `UnifiedPageCamera`, `MacroZoomPopupStage` |
 | **6-Site Showcases** | `--carousel_3d`, `--arc_fan=fan\|arc`, `--kinetic_text_fx=scramble\|roll3d\|diff`, `--morph_button`, `--border_beam`, `--liquid_card`, `--stacked_notifications`, `--bottom_sheet=peek\|half\|full`, `--glass_tabs`, `--chart_crosshair`, `--dock_magnify`, `--particle_globe`, `--edge_blur` | `MotionShowcasePrimitives.tsx` |
-| **Typography & Outline Rigor** | `--kinetic_scrim` *(default: aspect-scaled typography, 3-layer scrim, baseline `clipPath`)*, `--outline_beam` *(default: outline-only beams + C1 spring click)* | `CinematicKineticText`, `MorphStateButton`, `BorderBeamCard`, `TouchEffectSurface` |
+| **Typography & Outline Rigor** | `--kinetic_scrim` *(default: aspect-scaled typography, `lightSurface` daylight support, `scaleFactor`, 3-layer scrim without dark smudge blocks, baseline `clipPath`)*, `--outline_beam` *(default: outline-only beams + C1 spring click)* | `CinematicKineticText`, `MorphStateButton`, `BorderBeamCard`, `TouchEffectSurface` |
 | **Hybrid GPU, Reuse & Brain** | `--hardware_gpu` *(aliases `--nvidia_gpu`, `--force_nvidia`; default on Windows hybrid laptops: `force_high_performance_gpu` + `UserGpuPreferences`)*, `--reuse_remotion` *(default)*, `--auto_cleanup` *(default, opt-out `--no_auto_cleanup`)*, `--session_brain` *(default: compact cached `.code-to-motion/brain.json`)*, `--preflight_ui_audit` *(default: static UI/UX bug scan in `ui-ux-preflight-audit.md`)*, `--reuse_skills` *(default: skips re-downloading existing local/global companion skills)* | [render_director.py](skills/code-to-motion/scripts/render_director.py), [session_brain.py](skills/code-to-motion/scripts/session_brain.py), [install.ps1](install.ps1) |
 
 ---
 
 ## 2. Exact-Source Parity, Session Brain & Preflight UI/UX Audit
 
-1. **Strict 1:1 Source-Code Fidelity (Universal Anti-Generic-Box Invariant)**: Agents clone real feature JSX/TSX chrome (AppShell, sidebar/topbar, sub-nav, mobile dock), brand vector logos, CSS surface elevation (flat, glass, Neumorphic, brutalist), and bespoke charts/widgets verbatim, banning generic floating demo boxes over blurred lookalikes, and enforcing **Platform Chrome Isolation** so IDE/OS scenes keep their native look instead of adopting the target app's theme. Validated on stills via the **6-Point 1:1 Parity Gate** before MP4 rendering.
+1. **Strict 1:1 Source-Code Fidelity (Universal Anti-Generic-Box Invariant)**: Agents clone real feature JSX/TSX chrome (AppShell, sidebar/topbar, sub-nav, mobile dock), brand vector logos, CSS surface elevation (flat, glass, Neumorphic, brutalist), and bespoke charts/widgets verbatim, banning generic floating demo boxes over blurred lookalikes, and enforcing **Platform Chrome Isolation** so IDE/OS scenes keep their native look instead of adopting the target app's theme. Light Mode (`:root`) stages use video-calibrated borders (`1.5px #cbd5e1`), multi-layer cool-slate Neumorphic shadows, frosted daylight `DetentBottomSheet` scrims, and `StackingProductDeck` `preserveBrightness` so surfaces retain crisp separation after H.264 `yuv420p` encoding. Validated on stills via the **6-Point 1:1 Parity Gate** before MP4 rendering.
 2. **Zero-Waste Fresh Session Protocol (`session_brain.py`)**:
    - **Kickoff (`init` -> `summary`)**: Extracts a compact `.code-to-motion/brain.json` (`schemaVersion: 2`: stack, CSS/shadow/font tokens, shallow routes, `uiArchitecture` 1:1 blueprint, Remotion discovery, existing local/global skills) and reuses it on repeat sessions via `repoFingerprint` (`CACHE HIT`).
    - **Preflight UI/UX Bug Diagnostics (`audit-ui`)**: Scans frontend JSX/TSX during preflight and outputs `.code-to-motion/ui-ux-preflight-audit.md` catching modal top-clipping, unprefixed dark overlays, native `<input type="date|time">` / raw `<select>`, missing `alt`, icon-only buttons lacking `aria-label`, and dead links.
@@ -85,7 +86,7 @@ Every workflow locks voiceover backend, vocal delivery, data privacy mode, and c
    - `--provider elevenlabs` (`ELEVENLABS_API_KEY`) / `--provider openai` (`OPENAI_API_KEY`, `gpt-4o-mini-tts`) / `--provider custom-wav` (human voiceover recording)
    - `--provider edge` (online Neural TTS with `WordBoundary` timestamps; verify natural pronunciation by ear before final render)
    - `--provider local` (`--local-tts-cmd` for offline Piper, Kokoro, Coqui, or local speech CLIs)
-   - `--provider gemini --accept-gemini-tos` (strictly opt-in; unpaid Google AI Studio free tier allows human review/model training and is restricted in EEA, UK, and Switzerland, so paid Cloud Billing or alternate providers are recommended for commercial work; strips WAV/C2PA trailing chunks automatically)
+   - `--provider gemini --accept-gemini-tos` (strictly opt-in; defaults to `gemini-3.1-flash-tts-preview`, `gemini-2.5-flash-preview-tts`, and `gemini-3.8-flash-tts` at natural `1.000x` delivery such as `Aoede` / `Zephyr`, strips WAV/C2PA trailing chunks automatically, and mixes ducked ambient audio + synced UI micro-foley; unpaid Google AI Studio free tier allows human review/model training and is restricted in EEA, UK, and Switzerland, so paid Cloud Billing or alternate providers are recommended for commercial work)
    - **Studio CLI Subcommands**: `budget` (`--duration`, `--tempo`), `audition`, `build` (`--tight-pack`, `--cleanup-cache`), and `probe` (`ffprobe` / compact `--frame-format jpg` default proof extraction).
 2. **Voice Persona Flags**: *(speech providers)* Configure `--gender female|male|neutral` and `--tone cheerful|energetic|calm|serious|warm` cleanly without leaking prompt text into spoken audio.
 3. **Local-First Rendering, Hybrid dGPU Acceleration & Strictly Opt-In Cloud Template ([render_director.py](skills/code-to-motion/scripts/render_director.py))**:
@@ -166,7 +167,7 @@ Use code-to-motion --tutorial --slow_mode --caption --data=censored --bottom_she
 
 If `code-to-motion` helps you ship product demos, explainers, or onboarding videos faster, you can support ongoing maintenance and open-source motion templates:
 
-- **Traktir Segelas Cendol**: Donation link available in the GitHub repository (`github.com/velolynx-id/code-to-motion`)
+- **Traktir Segelas Cendol (Trakteer)**: [https://teer.id/velolynx](https://teer.id/velolynx)
 - **GitHub Stars & Pull Requests**: Star the repository and share motion presets or issues at [github.com/velolynx-id/code-to-motion](https://github.com/velolynx-id/code-to-motion)
 
 ---
